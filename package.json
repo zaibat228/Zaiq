@@ -15,7 +15,8 @@
     "package": "npm run build && electron-builder --win --dir",
     "dist": "npm run build && electron-builder --win",
     "shortcut": "powershell -ExecutionPolicy Bypass -File tools/create-shortcut.ps1",
-    "config:validate": "node tools/validate-config.mjs"
+    "config:validate": "node tools/validate-config.mjs",
+    "dist:ci": "npm run build && electron-builder --win --publish never"
   },
   "dependencies": {
     "lucide-react": "^0.468.0",
