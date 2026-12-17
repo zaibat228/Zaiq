@@ -1,0 +1,10 @@
+{
+  "description": "TGzaiqfix — встроенный локальный MTProto-прокси Zaiq для Telegram. Клиент подключается к 127.0.0.1:1443 с secret dd<secret>; прокси работает только пока запущен Zaiq.",
+  "host": "127.0.0.1",
+  "port": 1443,
+  "secret": "6bf1935b785f6a7de951d160271417e4",
+  "gatewayIp": "149.154.167.220",
+  "gatewaySni": "",
+  "cfDomains": [],
+  "verbose": false
+}

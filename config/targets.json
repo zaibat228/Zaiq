@@ -1,0 +1,212 @@
+{
+  "version": 1,
+  "generatedAt": "2026-12-16T16:28:41.234Z",
+  "source": "Zaiq built-in targets",
+  "targets": [
+    {
+      "key": "DiscordMain",
+      "category": "discord",
+      "kind": "https",
+      "url": "https://discord.com"
+    },
+    {
+      "key": "DiscordGateway",
+      "category": "discord",
+      "kind": "https",
+      "url": "https://gateway.discord.gg"
+    },
+    {
+      "key": "DiscordCDN",
+      "category": "discord",
+      "kind": "https",
+      "url": "https://cdn.discordapp.com"
+    },
+    {
+      "key": "DiscordUpdates",
+      "category": "discord",
+      "kind": "https",
+      "url": "https://updates.discord.com"
+    },
+    {
+      "key": "YouTubeWeb",
+      "category": "youtube",
+      "kind": "https",
+      "url": "https://www.youtube.com"
+    },
+    {
+      "key": "YouTubeShort",
+      "category": "youtube",
+      "kind": "https",
+      "url": "https://youtu.be"
+    },
+    {
+      "key": "YouTubeImage",
+      "category": "youtube",
+      "kind": "https",
+      "url": "https://i.ytimg.com"
+    },
+    {
+      "key": "YouTubeVideoRedirect",
+      "category": "youtube",
+      "kind": "https",
+      "url": "https://redirector.googlevideo.com"
+    },
+    {
+      "key": "GoogleMain",
+      "category": "google",
+      "kind": "https",
+      "url": "https://www.google.com"
+    },
+    {
+      "key": "GoogleGstatic",
+      "category": "google",
+      "kind": "https",
+      "url": "https://www.gstatic.com"
+    },
+    {
+      "key": "CloudflareWeb",
+      "category": "cloudflare",
+      "kind": "https",
+      "url": "https://www.cloudflare.com"
+    },
+    {
+      "key": "CloudflareCDN",
+      "category": "cloudflare",
+      "kind": "https",
+      "url": "https://cdnjs.cloudflare.com"
+    },
+    {
+      "key": "CloudflareDNS1111",
+      "category": "public dns (ping-only)",
+      "kind": "ping",
+      "host": "1.1.1.1"
+    },
+    {
+      "key": "CloudflareDNS1001",
+      "category": "public dns (ping-only)",
+      "kind": "ping",
+      "host": "1.0.0.1"
+    },
+    {
+      "key": "GoogleDNS8888",
+      "category": "public dns (ping-only)",
+      "kind": "ping",
+      "host": "8.8.8.8"
+    },
+    {
+      "key": "GoogleDNS8844",
+      "category": "public dns (ping-only)",
+      "kind": "ping",
+      "host": "8.8.4.4"
+    },
+    {
+      "key": "InstagramWeb",
+      "category": "instagram",
+      "kind": "https",
+      "url": "https://www.instagram.com"
+    },
+    {
+      "key": "InstagramAPI",
+      "category": "instagram",
+      "kind": "https",
+      "url": "https://i.instagram.com"
+    },
+    {
+      "key": "InstagramCDN",
+      "category": "instagram",
+      "kind": "https",
+      "url": "https://static.cdninstagram.com"
+    },
+    {
+      "key": "TelegramWeb",
+      "category": "telegram",
+      "kind": "https",
+      "url": "https://web.telegram.org"
+    },
+    {
+      "key": "TelegramOrg",
+      "category": "telegram",
+      "kind": "https",
+      "url": "https://telegram.org"
+    },
+    {
+      "key": "TelegramShort",
+      "category": "telegram",
+      "kind": "https",
+      "url": "https://t.me"
+    },
+    {
+      "key": "ThreadsMain",
+      "category": "threads",
+      "kind": "https",
+      "url": "https://www.threads.com"
+    },
+    {
+      "key": "ThreadsNet",
+      "category": "threads",
+      "kind": "https",
+      "url": "https://www.threads.net"
+    },
+    {
+      "key": "XMain",
+      "category": "x",
+      "kind": "https",
+      "url": "https://x.com"
+    },
+    {
+      "key": "XAPI",
+      "category": "x",
+      "kind": "https",
+      "url": "https://api.x.com"
+    },
+    {
+      "key": "XCDN",
+      "category": "x",
+      "kind": "https",
+      "url": "https://abs.twimg.com"
+    },
+    {
+      "key": "InstagramCaptcha",
+      "category": "instagram",
+      "kind": "https",
+      "url": "https://www.fbsbx.com/"
+    }
+  ],
+  "lists": {
+    "main": {
+      "path": "runtime/lists/list-main.txt",
+      "entries": 76,
+      "description": "Домены для обработки (TLS/QUIC)"
+    },
+    "google": {
+      "path": "runtime/lists/list-google.txt",
+      "entries": 22,
+      "description": "Домены YouTube/Google"
+    },
+    "exclude": {
+      "path": "runtime/lists/list-exclude.txt",
+      "entries": 131,
+      "description": "Домены, исключённые из обработки"
+    },
+    "ipsetAll": {
+      "path": "runtime/lists/ipset-all.txt",
+      "entries": 1,
+      "description": "IP-подсети для обработки"
+    },
+    "ipsetExclude": {
+      "path": "runtime/lists/ipset-exclude.txt",
+      "entries": 13,
+      "description": "IP-подсети, исключённые из обработки"
+    },
+    "ipsetTelegram": {
+      "path": "runtime/lists/ipset-telegram.txt",
+      "entries": 13,
+      "description": "IP-подсети дата-центров Telegram (MTProto)"
+    }
+  },
+  "userLists": [
+    "runtime/lists/list-main-user.txt",
+    "runtime/lists/list-exclude-user.txt",
+    "runtime/lists/ipset-exclude-user.txt"
+  ]
+}

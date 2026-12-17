@@ -1,0 +1,206 @@
+@import "tailwindcss";
+
+@theme {
+  --color-zaiq-bg: #0a0c10;
+  --color-zaiq-surface: #0e131c;
+  --color-zaiq-elevated: #121926;
+  --color-zaiq-card: #0e131c;
+  --color-zaiq-accent: #34d399;
+}
+
+html,
+body,
+#root {
+  height: 100%;
+}
+
+body {
+  margin: 0;
+  font-family:
+    "Inter",
+    "Segoe UI",
+    system-ui,
+    -apple-system,
+    sans-serif;
+  background-color: var(--color-zaiq-bg);
+  color: #e2e8f0;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+::selection {
+  background-color: color-mix(in srgb, var(--color-zaiq-accent) 38%, transparent);
+  color: #f8fffb;
+}
+
+/* Сетки не должны расширяться из-за длинных путей и строк в карточках. */
+main .grid > * {
+  min-width: 0;
+}
+
+.drag-region {
+  -webkit-app-region: drag;
+}
+
+.no-drag {
+  -webkit-app-region: no-drag;
+}
+
+button,
+input,
+select,
+textarea {
+  -webkit-app-region: no-drag;
+}
+
+* {
+  scrollbar-width: thin;
+  scrollbar-color: rgba(255, 255, 255, 0.14) transparent;
+}
+
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  border-radius: 999px;
+  background-color: rgba(255, 255, 255, 0.12);
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background-color: rgba(57, 255, 136, 0.32);
+}
+
+select option,
+select optgroup {
+  background-color: #12161c;
+  color: #e2e8f0;
+}
+
+:focus-visible {
+  outline: 1px solid rgba(52, 211, 153, 0.5);
+  outline-offset: 2px;
+}
+
+@keyframes zaiq-page-in {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes zaiq-pulse {
+  0%,
+  100% {
+    opacity: 0.55;
+    transform: scale(1);
+  }
+  50% {
+    opacity: 0.15;
+    transform: scale(1.12);
+  }
+}
+
+@keyframes zaiq-fade {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+.page-enter {
+  animation: zaiq-page-in 260ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.page-enter-fast {
+  animation: zaiq-fade 180ms ease-out both;
+}
+
+.running-pulse {
+  opacity: 0.9;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .page-enter,
+  .page-enter-fast,
+  .running-pulse {
+    animation: none;
+  }
+}
+
+/* ==========================================================================
+   Zaiq Minimal — спокойный плоский интерфейс (v0.3).
+   ========================================================================== */
+
+@keyframes zaiq-toast-in {
+  from {
+    opacity: 0;
+    transform: translateY(8px) scale(0.98);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes zaiq-palette-in {
+  from {
+    opacity: 0;
+    transform: translateY(-6px) scale(0.99);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+.toast-enter {
+  animation: zaiq-toast-in 180ms ease-out both;
+}
+
+.palette-enter {
+  animation: zaiq-palette-in 140ms ease-out both;
+}
+
+/* Мягкое свечение кнопки питания только во включённом состоянии. */
+.power-button[data-active="true"] {
+  box-shadow:
+    0 0 0 6px rgba(52, 211, 153, 0.05),
+    0 0 40px -6px rgba(52, 211, 153, 0.35);
+}
+
+.power-button:not(:disabled):active {
+  transform: scale(0.97);
+}
+
+/* Поля ввода и списки во всех вкладках — в едином спокойном стиле. */
+main input[type="text"],
+main input[type="number"],
+main input:not([type]),
+main textarea,
+main select {
+  border-color: rgba(255, 255, 255, 0.08);
+  background-color: rgba(255, 255, 255, 0.025);
+}
+
+main input:focus,
+main textarea:focus,
+main select:focus {
+  border-color: rgba(52, 211, 153, 0.4);
+  outline: none;
+}
+
+kbd {
+  font-family: inherit;
+}

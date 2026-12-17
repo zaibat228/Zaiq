@@ -1,0 +1,99 @@
+{
+  "version": 1,
+  "description": "Домены, для которых при включённом движке применяется DNS-обход: временный блок hosts (DoH/статические IP) и правила NRPT для всех поддоменов (включая динамические CDN), чтобы системный DNS не возвращал 127.0.0.1/заглушки. Всё откатывается при остановке движка.",
+  "domains": [
+    "instagram.com",
+    "www.instagram.com",
+    "i.instagram.com",
+    "api.instagram.com",
+    "graph.instagram.com",
+    "help.instagram.com",
+    "static.cdninstagram.com",
+    "scontent.cdninstagram.com",
+    "cdninstagram.com",
+    "ig.me",
+    "instagr.am",
+    "facebook.com",
+    "www.facebook.com",
+    "m.facebook.com",
+    "web.facebook.com",
+    "fbcdn.net",
+    "static.xx.fbcdn.net",
+    "scontent.xx.fbcdn.net",
+    "threads.com",
+    "www.threads.com",
+    "threads.net",
+    "www.threads.net",
+    "x.com",
+    "www.x.com",
+    "api.x.com",
+    "twitter.com",
+    "www.twitter.com",
+    "api.twitter.com",
+    "abs.twimg.com",
+    "pbs.twimg.com",
+    "video.twimg.com",
+    "t.co",
+    "fbsbx.com",
+    "www.fbsbx.com",
+    "static.xx.fbsbx.com",
+    "scontent.xx.fbsbx.com",
+    "facebook.net",
+    "connect.facebook.net",
+    "fb.com",
+    "meta.com",
+    "whatsapp.net"
+  ],
+  "overrides": {
+    "web.telegram.org": [
+      "149.154.167.220"
+    ],
+    "telegram.org": [
+      "149.154.167.220"
+    ],
+    "telegram.me": [
+      "149.154.167.220"
+    ],
+    "t.me": [
+      "149.154.167.220"
+    ],
+    "api.telegram.org": [
+      "149.154.167.220"
+    ],
+    "core.telegram.org": [
+      "149.154.167.220"
+    ],
+    "desktop.telegram.org": [
+      "149.154.167.220"
+    ],
+    "td.telegram.org": [
+      "149.154.167.220"
+    ]
+  },
+  "nrptServers": [
+    "9.9.9.9",
+    "77.88.8.8"
+  ],
+  "nrptSuffixes": [
+    ".instagram.com",
+    ".cdninstagram.com",
+    ".fbcdn.net",
+    ".facebook.com",
+    ".facebook.net",
+    ".fb.com",
+    ".meta.com",
+    ".threads.com",
+    ".threads.net",
+    ".x.com",
+    ".twitter.com",
+    ".twimg.com",
+    ".t.co",
+    ".twttr.com",
+    ".twttr.net",
+    ".twitter.co",
+    ".ig.me",
+    ".instagr.am",
+    ".fbsbx.com",
+    ".whatsapp.net"
+  ]
+}

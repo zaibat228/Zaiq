@@ -1,0 +1,135 @@
+{
+  "name": "zaiq",
+  "version": "0.3.0",
+  "private": true,
+  "author": "Andrey Morozov (andmz)",
+  "description": "Zaiq — графический менеджер сетевых профилей и обхода DPI для Windows: автоподбор стратегий, DNS-обход через DoH/NRPT и встроенный прокси TGzaiqfix для Telegram.",
+  "main": "dist/electron/electron/main.js",
+  "scripts": {
+    "dev": "vite",
+    "build": "npm run typecheck && npm run build:renderer && npm run build:electron",
+    "build:renderer": "vite build",
+    "build:electron": "node -e \"require('node:fs').rmSync('dist/electron',{recursive:true,force:true})\" && tsc -p tsconfig.electron.json",
+    "typecheck": "tsc --noEmit -p tsconfig.json && tsc --noEmit -p tsconfig.electron.json && tsc --noEmit -p tsconfig.node.json",
+    "start": "electron dist/electron/electron/main.js",
+    "package": "npm run build && electron-builder --win --dir",
+    "dist": "npm run build && electron-builder --win",
+    "shortcut": "powershell -ExecutionPolicy Bypass -File tools/create-shortcut.ps1",
+    "config:validate": "node tools/validate-config.mjs"
+  },
+  "dependencies": {
+    "lucide-react": "^0.468.0",
+    "react": "^18.3.1",
+    "react-dom": "^18.3.1"
+  },
+  "devDependencies": {
+    "@tailwindcss/vite": "^4.0.0",
+    "@types/node": "^22.10.2",
+    "@types/react": "^18.3.17",
+    "@types/react-dom": "^18.3.5",
+    "@vitejs/plugin-react": "^4.3.4",
+    "electron": "^33.2.1",
+    "electron-builder": "^25.1.8",
+    "tailwindcss": "^4.0.0",
+    "typescript": "^5.7.2",
+    "vite": "^6.0.5"
+  },
+  "allowScripts": {
+    "electron@33.4.11": true,
+    "esbuild@0.25.12": true
+  },
+  "build": {
+    "appId": "com.zaiq.app",
+    "productName": "Zaiq",
+    "copyright": "© 2026 Andrey Morozov (andmz)",
+    "directories": {
+      "output": "release",
+      "buildResources": "assets"
+    },
+    "files": [
+      "dist/**/*",
+      "package.json"
+    ],
+    "extraFiles": [
+      {
+        "from": "assets/icon.ico",
+        "to": "Zaiq.ico"
+      },
+      {
+        "from": "LICENSE.md",
+        "to": "LICENSE.md"
+      }
+    ],
+    "extraResources": [
+      {
+        "from": "config",
+        "to": "config"
+      },
+      {
+        "from": "runtime",
+        "to": "runtime",
+        "filter": [
+          "**/*",
+          "!**/*.backup"
+        ]
+      },
+      {
+        "from": "core",
+        "to": "core"
+      },
+      {
+        "from": "assets",
+        "to": "assets"
+      }
+    ],
+    "asar": true,
+    "win": {
+      "icon": "icon.ico",
+      "requestedExecutionLevel": "requireAdministrator",
+      "target": [
+        "nsis"
+      ]
+    },
+    "nsis": {
+      "oneClick": false,
+      "perMachine": false,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": "always",
+      "runAfterFinish": true,
+      "installerIcon": "icon.ico",
+      "uninstallerIcon": "icon.ico",
+      "uninstallDisplayName": "Zaiq",
+      "license": "assets/license.txt",
+      "language": "1049",
+      "createStartMenuShortcut": true,
+      "shortcutName": "Zaiq",
+      "artifactName": "Zaiq-Setup-${version}.${ext}",
+      "installerHeader": "assets/installerHeader.bmp",
+      "installerSidebar": "assets/installerSidebar.bmp",
+      "uninstallerSidebar": "assets/uninstallerSidebar.bmp"
+    }
+  },
+  "license": "SEE LICENSE IN LICENSE.md",
+  "homepage": "https://github.com/zaibat228/Zaiq#readme",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/zaibat228/Zaiq.git"
+  },
+  "bugs": {
+    "url": "https://github.com/zaibat228/Zaiq/issues"
+  },
+  "keywords": [
+    "zaiq",
+    "dpi",
+    "dpi-bypass",
+    "windows",
+    "electron",
+    "react",
+    "typescript",
+    "windivert",
+    "telegram",
+    "instagram",
+    "threads",
+    "x"
+  ]
+}

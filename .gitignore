@@ -1,0 +1,25 @@
+node_modules/
+dist/
+dist-electron/
+release/
+package/
+*.log
+npm-debug.log*
+.DS_Store
+Thumbs.db
+.vite/
+coverage/
+
+# Пользовательские данные и история запусков
+core/*.json
+core/lists/*
+!core/lists/.gitkeep
+core/lua/*
+!core/lua/.gitkeep
+core/snapshots/*
+!core/snapshots/.gitkeep
+
+# Внутренние заметки разработки
+docs/AGENTS.md
+docs/PLAN.md
+docs/REVIEW_RULES.md
