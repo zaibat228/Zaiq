@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "generatedAt": "2026-12-16T16:28:41.234Z",
+  "generatedAt": "2026-12-17T18:44:11.671Z",
   "source": "Zaiq built-in targets",
   "targets": [
     {
@@ -170,12 +170,30 @@
       "category": "instagram",
       "kind": "https",
       "url": "https://www.fbsbx.com/"
+    },
+    {
+      "key": "TikTokWeb",
+      "category": "tiktok",
+      "kind": "https",
+      "url": "https://www.tiktok.com/"
+    },
+    {
+      "key": "TikTokCDN",
+      "category": "tiktok",
+      "kind": "https",
+      "url": "https://www.tiktokv.com/"
+    },
+    {
+      "key": "TikTokStatic",
+      "category": "tiktok",
+      "kind": "https",
+      "url": "https://sf16-website-login.neutral.ttwstatic.com/"
     }
   ],
   "lists": {
     "main": {
       "path": "runtime/lists/list-main.txt",
-      "entries": 76,
+      "entries": 125,
       "description": "Домены для обработки (TLS/QUIC)"
     },
     "google": {

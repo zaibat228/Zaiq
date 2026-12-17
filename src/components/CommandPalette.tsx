@@ -222,12 +222,12 @@ export function CommandPalette({ open, onClose, onNavigate, onOpenOnboarding }: 
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-start justify-center bg-black/50 pt-[14vh] backdrop-blur-[2px]"
+      className="fixed inset-0 z-50 flex items-start justify-center bg-black/70 pt-[14vh]"
       onMouseDown={(event) => {
         if (event.target === event.currentTarget) onClose();
       }}
     >
-      <div className="palette-enter w-[560px] max-w-[92vw] overflow-hidden rounded-2xl border border-white/[0.08] bg-[#0f1319] shadow-[0_24px_64px_-16px_rgba(0,0,0,0.85)]">
+      <div className="palette-enter glass-card w-[560px] max-w-[92vw] overflow-hidden rounded-[22px] bg-[#101014]/95 shadow-[0_28px_80px_-20px_rgba(0,0,0,0.9)]">
         <div className="flex items-center gap-3 border-b border-white/[0.06] px-4">
           <Search className="size-4 text-slate-500" aria-hidden />
           <input
@@ -238,7 +238,7 @@ export function CommandPalette({ open, onClose, onNavigate, onOpenOnboarding }: 
             placeholder="Команда, профиль или раздел…"
             className="h-12 flex-1 bg-transparent text-[14px] text-slate-100 outline-none placeholder:text-slate-600"
           />
-          <kbd className="rounded bg-white/[0.05] px-1.5 py-px text-[10px] text-slate-500">Esc</kbd>
+          <kbd className="rounded-md border border-white/[0.06] bg-white/[0.04] px-1.5 py-0.5 font-mono text-[10px] text-slate-500">Esc</kbd>
         </div>
         <div ref={listRef} className="max-h-[360px] overflow-y-auto p-1.5">
           {filtered.length === 0 && <p className="px-3 py-6 text-center text-[13px] text-slate-500">Ничего не найдено</p>}
@@ -257,8 +257,10 @@ export function CommandPalette({ open, onClose, onNavigate, onOpenOnboarding }: 
                   data-index={index}
                   onMouseMove={() => setCursor(index)}
                   onClick={() => void execute(command)}
-                  className={`flex w-full items-center gap-3 rounded-lg px-3 py-2 text-left text-[13px] ${
-                    selected ? "bg-white/[0.07] text-slate-50" : "text-slate-300"
+                  className={`flex w-full items-center gap-3 rounded-xl px-3 py-2 text-left text-[13px] transition-colors ${
+                    selected
+                      ? "bg-gradient-to-r from-emerald-400/[0.10] to-white/[0.04] text-white"
+                      : "text-slate-300 hover:bg-white/[0.03]"
                   }`}
                 >
                   <Icon className={`size-4 ${selected ? "text-emerald-400" : "text-slate-500"}`} aria-hidden />

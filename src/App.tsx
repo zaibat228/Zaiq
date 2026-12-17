@@ -112,15 +112,15 @@ function Shell() {
   const meta = PAGE_META[page];
 
   return (
-    <div className="flex h-full flex-col overflow-hidden bg-[#0a0c10] text-slate-100">
+    <div className="app-bg flex h-full flex-col overflow-hidden text-slate-100">
       <TitleBar subtitle={meta.title} />
-      <div className="flex min-h-0 flex-1">
+      <div className="relative z-10 flex min-h-0 flex-1">
         <Sidebar page={page} onChange={setPage} onOpenPalette={() => setPaletteOpen(true)} />
         <main className="min-w-0 flex-1 overflow-x-hidden overflow-y-auto">
-          <div className="mx-auto flex w-full max-w-[1040px] flex-col gap-5 px-8 py-7">
+          <div className="mx-auto flex w-full max-w-[1060px] flex-col gap-5 px-7 py-6">
             {page !== "dashboard" && (
               <header key={`head-${page}`} className="page-enter-fast">
-                <h1 className="text-[22px] font-semibold tracking-tight text-slate-50">{meta.title}</h1>
+                <h1 className="font-display text-[24px] font-semibold tracking-tight text-slate-50">{meta.title}</h1>
                 {meta.description && <p className="mt-1 text-[13px] text-slate-500">{meta.description}</p>}
               </header>
             )}

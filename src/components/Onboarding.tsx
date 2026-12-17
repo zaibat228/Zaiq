@@ -116,9 +116,9 @@ export function Onboarding({ open, onClose }: OnboardingProps) {
   if (step === 0) {
     body = (
       <div className="flex flex-col items-center gap-4 py-4 text-center">
-        <img src={logoMark} alt="" className="size-16 object-contain" />
+        <img src={logoMark} alt="" className="size-16 object-contain drop-shadow-[0_0_22px_rgba(16,185,129,0.35)]" />
         <div>
-          <h2 className="text-xl font-semibold text-slate-50">Добро пожаловать в Zaiq</h2>
+          <h2 className="font-display text-[22px] font-semibold tracking-tight text-white">Добро пожаловать в Zaiq</h2>
           <p className="mt-2 max-w-sm text-[13px] leading-relaxed text-slate-400">
             Три коротких шага: проверим окружение, подберём рабочий профиль и включим защиту.
           </p>
@@ -128,9 +128,9 @@ export function Onboarding({ open, onClose }: OnboardingProps) {
   } else if (step === 1) {
     body = (
       <div className="flex flex-col gap-3">
-        <h2 className="text-lg font-semibold text-slate-50">Проверка окружения</h2>
+        <h2 className="font-display text-lg font-semibold tracking-tight text-white">Проверка окружения</h2>
         {checks.map((check) => (
-          <div key={check.label} className="flex items-start gap-3 rounded-xl border border-white/[0.06] px-4 py-3">
+          <div key={check.label} className="glass-panel flex items-start gap-3 rounded-xl px-4 py-3">
             {check.ok ? (
               <CircleCheck className="mt-0.5 size-4 shrink-0 text-emerald-400" aria-hidden />
             ) : (
@@ -148,14 +148,14 @@ export function Onboarding({ open, onClose }: OnboardingProps) {
     body = (
       <div className="flex flex-col gap-4">
         <div>
-          <h2 className="text-lg font-semibold text-slate-50">Профиль</h2>
+          <h2 className="font-display text-lg font-semibold tracking-tight text-white">Профиль</h2>
           <p className="mt-1 text-[13px] text-slate-400">
             Автоподбор по очереди включит {builtinCount} встроенных профилей и проверит сервисы. Это займёт
             несколько минут — интернет может кратковременно пропадать.
           </p>
         </div>
         {testing ? (
-          <div className="flex flex-col gap-2 rounded-xl border border-white/[0.06] px-4 py-3">
+          <div className="glass-panel flex flex-col gap-2 rounded-xl px-4 py-3">
             <div className="flex items-center justify-between text-[12px] text-slate-400">
               <span className="truncate">{progress?.profileName ?? "Подготовка…"}</span>
               <span className="tabular-nums">{percent}%</span>
@@ -168,7 +168,7 @@ export function Onboarding({ open, onClose }: OnboardingProps) {
             </button>
           </div>
         ) : best !== null ? (
-          <div className="flex items-center gap-3 rounded-xl border border-emerald-400/20 bg-emerald-400/[0.05] px-4 py-3">
+          <div className="glass-panel flex items-center gap-3 rounded-xl border-emerald-400/20 bg-emerald-400/[0.05] px-4 py-3">
             <Check className="size-4 text-emerald-400" aria-hidden />
             <p className="text-[13px] text-slate-200">
               Лучший результат: <b className="font-medium">{best.profileName}</b> — {best.score}% ({best.passed}/{best.total})
@@ -178,7 +178,7 @@ export function Onboarding({ open, onClose }: OnboardingProps) {
           <button
             type="button"
             onClick={() => void autoPick()}
-            className="flex items-center justify-center gap-2 rounded-xl border border-white/[0.08] px-4 py-3 text-[13px] text-slate-200 transition-colors hover:border-emerald-400/30 hover:text-emerald-200"
+            className="glass-panel flex items-center justify-center gap-2 rounded-xl px-4 py-3 text-[13px] font-medium text-slate-200 transition-all duration-200 hover:border-emerald-400/30 hover:bg-emerald-400/[0.06] hover:text-emerald-200"
           >
             <Wand2 className="size-4" aria-hidden />
             Подобрать автоматически
@@ -205,7 +205,7 @@ export function Onboarding({ open, onClose }: OnboardingProps) {
     body = (
       <div className="flex flex-col items-center gap-3 py-4 text-center">
         <CircleCheck className="size-12 text-emerald-400" strokeWidth={1.5} aria-hidden />
-        <h2 className="text-xl font-semibold text-slate-50">Всё готово</h2>
+        <h2 className="font-display text-[22px] font-semibold tracking-tight text-white">Всё готово</h2>
         <p className="max-w-sm text-[13px] leading-relaxed text-slate-400">
           Профиль «{engine.selectedProfile?.name ?? "—"}». Управлять Zaiq можно из трея, а все команды доступны по{" "}
           <kbd className="rounded bg-white/[0.06] px-1 text-[11px]">Ctrl K</kbd>.
@@ -215,8 +215,8 @@ export function Onboarding({ open, onClose }: OnboardingProps) {
   }
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-[3px]">
-      <div className="palette-enter relative w-[480px] max-w-[92vw] rounded-2xl border border-white/[0.08] bg-[#0f1319] p-6 shadow-[0_24px_64px_-16px_rgba(0,0,0,0.85)]">
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/70">
+      <div className="palette-enter glass-card relative w-[480px] max-w-[92vw] rounded-[24px] bg-[#101014]/95 p-6 shadow-[0_28px_80px_-20px_rgba(0,0,0,0.9)]">
         <button
           type="button"
           aria-label="Закрыть мастер"
@@ -259,7 +259,7 @@ export function Onboarding({ open, onClose }: OnboardingProps) {
               type="button"
               disabled={testing}
               onClick={() => setStep((step + 1) as Step)}
-              className="inline-flex items-center gap-1.5 rounded-lg bg-slate-100 px-4 py-2 text-[13px] font-medium text-slate-900 transition-colors hover:bg-white disabled:opacity-40"
+              className="inline-flex items-center gap-1.5 rounded-lg bg-emerald-400 px-4 py-2 text-[13px] font-semibold text-emerald-950 transition-all duration-200 hover:bg-emerald-300 hover:shadow-[0_0_24px_-4px_rgba(16,185,129,0.6)] disabled:opacity-40"
             >
               Далее
               <ArrowRight className="size-3.5" aria-hidden />
@@ -273,7 +273,7 @@ export function Onboarding({ open, onClose }: OnboardingProps) {
                 type="button"
                 disabled={starting}
                 onClick={() => void startNow()}
-                className="inline-flex items-center gap-1.5 rounded-lg bg-emerald-400 px-4 py-2 text-[13px] font-medium text-emerald-950 transition-colors hover:bg-emerald-300 disabled:opacity-60"
+                className="inline-flex items-center gap-1.5 rounded-lg bg-emerald-400 px-4 py-2 text-[13px] font-semibold text-emerald-950 transition-all duration-200 hover:bg-emerald-300 hover:shadow-[0_0_24px_-4px_rgba(16,185,129,0.6)] disabled:opacity-60"
               >
                 {starting && <Loader2 className="size-3.5 animate-spin" aria-hidden />}
                 Включить

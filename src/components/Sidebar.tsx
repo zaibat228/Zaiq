@@ -35,22 +35,32 @@ export function Sidebar({ page, onChange, onOpenPalette }: SidebarProps) {
         : state === "starting" || state === "stopping"
           ? "bg-amber-300"
           : "bg-slate-600";
+  const dotGlow =
+    state === "running"
+      ? "shadow-[0_0_10px_rgba(52,211,153,0.85)]"
+      : state === "error"
+        ? "shadow-[0_0_10px_rgba(251,113,133,0.75)]"
+        : state === "starting" || state === "stopping"
+          ? "shadow-[0_0_10px_rgba(252,211,77,0.7)]"
+          : "";
   const label =
     state === "running" ? "Включено" : state === "error" ? "Ошибка" : state === "stopped" ? "Выключено" : "…";
 
   return (
-    <aside className="flex w-52 shrink-0 flex-col border-r border-white/[0.05] px-3 py-4">
+    <aside className="relative z-10 flex w-[214px] shrink-0 flex-col border-r border-white/[0.06] bg-[#09090c]/75 px-3.5 py-4">
       <button
         type="button"
         onClick={onOpenPalette}
-        className="mb-4 flex h-8 items-center gap-2 rounded-lg border border-white/[0.06] px-2.5 text-[12px] text-slate-500 transition-colors hover:border-white/12 hover:text-slate-300"
+        className="glass-panel mb-4 flex h-9 items-center gap-2 rounded-xl px-3 text-[12px] font-medium text-slate-400 transition-all duration-200 hover:border-white/[0.12] hover:bg-white/[0.05] hover:text-slate-200"
       >
-        <Command className="size-3.5" aria-hidden />
+        <Command className="size-3.5 text-emerald-400/80" aria-hidden />
         <span className="flex-1 text-left">Команды</span>
-        <kbd className="rounded bg-white/[0.05] px-1.5 py-px font-sans text-[10px] text-slate-500">Ctrl K</kbd>
+        <kbd className="rounded-md border border-white/[0.07] bg-white/[0.045] px-1.5 py-0.5 font-mono text-[10px] tracking-tight text-slate-400">
+          Ctrl K
+        </kbd>
       </button>
 
-      <nav className="flex flex-col gap-0.5">
+      <nav className="flex flex-col gap-1">
         {NAV_ITEMS.map((item) => {
           const Icon = item.icon;
           const selected = item.id === page;
@@ -61,24 +71,35 @@ export function Sidebar({ page, onChange, onOpenPalette }: SidebarProps) {
               onClick={() => onChange(item.id)}
               aria-current={selected ? "page" : undefined}
               title={`${item.label} (Ctrl+${item.hotkey})`}
-              className={`flex h-9 items-center gap-3 rounded-lg px-2.5 text-[13px] transition-colors ${
+              className={`group relative flex h-10 items-center gap-3 rounded-xl px-3 text-[13px] font-medium transition-all duration-200 ${
                 selected
-                  ? "bg-white/[0.06] text-slate-50"
-                  : "text-slate-400 hover:bg-white/[0.03] hover:text-slate-200"
+                  ? "border border-emerald-300/[0.12] bg-gradient-to-r from-emerald-400/[0.13] via-white/[0.05] to-transparent text-white shadow-[inset_0_1px_0_rgba(255,255,255,0.06)]"
+                  : "border border-transparent text-slate-400 hover:bg-white/[0.035] hover:text-slate-100"
               }`}
             >
-              <Icon className={`size-4 ${selected ? "text-emerald-400" : ""}`} strokeWidth={1.8} aria-hidden />
-              {item.label}
+              {selected && (
+                <span className="absolute top-1/2 left-0 h-4 w-[2px] -translate-y-1/2 rounded-full bg-emerald-400 shadow-[0_0_10px_rgba(52,211,153,0.9)]" />
+              )}
+              <Icon
+                className={`size-4 transition-colors ${selected ? "text-emerald-300" : "text-slate-500 group-hover:text-slate-300"}`}
+                strokeWidth={1.8}
+                aria-hidden
+              />
+              <span>{item.label}</span>
             </button>
           );
         })}
       </nav>
 
-      <div className="mt-auto flex items-center gap-2.5 rounded-lg px-2.5 py-2">
-        <span className={`size-2 shrink-0 rounded-full ${dot} ${state === "running" ? "running-pulse" : ""}`} />
+      <div className="glass-panel mt-auto flex items-center gap-3 rounded-xl px-3 py-2.5">
+        <span
+          className={`size-2 shrink-0 rounded-full ${dot} ${dotGlow} ${state === "running" ? "running-pulse" : ""}`}
+        />
         <div className="min-w-0">
-          <p className="text-[12px] text-slate-300">{label}</p>
-          <p className="truncate text-[11px] text-slate-600">{status?.profileName ?? selectedProfile?.name ?? "—"}</p>
+          <p className="text-[12px] font-medium text-slate-200">{label}</p>
+          <p className="truncate font-mono text-[10.5px] text-slate-500">
+            {status?.profileName ?? selectedProfile?.name ?? "—"}
+          </p>
         </div>
       </div>
     </aside>

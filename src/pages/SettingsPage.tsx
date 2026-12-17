@@ -450,7 +450,7 @@ export function SettingsPage() {
 
               <ToggleRow
                 label="Обходить DNS-подмену через DoH"
-                description="Пока движок запущен, для доменов из config/dns-bypass.json (Instagram, Facebook, Telegram) в hosts временно подставляются рабочие IP. При остановке движка записи удаляются."
+                description="Пока движок запущен, для доменов из config/dns-bypass.json (Instagram, Facebook, Telegram, TikTok) в hosts временно подставляются рабочие IP. При остановке движка записи удаляются."
                 checked={draft.dnsBypass}
                 onChange={(value) =>
                   setDraft((current) => (current ? { ...current, dnsBypass: value } : current))

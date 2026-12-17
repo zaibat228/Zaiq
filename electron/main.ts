@@ -14,6 +14,7 @@ import {
 } from "electron";
 import { execFile } from "node:child_process";
 import { existsSync, readFileSync } from "node:fs";
+import { networkInterfaces } from "node:os";
 import path from "node:path";
 import { promisify } from "node:util";
 import { IpcChannels } from "./ipcChannels";
@@ -540,6 +541,25 @@ async function isAdmin(): Promise<boolean> {
   return adminCache;
 }
 
+function resolveLocalIp(): string | null {
+  const candidates: { address: string; score: number }[] = [];
+  for (const list of Object.values(networkInterfaces())) {
+    for (const info of list ?? []) {
+      if (String(info.family) !== "IPv4" || info.internal) continue;
+      const address = info.address;
+      if (address.startsWith("169.254.")) continue;
+      const score = address.startsWith("192.168.")
+        ? 3
+        : address.startsWith("10.") || /^172\.(1[6-9]|2\d|3[01])\./.test(address)
+          ? 2
+          : 1;
+      candidates.push({ address, score });
+    }
+  }
+  candidates.sort((a, b) => b.score - a.score);
+  return candidates[0]?.address ?? null;
+}
+
 function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === "object" && value !== null && !Array.isArray(value);
 }
@@ -668,6 +688,7 @@ function registerIpc(services: Services): void {
       isPackaged: app.isPackaged,
       engineReady: existsSync(executable) && existsSync(presetsFile) && existsSync(targetsFile),
       emergencyHotkey: emergencyHotkeyLabel,
+      localIp: resolveLocalIp(),
     };
   });
 

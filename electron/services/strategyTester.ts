@@ -31,7 +31,7 @@ const FAST_CONCURRENCY = 16;
 const FAST_STAGE_MIN_PASSED = 4;
 const STAGE2_FAIL_FAST = 2;
 // Для автоподбора достаточно представителей всех ключевых сервисов:
-// полная проверка всех 24 HTTPS-целей сильно удлиняет перебор 24 профилей.
+// полная проверка всех HTTPS-целей сильно удлиняет перебор 24 профилей.
 const FAST_TARGET_KEYS: readonly string[] = [
   "DiscordMain",
   "YouTubeWeb",
@@ -47,6 +47,8 @@ const FAST_TARGET_KEYS: readonly string[] = [
   "XAPI",
   "XCDN",
   "TelegramWeb",
+  "TikTokWeb",
+  "TikTokCDN",
 ];
 const FAST_STAGE_KEYS: readonly string[] = [
   "DiscordMain",

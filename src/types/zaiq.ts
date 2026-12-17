@@ -444,6 +444,8 @@ export interface AppInfo {
   isPackaged: boolean;
   engineReady: boolean;
   emergencyHotkey: string;
+  /** Локальный IPv4-адрес активного интерфейса (для карточки «IP / маршрут»). */
+  localIp: string | null;
 }
 
 export interface AppShortcut {

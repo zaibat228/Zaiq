@@ -21,7 +21,7 @@ interface SystemPageProps {
 export function SystemPage({ tab, onTabChange, onNavigate }: SystemPageProps) {
   return (
     <div className="flex flex-col gap-4">
-      <div role="tablist" className="flex w-fit gap-0.5 rounded-xl bg-white/[0.03] p-1">
+      <div role="tablist" className="glass-panel flex w-fit gap-1 rounded-xl p-1">
         {TABS.map((item) => (
           <button
             key={item.id}
@@ -29,8 +29,10 @@ export function SystemPage({ tab, onTabChange, onNavigate }: SystemPageProps) {
             role="tab"
             aria-selected={tab === item.id}
             onClick={() => onTabChange(item.id)}
-            className={`rounded-lg px-3.5 py-1.5 text-[13px] transition-colors ${
-              tab === item.id ? "bg-white/[0.08] text-slate-50" : "text-slate-500 hover:text-slate-200"
+            className={`rounded-lg px-3.5 py-1.5 text-[13px] font-medium transition-all duration-200 ${
+              tab === item.id
+                ? "bg-white/[0.08] text-white shadow-[inset_0_1px_0_rgba(255,255,255,0.07)]"
+                : "text-slate-500 hover:text-slate-200"
             }`}
           >
             {item.label}

@@ -12,24 +12,59 @@ const RANGES: readonly { id: RangeId; label: string; ms: number | null }[] = [
 /** Сколько столбиков максимум рисуем — старые точки сжимаются. */
 const MAX_BARS = 72;
 
+const CATEGORY_LABELS: Record<string, string> = {
+  "public dns (ping-only)": "DNS",
+  cloudflare: "Cloudflare",
+  discord: "Discord",
+  google: "Google",
+  instagram: "Instagram",
+  telegram: "Telegram",
+  threads: "Threads",
+  x: "X",
+  tiktok: "TikTok",
+  youtube: "YouTube",
+};
+
+function categoryLabel(name: string): string {
+  return CATEGORY_LABELS[name] ?? name;
+}
+
 function ratio(passed: number, total: number): number {
   return total > 0 ? passed / total : 0;
 }
 
-function toneFor(point: HealthHistoryPoint): string {
-  if (!point.engineRunning) return "bg-slate-600/60";
+function barTone(point: HealthHistoryPoint): { fill: string; glow: string } {
+  if (!point.engineRunning) {
+    return {
+      fill: "bg-gradient-to-t from-zinc-900 via-zinc-800 to-zinc-700",
+      glow: "",
+    };
+  }
   const value = ratio(point.passed, point.total);
-  if (value >= 0.9) return "bg-emerald-400/85";
-  if (value >= 0.6) return "bg-amber-300/85";
-  return "bg-rose-400/85";
+  if (value >= 0.9) {
+    return {
+      fill: "bg-gradient-to-t from-emerald-600 via-emerald-500 to-emerald-300",
+      glow: "shadow-[0_0_12px_rgba(16,185,129,0.28)]",
+    };
+  }
+  if (value >= 0.6) {
+    return {
+      fill: "bg-gradient-to-t from-amber-600 via-amber-500 to-amber-300",
+      glow: "shadow-[0_0_12px_rgba(245,158,11,0.24)]",
+    };
+  }
+  return {
+    fill: "bg-gradient-to-t from-rose-700 via-rose-500 to-rose-400",
+    glow: "shadow-[0_0_12px_rgba(244,63,94,0.24)]",
+  };
 }
 
 function cellTone(passed: number, total: number, running: boolean): string {
   if (total === 0) return "bg-white/[0.04]";
-  if (!running) return "bg-slate-600/50";
-  if (passed === total) return "bg-emerald-400/75";
-  if (passed > 0) return "bg-amber-300/75";
-  return "bg-rose-400/75";
+  if (!running) return "bg-gradient-to-b from-zinc-800 to-zinc-900";
+  if (passed === total) return "bg-gradient-to-b from-emerald-300 to-emerald-500";
+  if (passed > 0) return "bg-gradient-to-b from-amber-300 to-amber-500";
+  return "bg-gradient-to-b from-rose-400 to-rose-600";
 }
 
 function timeLabel(iso: string): string {
@@ -68,26 +103,28 @@ export function AvailabilityHistory({ points, onClear }: AvailabilityHistoryProp
   const categories = useMemo(() => {
     const names = new Set<string>();
     for (const point of visible) for (const category of point.categories) names.add(category.name);
-    return [...names].sort((a, b) => a.localeCompare(b, "ru"));
+    return [...names].sort((a, b) => categoryLabel(a).localeCompare(categoryLabel(b), "ru"));
   }, [visible]);
 
   return (
     <div className="flex flex-col gap-5">
       <div className="flex flex-wrap items-end justify-between gap-4">
-        <div className="flex gap-8">
+        <div className="flex flex-wrap gap-x-8 gap-y-3">
           <Stat label="Доступность" value={uptime === null ? "—" : `${uptime}%`} />
           <Stat label="Средняя задержка" value={avgLatency === null ? "—" : `${avgLatency} мс`} />
           <Stat label="Замеров" value={String(visible.length)} />
         </div>
         <div className="flex items-center gap-2">
-          <div className="flex rounded-lg bg-white/[0.04] p-0.5">
+          <div className="glass-panel flex rounded-xl p-0.5">
             {RANGES.map((item) => (
               <button
                 key={item.id}
                 type="button"
                 onClick={() => setRange(item.id)}
-                className={`rounded-md px-2.5 py-1 text-[12px] transition-colors ${
-                  range === item.id ? "bg-white/[0.09] text-slate-100" : "text-slate-500 hover:text-slate-300"
+                className={`rounded-lg px-2.5 py-1 font-mono text-[11px] font-medium transition-all duration-200 ${
+                  range === item.id
+                    ? "bg-white/[0.08] text-white shadow-[inset_0_1px_0_rgba(255,255,255,0.07)]"
+                    : "text-slate-500 hover:text-slate-300"
                 }`}
               >
                 {item.label}
@@ -98,7 +135,7 @@ export function AvailabilityHistory({ points, onClear }: AvailabilityHistoryProp
             <button
               type="button"
               onClick={onClear}
-              className="rounded-md px-2 py-1 text-[12px] text-slate-500 transition-colors hover:text-slate-300"
+              className="rounded-lg px-2.5 py-1 text-[11.5px] text-slate-500 transition-colors hover:bg-white/[0.04] hover:text-slate-300"
             >
               Очистить
             </button>
@@ -107,34 +144,58 @@ export function AvailabilityHistory({ points, onClear }: AvailabilityHistoryProp
       </div>
 
       {visible.length === 0 ? (
-        <p className="rounded-lg border border-dashed border-white/[0.08] px-4 py-8 text-center text-[13px] text-slate-500">
+        <p className="rounded-2xl border border-dashed border-white/[0.08] bg-white/[0.015] px-4 py-8 text-center text-[13px] text-slate-500">
           Пока нет замеров. Пока движок включён, Zaiq проверяет сервисы каждые 10 минут — или нажмите
           «Проверить».
         </p>
       ) : (
         <>
-          <div className="flex h-24 items-end gap-[3px]">
-            {visible.map((point) => {
-              const height = point.total > 0 ? Math.max(6, ratio(point.passed, point.total) * 100) : 6;
+          <div className="relative flex h-28 items-end gap-[3px] pt-2">
+            {visible.map((point, index) => {
+              const height = point.total > 0 ? Math.max(5, ratio(point.passed, point.total) * 100) : 5;
+              const tone = barTone(point);
+              const align =
+                index < 4
+                  ? "left-0"
+                  : index > visible.length - 5
+                    ? "right-0"
+                    : "left-1/2 -translate-x-1/2";
               return (
                 <div
                   key={point.at}
-                  className="group relative flex h-full min-w-[3px] flex-1 items-end"
-                  title={`${timeLabel(point.at)} · ${point.passed}/${point.total}${
-                    point.engineRunning ? "" : " · движок выключен"
-                  }${point.profileName ? ` · ${point.profileName}` : ""}${
-                    point.avgLatencyMs !== null ? ` · ${point.avgLatencyMs} мс` : ""
-                  }`}
+                  className="group relative flex h-full min-w-0 flex-1 items-end justify-center"
+                  aria-label={`${timeLabel(point.at)} · ${point.passed}/${point.total}`}
                 >
+                  <div className="pointer-events-none absolute inset-y-0 w-full max-w-[7px] rounded-full bg-white/[0.035]" />
                   <div
-                    className={`w-full rounded-[3px] transition-opacity group-hover:opacity-70 ${toneFor(point)}`}
+                    className={`relative w-full max-w-[7px] rounded-full transition-all duration-300 group-hover:brightness-125 ${tone.fill} ${tone.glow}`}
                     style={{ height: `${height}%` }}
                   />
+                  <div
+                    className={`glass-card pointer-events-none absolute bottom-[calc(100%+10px)] z-30 hidden w-max min-w-[168px] rounded-xl px-3 py-2 text-left opacity-0 shadow-2xl transition-all duration-150 group-hover:block group-hover:opacity-100 ${align}`}
+                  >
+                    <p className="font-mono text-[10.5px] text-slate-500">{timeLabel(point.at)}</p>
+                    <p className="mt-1 font-mono text-[12px] font-semibold text-slate-100">
+                      {point.passed}/{point.total}
+                      <span className="ml-2 font-sans text-[11px] font-normal text-slate-400">
+                        {point.engineRunning ? "доступно" : "движок выключен"}
+                      </span>
+                    </p>
+                    {(point.profileName || point.avgLatencyMs !== null) && (
+                      <p className="mt-0.5 text-[10.5px] text-slate-500">
+                        {point.profileName ? `${point.profileName}` : ""}
+                        {point.profileName && point.avgLatencyMs !== null ? " · " : ""}
+                        {point.avgLatencyMs !== null ? (
+                          <span className="font-mono">{point.avgLatencyMs} мс</span>
+                        ) : null}
+                      </p>
+                    )}
+                  </div>
                 </div>
               );
             })}
           </div>
-          <div className="-mt-3 flex justify-between text-[11px] text-slate-600">
+          <div className="-mt-2 flex justify-between font-mono text-[10.5px] text-slate-600">
             <span>{timeLabel(visible[0]?.at ?? "")}</span>
             <span>{timeLabel(visible[visible.length - 1]?.at ?? "")}</span>
           </div>
@@ -143,18 +204,18 @@ export function AvailabilityHistory({ points, onClear }: AvailabilityHistoryProp
             <div className="flex flex-col gap-2">
               {categories.map((name) => (
                 <div key={name} className="flex items-center gap-3">
-                  <span className="w-28 shrink-0 truncate text-[12px] text-slate-400">{name}</span>
-                  <div className="flex h-3 flex-1 gap-[2px]">
-                    {visible.map((point) => {
+                  <span className="w-24 shrink-0 truncate text-[11.5px] font-medium text-slate-400">{categoryLabel(name)}</span>
+                  <div className="flex h-2.5 flex-1 items-stretch gap-[3px]">
+                    {visible.map((point, index) => {
                       const category = point.categories.find((item) => item.name === name);
+                      const passed = category?.passed ?? 0;
+                      const total = category?.total ?? 0;
                       return (
                         <span
-                          key={point.at}
-                          className={`flex-1 rounded-[2px] ${cellTone(
-                            category?.passed ?? 0,
-                            category?.total ?? 0,
-                            point.engineRunning,
-                          )}`}
+                          key={`${name}-${point.at}`}
+                          className={`block min-w-0 flex-1 rounded-full transition-all duration-200 hover:brightness-125 ${cellTone(passed, total, point.engineRunning)}`}
+                          title={`${categoryLabel(name)} · ${timeLabel(point.at)} · ${passed}/${total}`}
+                          style={{ animationDelay: `${index * 4}ms` }}
                         />
                       );
                     })}
@@ -165,10 +226,10 @@ export function AvailabilityHistory({ points, onClear }: AvailabilityHistoryProp
           )}
 
           <div className="flex flex-wrap gap-4 text-[11px] text-slate-500">
-            <Legend tone="bg-emerald-400/80" label="всё доступно" />
-            <Legend tone="bg-amber-300/80" label="частично" />
-            <Legend tone="bg-rose-400/80" label="недоступно" />
-            <Legend tone="bg-slate-600/60" label="движок выключен" />
+            <Legend tone="bg-gradient-to-b from-emerald-300 to-emerald-500" label="всё доступно" />
+            <Legend tone="bg-gradient-to-b from-amber-300 to-amber-500" label="частично" />
+            <Legend tone="bg-gradient-to-b from-rose-400 to-rose-600" label="недоступно" />
+            <Legend tone="bg-gradient-to-b from-zinc-700 to-zinc-900" label="движок выключен" />
           </div>
         </>
       )}
@@ -179,8 +240,10 @@ export function AvailabilityHistory({ points, onClear }: AvailabilityHistoryProp
 function Stat({ label, value }: { label: string; value: string }) {
   return (
     <div>
-      <p className="text-[11px] text-slate-500">{label}</p>
-      <p className="mt-0.5 text-lg font-semibold tabular-nums text-slate-100">{value}</p>
+      <p className="text-[10px] font-semibold tracking-[0.14em] text-slate-500 uppercase">{label}</p>
+      <p className="mt-1 font-mono text-[21px] leading-none font-semibold tracking-tight text-slate-50 tabular-nums">
+        {value}
+      </p>
     </div>
   );
 }
@@ -188,7 +251,7 @@ function Stat({ label, value }: { label: string; value: string }) {
 function Legend({ tone, label }: { tone: string; label: string }) {
   return (
     <span className="inline-flex items-center gap-1.5">
-      <span className={`size-2 rounded-[2px] ${tone}`} />
+      <span className={`size-2 rounded-full ${tone}`} />
       {label}
     </span>
   );

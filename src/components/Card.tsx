@@ -8,17 +8,19 @@ interface CardProps {
   className?: string;
 }
 
-/** Плоская карточка: тонкая граница, без свечения. */
+/** Стеклянная Bento-карточка с тонкой обводкой и верхним бликом. */
 export function Card({ title, subtitle, actions, children, className = "" }: CardProps) {
   return (
-    <section className={`rounded-2xl border border-white/[0.06] bg-white/[0.02] p-5 ${className}`}>
+    <section className={`glass-card relative rounded-[22px] p-5 ${className}`}>
       {(title || actions) && (
-        <header className="mb-4 flex items-start justify-between gap-3">
+        <header className="relative mb-4 flex items-start justify-between gap-3">
           <div className="min-w-0">
-            {title && <h2 className="text-[14px] font-medium text-slate-100">{title}</h2>}
+            {title && (
+              <h2 className="font-display text-[15px] font-semibold tracking-tight text-slate-50">{title}</h2>
+            )}
             {subtitle && <p className="mt-1 text-[12px] leading-relaxed text-slate-500">{subtitle}</p>}
           </div>
-          {actions}
+          {actions && <div className="shrink-0">{actions}</div>}
         </header>
       )}
       {children}

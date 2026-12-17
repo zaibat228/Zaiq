@@ -1,11 +1,92 @@
 @import "tailwindcss";
 
+/* --------------------------------------------------------------------------
+   Шрифты (самохостинг, без внешних запросов)
+   Plus Jakarta Sans — заголовки и латиница; Manrope — кириллица в том же
+   геометрическом стиле; JetBrains Mono — цифры, таймеры и хоткеи.
+   -------------------------------------------------------------------------- */
+
+@font-face {
+  font-family: "Plus Jakarta Sans";
+  font-style: normal;
+  font-weight: 400 800;
+  font-display: swap;
+  src: url("./assets/fonts/plus-jakarta-sans-latin.woff2") format("woff2");
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+@font-face {
+  font-family: "Plus Jakarta Sans";
+  font-style: normal;
+  font-weight: 400 800;
+  font-display: swap;
+  src: url("./assets/fonts/plus-jakarta-sans-latin-ext.woff2") format("woff2");
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+
+@font-face {
+  font-family: "Manrope";
+  font-style: normal;
+  font-weight: 400 800;
+  font-display: swap;
+  src: url("./assets/fonts/manrope-cyrillic.woff2") format("woff2");
+  unicode-range: U+0301, U+0400-045F, U+0490-0491, U+04B0-04B1, U+2116;
+}
+
+@font-face {
+  font-family: "Manrope";
+  font-style: normal;
+  font-weight: 400 800;
+  font-display: swap;
+  src: url("./assets/fonts/manrope-cyrillic-ext.woff2") format("woff2");
+  unicode-range: U+0460-052F, U+1C80-1C8A, U+20B4, U+2DE0-2DFF, U+A640-A69F, U+FE2E-FE2F;
+}
+
+@font-face {
+  font-family: "Manrope";
+  font-style: normal;
+  font-weight: 400 800;
+  font-display: swap;
+  src: url("./assets/fonts/manrope-latin.woff2") format("woff2");
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+@font-face {
+  font-family: "JetBrains Mono";
+  font-style: normal;
+  font-weight: 400 700;
+  font-display: swap;
+  src: url("./assets/fonts/jetbrains-mono-cyrillic.woff2") format("woff2");
+  unicode-range: U+0301, U+0400-045F, U+0490-0491, U+04B0-04B1, U+2116;
+}
+
+@font-face {
+  font-family: "JetBrains Mono";
+  font-style: normal;
+  font-weight: 400 700;
+  font-display: swap;
+  src: url("./assets/fonts/jetbrains-mono-cyrillic-ext.woff2") format("woff2");
+  unicode-range: U+0460-052F, U+1C80-1C8A, U+20B4, U+2DE0-2DFF, U+A640-A69F, U+FE2E-FE2F;
+}
+
+@font-face {
+  font-family: "JetBrains Mono";
+  font-style: normal;
+  font-weight: 400 700;
+  font-display: swap;
+  src: url("./assets/fonts/jetbrains-mono-latin.woff2") format("woff2");
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
 @theme {
-  --color-zaiq-bg: #0a0c10;
-  --color-zaiq-surface: #0e131c;
-  --color-zaiq-elevated: #121926;
-  --color-zaiq-card: #0e131c;
-  --color-zaiq-accent: #34d399;
+  --color-zaiq-bg: #070709;
+  --color-zaiq-surface: #121216;
+  --color-zaiq-elevated: #18181c;
+  --color-zaiq-card: #18181c;
+  --color-zaiq-accent: #10b981;
+  --font-sans: "Manrope", "Plus Jakarta Sans", ui-sans-serif, system-ui, -apple-system, sans-serif;
+  --font-display: "Plus Jakarta Sans", "Manrope", ui-sans-serif, system-ui, -apple-system, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
 }
 
 html,
@@ -16,21 +97,31 @@ body,
 
 body {
   margin: 0;
-  font-family:
-    "Inter",
-    "Segoe UI",
-    system-ui,
-    -apple-system,
-    sans-serif;
-  background-color: var(--color-zaiq-bg);
-  color: #e2e8f0;
+  font-family: var(--font-sans);
+  background-color: #070709;
+  color: #e5e7ee;
   -webkit-font-smoothing: antialiased;
   text-rendering: optimizeLegibility;
+  font-feature-settings: "ss01" on, "cv11" on;
+}
+
+h1,
+h2,
+h3,
+.font-display {
+  font-family: var(--font-display);
+}
+
+.font-mono,
+kbd,
+code,
+pre {
+  font-family: var(--font-mono);
 }
 
 ::selection {
-  background-color: color-mix(in srgb, var(--color-zaiq-accent) 38%, transparent);
-  color: #f8fffb;
+  background-color: color-mix(in srgb, #10b981 38%, transparent);
+  color: #f0fff8;
 }
 
 /* Сетки не должны расширяться из-за длинных путей и строк в карточках. */
@@ -55,7 +146,7 @@ textarea {
 
 * {
   scrollbar-width: thin;
-  scrollbar-color: rgba(255, 255, 255, 0.14) transparent;
+  scrollbar-color: rgba(255, 255, 255, 0.13) transparent;
 }
 
 ::-webkit-scrollbar {
@@ -69,23 +160,67 @@ textarea {
 
 ::-webkit-scrollbar-thumb {
   border-radius: 999px;
-  background-color: rgba(255, 255, 255, 0.12);
+  background-color: rgba(255, 255, 255, 0.11);
 }
 
 ::-webkit-scrollbar-thumb:hover {
-  background-color: rgba(57, 255, 136, 0.32);
+  background-color: rgba(16, 185, 129, 0.42);
 }
 
 select option,
 select optgroup {
-  background-color: #12161c;
-  color: #e2e8f0;
+  background-color: #141419;
+  color: #e5e7ee;
 }
 
 :focus-visible {
-  outline: 1px solid rgba(52, 211, 153, 0.5);
+  outline: 1px solid rgba(16, 185, 129, 0.55);
   outline-offset: 2px;
 }
+
+/* --------------------------------------------------------------------------
+   Фон приложения и стеклянные поверхности
+   -------------------------------------------------------------------------- */
+
+.app-bg {
+  position: relative;
+  background-color: #070709;
+  isolation: isolate;
+}
+
+.app-bg::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  background:
+    radial-gradient(ellipse 52% 44% at 16% -4%, rgba(16, 185, 129, 0.11), transparent 64%),
+    radial-gradient(ellipse 42% 38% at 92% 8%, rgba(99, 102, 241, 0.085), transparent 64%),
+    radial-gradient(ellipse 55% 46% at 50% 108%, rgba(16, 185, 129, 0.055), transparent 68%);
+}
+
+/*
+ * ВАЖНО: в main-процессе отключено аппаратное ускорение (меньше нагрузка на GPU),
+ * поэтому backdrop-filter здесь не используется — в программном рендеринге он
+ * роняет прокрутку до ~20 fps. Стеклянный вид дают полупрозрачный фон, тонкая
+ * обводка и верхний блик.
+ */
+.glass-card {
+  border: 1px solid rgba(255, 255, 255, 0.07);
+  background: rgba(24, 24, 28, 0.65);
+  box-shadow: inset 0 1px 0 0 rgba(255, 255, 255, 0.06);
+}
+
+.glass-panel {
+  border: 1px solid rgba(255, 255, 255, 0.065);
+  background: rgba(20, 20, 24, 0.56);
+  box-shadow: inset 0 1px 0 0 rgba(255, 255, 255, 0.05);
+}
+
+/* --------------------------------------------------------------------------
+   Анимации
+   -------------------------------------------------------------------------- */
 
 @keyframes zaiq-page-in {
   from {
@@ -98,18 +233,6 @@ select optgroup {
   }
 }
 
-@keyframes zaiq-pulse {
-  0%,
-  100% {
-    opacity: 0.55;
-    transform: scale(1);
-  }
-  50% {
-    opacity: 0.15;
-    transform: scale(1.12);
-  }
-}
-
 @keyframes zaiq-fade {
   from {
     opacity: 0;
@@ -118,30 +241,6 @@ select optgroup {
     opacity: 1;
   }
 }
-
-.page-enter {
-  animation: zaiq-page-in 260ms cubic-bezier(0.22, 1, 0.36, 1) both;
-}
-
-.page-enter-fast {
-  animation: zaiq-fade 180ms ease-out both;
-}
-
-.running-pulse {
-  opacity: 0.9;
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .page-enter,
-  .page-enter-fast,
-  .running-pulse {
-    animation: none;
-  }
-}
-
-/* ==========================================================================
-   Zaiq Minimal — спокойный плоский интерфейс (v0.3).
-   ========================================================================== */
 
 @keyframes zaiq-toast-in {
   from {
@@ -165,6 +264,46 @@ select optgroup {
   }
 }
 
+@keyframes zaiq-aura {
+  0%,
+  100% {
+    opacity: 0.7;
+  }
+  50% {
+    opacity: 1;
+  }
+}
+
+@keyframes zaiq-orb-wave {
+  0% {
+    opacity: 0.65;
+    transform: scale(0.88);
+  }
+  70%,
+  100% {
+    opacity: 0;
+    transform: scale(1.28);
+  }
+}
+
+@keyframes zaiq-dot-glow {
+  0%,
+  100% {
+    box-shadow: 0 0 0 0 rgba(52, 211, 153, 0.35), 0 0 8px rgba(52, 211, 153, 0.8);
+  }
+  50% {
+    box-shadow: 0 0 0 4px rgba(52, 211, 153, 0), 0 0 12px rgba(52, 211, 153, 0.95);
+  }
+}
+
+.page-enter {
+  animation: zaiq-page-in 280ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.page-enter-fast {
+  animation: zaiq-fade 180ms ease-out both;
+}
+
 .toast-enter {
   animation: zaiq-toast-in 180ms ease-out both;
 }
@@ -173,34 +312,164 @@ select optgroup {
   animation: zaiq-palette-in 140ms ease-out both;
 }
 
-/* Мягкое свечение кнопки питания только во включённом состоянии. */
+.running-pulse {
+  animation: zaiq-dot-glow 2.6s ease-in-out infinite;
+}
+
+/* --------------------------------------------------------------------------
+   Кнопка питания и её свечение
+   -------------------------------------------------------------------------- */
+
+.power-orb-wrap {
+  position: relative;
+  display: grid;
+  place-items: center;
+  isolation: isolate;
+}
+
+.power-aura {
+  position: absolute;
+  inset: -68px;
+  z-index: -1;
+  border-radius: 9999px;
+  pointer-events: none;
+  transition:
+    opacity 500ms ease,
+    background 500ms ease;
+}
+
+.power-aura[data-active="true"] {
+  opacity: 1;
+  background: radial-gradient(
+    circle,
+    rgba(16, 185, 129, 0.38) 0%,
+    rgba(16, 185, 129, 0.17) 28%,
+    rgba(16, 185, 129, 0.055) 48%,
+    rgba(16, 185, 129, 0.015) 62%,
+    transparent 74%
+  );
+  animation: zaiq-aura 3.8s ease-in-out infinite;
+}
+
+.power-aura[data-active="false"] {
+  opacity: 0.75;
+  background: radial-gradient(
+    circle,
+    rgba(244, 63, 94, 0.16) 0%,
+    rgba(148, 163, 184, 0.07) 34%,
+    rgba(148, 163, 184, 0.02) 52%,
+    transparent 72%
+  );
+}
+
+.power-button {
+  position: relative;
+  display: grid;
+  place-items: center;
+  border-radius: 9999px;
+  transition:
+    transform 220ms cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 320ms ease,
+    border-color 320ms ease,
+    background 320ms ease,
+    color 320ms ease;
+}
+
 .power-button[data-active="true"] {
+  border: 1px solid rgba(52, 211, 153, 0.46);
+  background:
+    radial-gradient(circle at 34% 28%, rgba(52, 211, 153, 0.28), rgba(16, 185, 129, 0.08) 52%, rgba(7, 7, 9, 0.88) 100%);
+  color: #6ee7b7;
   box-shadow:
-    0 0 0 6px rgba(52, 211, 153, 0.05),
-    0 0 40px -6px rgba(52, 211, 153, 0.35);
+    inset 0 1px 0 0 rgba(255, 255, 255, 0.14),
+    0 0 0 7px rgba(16, 185, 129, 0.06),
+    0 0 52px -8px rgba(16, 185, 129, 0.62);
+}
+
+.power-button[data-active="false"] {
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  background:
+    radial-gradient(circle at 34% 28%, rgba(255, 255, 255, 0.065), rgba(255, 255, 255, 0.015) 56%, rgba(7, 7, 9, 0.88) 100%);
+  color: #94a3b8;
+  box-shadow:
+    inset 0 1px 0 0 rgba(255, 255, 255, 0.07),
+    0 0 0 1px rgba(255, 255, 255, 0.02);
+}
+
+.power-button[data-active="false"]:not(:disabled):hover {
+  border-color: rgba(251, 113, 133, 0.38);
+  color: #fda4af;
+  box-shadow:
+    inset 0 1px 0 0 rgba(255, 255, 255, 0.08),
+    0 0 0 7px rgba(244, 63, 94, 0.05),
+    0 0 44px -10px rgba(244, 63, 94, 0.4);
+}
+
+.power-button:not(:disabled):hover {
+  transform: scale(1.025);
 }
 
 .power-button:not(:disabled):active {
-  transform: scale(0.97);
+  transform: scale(0.96);
 }
 
-/* Поля ввода и списки во всех вкладках — в едином спокойном стиле. */
+.power-ring {
+  position: absolute;
+  inset: -9px;
+  border-radius: 9999px;
+  border: 1px solid rgba(52, 211, 153, 0.24);
+  opacity: 0;
+  pointer-events: none;
+}
+
+.power-ring[data-active="true"] {
+  opacity: 1;
+  animation: zaiq-orb-wave 2.8s ease-out infinite;
+}
+
+/* Сервисные плитки */
+.service-tile {
+  transition:
+    transform 220ms cubic-bezier(0.22, 1, 0.36, 1),
+    border-color 220ms ease,
+    background-color 220ms ease,
+    box-shadow 220ms ease;
+}
+
+.service-tile:hover {
+  transform: translateY(-2px);
+  border-color: rgba(52, 211, 153, 0.22);
+  background-color: rgba(255, 255, 255, 0.045);
+  box-shadow:
+    inset 0 1px 0 0 rgba(255, 255, 255, 0.08),
+    0 10px 30px -18px rgba(16, 185, 129, 0.35);
+}
+
+/* Поля ввода и списки во всех вкладках — в едином стеклянном стиле. */
 main input[type="text"],
 main input[type="number"],
 main input:not([type]),
 main textarea,
 main select {
   border-color: rgba(255, 255, 255, 0.08);
-  background-color: rgba(255, 255, 255, 0.025);
+  background-color: rgba(255, 255, 255, 0.03);
 }
 
 main input:focus,
 main textarea:focus,
 main select:focus {
-  border-color: rgba(52, 211, 153, 0.4);
+  border-color: rgba(52, 211, 153, 0.42);
   outline: none;
 }
 
-kbd {
-  font-family: inherit;
+@media (prefers-reduced-motion: reduce) {
+  .page-enter,
+  .page-enter-fast,
+  .toast-enter,
+  .palette-enter,
+  .running-pulse,
+  .power-aura[data-active="true"],
+  .power-ring[data-active="true"] {
+    animation: none;
+  }
 }
