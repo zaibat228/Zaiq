@@ -431,6 +431,29 @@ export interface TGzaiqfixStats {
 }
 
 // ---------------------------------------------------------------------------
+// TikTok-обход: встроенный автоподбор зарубежного сервера и PAC-прокси
+// ---------------------------------------------------------------------------
+
+export type TikTokPhase = "off" | "starting" | "connected" | "error";
+
+export interface TikTokState {
+  phase: TikTokPhase;
+  enabled: boolean;
+  /** Код страны выхода (например, DE, NL, US). */
+  country: string | null;
+  /** Название страны на русском. */
+  countryName: string | null;
+  /** Задержка проверенного сервера, мс. */
+  latencyMs: number | null;
+  /** Сколько рабочих серверов в резерве (включая активный). */
+  poolSize: number;
+  /** Сколько кандидатов проверено в текущем подборе. */
+  checked: number;
+  error: string | null;
+  updatedAt: string;
+}
+
+// ---------------------------------------------------------------------------
 // Приложение и IPC
 // ---------------------------------------------------------------------------
 
@@ -495,6 +518,18 @@ export interface ZaiqApi {
     status(): Promise<TGzaiqfixStats>;
     /** Открыть в Telegram/Telegram окно подключения к прокси TGzaiqfix. */
     open(): Promise<void>;
+  };
+
+  tiktok: {
+    /** Текущее состояние TikTok-обхода. */
+    state(): Promise<TikTokState>;
+    /** Включить обход: подобрать сервер, поднять прокси и прописать PAC. */
+    enable(): Promise<TikTokState>;
+    /** Выключить обход и вернуть системные настройки прокси. */
+    disable(): Promise<TikTokState>;
+    /** Включить (если нужно) и открыть TikTok в браузере по умолчанию. */
+    open(): Promise<TikTokState>;
+    onState(callback: (state: TikTokState) => void): Unsubscribe;
   };
 
   process: {

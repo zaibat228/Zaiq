@@ -12,7 +12,10 @@ Zaiq использует открытые библиотеки и компон�
 | lucide-react | Иконки | ISC |
 | electron-builder | Сборка установщика NSIS | MIT |
 | WinDivert | Перехват сетевого трафика в Windows | LGPL-3.0 |
+| Xray-core | Локальный прокси для автоматического обхода TikTok | MPL-2.0 |
 
 Сетевой движок и Lua-скрипты в `runtime/` основаны на открытых проектах обхода DPI и распространяются на условиях их собственных лицензий. Полный список JavaScript-зависимостей и их версий находится в `package-lock.json`.
+
+Xray-core (`runtime/bin/xray.exe`, https://github.com/XTLS/Xray-core) распространяется по лицензии MPL-2.0; текст лицензии — `runtime/bin/XRAY-LICENSE.txt`.
 
 Лицензия Zaiq не изменяет и не отменяет условия лицензий сторонних компонентов.

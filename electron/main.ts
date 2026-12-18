@@ -31,6 +31,7 @@ import { SnapshotManager } from "./services/snapshotManager";
 import { StrategyTester } from "./services/strategyTester";
 import { StrategyTestStore } from "./services/strategyTestStore";
 import { TGzaiqfix } from "./services/tgzaiqfix";
+import { TikTokBypass } from "./services/tiktokBypass";
 import type {
   AppFolder,
   AppInfo,
@@ -44,6 +45,7 @@ import type {
   SettingsPatch,
   StrategyTestOptions,
   TGzaiqfixStats,
+  TikTokState,
   TrayCommand,
   ZaiqProfile,
   ZaiqSettings,
@@ -66,6 +68,7 @@ interface Services {
   healthHistory: HealthHistory;
   dnsBypass: DnsBypass;
   tgzaiqfix: TGzaiqfix;
+  tiktok: TikTokBypass;
 }
 
 let mainWindow: BrowserWindow | null = null;
@@ -733,6 +736,26 @@ function registerIpc(services: Services): void {
     await shell.openExternal(link);
   });
 
+  ipcMain.handle(IpcChannels.tiktokState, (): TikTokState => {
+    return services.tiktok.getState();
+  });
+
+  ipcMain.handle(IpcChannels.tiktokEnable, (): Promise<TikTokState> => {
+    return services.tiktok.enable();
+  });
+
+  ipcMain.handle(IpcChannels.tiktokDisable, (): Promise<TikTokState> => {
+    return services.tiktok.disable();
+  });
+
+  ipcMain.handle(IpcChannels.tiktokOpen, async (): Promise<TikTokState> => {
+    const state = await services.tiktok.enable();
+    if (state.phase === "connected") {
+      await shell.openExternal("https://www.tiktok.com/explore");
+    }
+    return state;
+  });
+
   ipcMain.handle(IpcChannels.appCreateShortcut, (): AppShortcut => {
     const shortcut = createDesktopShortcut(services);
     services.processManager.log("info", `Ярлык создан: ${shortcut.path}`);
@@ -996,6 +1019,13 @@ async function bootstrap(): Promise<void> {
     onLog: (level, message) => processManager.log(level, message),
   });
 
+  const tiktok = new TikTokBypass({
+    projectRoot,
+    onLog: (level, message) => processManager.log(level, message),
+    onState: (state) => sendToWindows(IpcChannels.tiktokStateEvent, state),
+  });
+  await tiktok.init();
+
   const healthCheck = new HealthCheck({
     getStaticHost: (hostname) =>
       dnsBypass.isApplied() && store.get().dnsBypass
@@ -1064,6 +1094,7 @@ async function bootstrap(): Promise<void> {
     healthHistory,
     dnsBypass,
     tgzaiqfix,
+    tiktok,
   };
   // Убираем временные записи hosts, оставшиеся после аварийного завершения.
   await dnsBypass.restore();
@@ -1078,6 +1109,11 @@ async function bootstrap(): Promise<void> {
   createMainWindow(services);
   createTray(services);
   registerEmergencyHotkey(services);
+
+  // TikTok-обход: если он был включён при прошлом выходе, поднимаем автоматически.
+  if (tiktok.shouldAutoStart()) {
+    void tiktok.startIfEnabled();
+  }
 
   if (settings.autoStartEngine) {
     void processManager.start(settings.presetId).catch((error: unknown) => {
@@ -1116,6 +1152,7 @@ if (!hasSingleInstanceLock) {
     servicesRef?.autoReaction.stop();
     servicesRef?.healthHistory.stop();
     void servicesRef?.tgzaiqfix.stop();
+    servicesRef?.tiktok.shutdownSync();
     void servicesRef?.dnsBypass.restore();
     const manager = servicesRef?.processManager;
     if (manager === undefined) return;
@@ -1133,6 +1170,7 @@ if (!hasSingleInstanceLock) {
   app.on("will-quit", () => {
     globalShortcut.unregisterAll();
     void servicesRef?.tgzaiqfix.stop();
+    servicesRef?.tiktok.shutdownSync();
     tray?.destroy();
     tray = null;
   });

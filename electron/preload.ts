@@ -30,6 +30,7 @@ import type {
   TargetCheckResult,
   TargetsConfig,
   TGzaiqfixStats,
+  TikTokState,
   TrayCommand,
   Unsubscribe,
   ZaiqApi,
@@ -87,6 +88,15 @@ const api: ZaiqApi = {
   tgzaiqfix: {
     status: () => invoke<TGzaiqfixStats>(IpcChannels.tgzaiqfixStatus),
     open: () => invoke<void>(IpcChannels.tgzaiqfixOpen),
+  },
+
+  tiktok: {
+    state: () => invoke<TikTokState>(IpcChannels.tiktokState),
+    enable: () => invoke<TikTokState>(IpcChannels.tiktokEnable),
+    disable: () => invoke<TikTokState>(IpcChannels.tiktokDisable),
+    open: () => invoke<TikTokState>(IpcChannels.tiktokOpen),
+    onState: (callback: (state: TikTokState) => void) =>
+      subscribe<TikTokState>(IpcChannels.tiktokStateEvent, callback),
   },
 
   process: {

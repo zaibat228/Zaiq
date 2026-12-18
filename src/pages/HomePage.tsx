@@ -29,7 +29,7 @@ import { useToast } from "../components/Toast";
 import { useEngine } from "../lib/engine";
 import { formatUptime } from "../lib/format";
 import { errorMessage, type NavTarget } from "../lib/navigation";
-import type { AppInfo, HealthHistoryPoint, HealthReport } from "../types/zaiq";
+import type { AppInfo, HealthHistoryPoint, HealthReport, TikTokState } from "../types/zaiq";
 
 interface HomePageProps {
   onNavigate: (target: NavTarget) => void;
@@ -267,10 +267,29 @@ export function HomePage({ onNavigate }: HomePageProps) {
   const [appInfo, setAppInfo] = useState<AppInfo | null>(null);
   const [checking, setChecking] = useState(false);
   const [restarting, setRestarting] = useState(false);
+  const [tiktok, setTiktok] = useState<TikTokState | null>(null);
+  const [tiktokBusy, setTiktokBusy] = useState(false);
   const [quickPing, setQuickPing] = useState<{ state: "idle" | "loading" | "ok" | "timeout" | "fail"; latencyMs: number | null }>({
     state: "idle",
     latencyMs: null,
   });
+
+  useEffect(() => {
+    let mounted = true;
+    const offTiktok = api.tiktok.onState((next) => {
+      if (mounted) setTiktok(next);
+    });
+    void api.tiktok
+      .state()
+      .then((next) => {
+        if (mounted) setTiktok(next);
+      })
+      .catch(() => undefined);
+    return () => {
+      mounted = false;
+      offTiktok();
+    };
+  }, [api]);
 
   useEffect(() => {
     let mounted = true;
@@ -364,6 +383,36 @@ export function HomePage({ onNavigate }: HomePageProps) {
       toast.push("error", "Не удалось перезапустить", errorMessage(error));
     } finally {
       setRestarting(false);
+    }
+  }
+
+  async function openTikTok(): Promise<void> {
+    if (tiktokBusy) return;
+    setTiktokBusy(true);
+    try {
+      const next = await api.tiktok.open();
+      setTiktok(next);
+      if (next.phase === "error") {
+        toast.push("error", "TikTok не подключился", next.error ?? "Попробуйте ещё раз");
+      }
+    } catch (error) {
+      toast.push("error", "Не удалось открыть TikTok", errorMessage(error));
+    } finally {
+      setTiktokBusy(false);
+    }
+  }
+
+  async function disableTikTok(): Promise<void> {
+    if (tiktokBusy) return;
+    setTiktokBusy(true);
+    try {
+      const next = await api.tiktok.disable();
+      setTiktok(next);
+      toast.push("info", "TikTok-обход выключен", "Системные настройки прокси восстановлены");
+    } catch (error) {
+      toast.push("error", "Не удалось выключить TikTok", errorMessage(error));
+    } finally {
+      setTiktokBusy(false);
     }
   }
 
@@ -615,6 +664,106 @@ export function HomePage({ onNavigate }: HomePageProps) {
           </div>
         </div>
       </section>
+
+      {(() => {
+        const phase = tiktok?.phase ?? "off";
+        const starting = phase === "starting";
+        const connected = phase === "connected";
+        const failed = phase === "error";
+        const badgeTone = connected
+          ? "border-emerald-400/25 bg-emerald-400/[0.08] text-emerald-300"
+          : starting
+            ? "border-amber-300/25 bg-amber-300/[0.08] text-amber-200"
+            : failed
+              ? "border-rose-400/25 bg-rose-500/10 text-rose-300"
+              : "border-white/10 bg-white/[0.03] text-slate-400";
+        const dotTone = connected
+          ? "bg-emerald-400 shadow-[0_0_8px_rgba(52,211,153,0.9)]"
+          : starting
+            ? "bg-amber-300"
+            : failed
+              ? "bg-rose-400"
+              : "bg-slate-600";
+        const badgeLabel = connected
+          ? "Активно"
+          : starting
+            ? "Подключение"
+            : failed
+              ? "Ошибка"
+              : "Автоподбор сервера";
+        const statusText = connected
+          ? `Подключено: ${tiktok?.countryName ?? "зарубежный сервер"}${
+              tiktok?.latencyMs != null ? ` · ${tiktok.latencyMs} мс` : ""
+            } · резерв: ${Math.max(0, (tiktok?.poolSize ?? 1) - 1)} · через прокси идёт только трафик TikTok`
+          : starting
+            ? `Подбираем рабочий сервер… проверено ${tiktok?.checked ?? 0}${
+                tiktok?.poolSize ? ` · готово серверов: ${tiktok.poolSize}` : ""
+              }`
+            : failed
+              ? tiktok?.error ?? "Не удалось подключиться. Нажмите «Повторить»."
+              : "Новые видео без VPN и ручной настройки — Zaiq сам подберёт зарубежный сервер и откроет TikTok в браузере.";
+        return (
+          <section className="glass-card relative overflow-hidden rounded-[22px] p-4 sm:px-5">
+            <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_36%_140%_at_8%_50%,rgba(236,72,153,0.11),transparent_65%),radial-gradient(ellipse_36%_140%_at_92%_50%,rgba(34,211,238,0.09),transparent_62%)]" />
+            <div className="relative flex flex-wrap items-center gap-x-4 gap-y-3">
+              <span className="flex size-11 shrink-0 items-center justify-center rounded-2xl border border-white/10 bg-gradient-to-br from-cyan-400/20 via-slate-800/60 to-rose-400/20 text-white shadow-[inset_0_1px_0_rgba(255,255,255,0.14),0_0_28px_-10px_rgba(34,211,238,0.5)]">
+                <Music2 className="size-5" strokeWidth={1.9} aria-hidden />
+              </span>
+              <div className="min-w-[220px] flex-1">
+                <div className="flex flex-wrap items-center gap-2">
+                  <h2 className="font-display text-[15px] font-semibold tracking-tight text-white">TikTok</h2>
+                  <span
+                    className={`inline-flex items-center gap-1.5 rounded-full border px-2 py-0.5 text-[10px] font-semibold tracking-[0.12em] uppercase ${badgeTone}`}
+                  >
+                    {starting ? (
+                      <Loader2 className="size-3 animate-spin" aria-hidden />
+                    ) : (
+                      <span className={`size-1.5 rounded-full ${dotTone}`} />
+                    )}
+                    {badgeLabel}
+                  </span>
+                </div>
+                <p className={`mt-1 text-[12.5px] leading-relaxed ${failed ? "text-rose-300/90" : "text-slate-400"}`}>
+                  {statusText}
+                </p>
+              </div>
+              <div className="flex shrink-0 items-center gap-2">
+                {connected && (
+                  <button
+                    type="button"
+                    onClick={() => void disableTikTok()}
+                    disabled={tiktokBusy}
+                    className="h-9 rounded-xl border border-white/[0.08] bg-white/[0.03] px-3 text-[12.5px] font-medium text-slate-300 transition-all duration-200 hover:border-white/[0.16] hover:bg-white/[0.06] hover:text-white disabled:opacity-50"
+                  >
+                    Выключить
+                  </button>
+                )}
+                <button
+                  type="button"
+                  onClick={() => void openTikTok()}
+                  disabled={tiktokBusy || starting}
+                  className="inline-flex h-9 items-center gap-2 rounded-xl border border-emerald-300/25 bg-gradient-to-r from-emerald-400 to-teal-300 px-4 text-[12.5px] font-semibold text-emerald-950 shadow-[0_8px_28px_-12px_rgba(16,185,129,0.9),inset_0_1px_0_rgba(255,255,255,0.35)] transition-all duration-200 hover:brightness-110 disabled:cursor-wait disabled:opacity-70"
+                >
+                  {starting || (tiktokBusy && !connected) ? (
+                    <Loader2 className="size-3.5 animate-spin" aria-hidden />
+                  ) : (
+                    <Play className="size-3.5" fill="currentColor" aria-hidden />
+                  )}
+                  {starting
+                    ? "Подключение…"
+                    : connected
+                      ? "Открыть TikTok"
+                      : tiktokBusy
+                        ? "Запуск…"
+                        : failed
+                          ? "Повторить"
+                          : "Включить TikTok"}
+                </button>
+              </div>
+            </div>
+          </section>
+        );
+      })()}
 
       {issues.length > 0 && (
         <div className="glass-panel flex flex-col gap-1 rounded-2xl border-amber-400/15 bg-amber-400/[0.04] px-4 py-3">

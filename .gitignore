@@ -18,6 +18,7 @@ core/lua/*
 !core/lua/.gitkeep
 core/snapshots/*
 !core/snapshots/.gitkeep
+core/tiktok/
 
 # Внутренние заметки разработки
 docs/AGENTS.md
