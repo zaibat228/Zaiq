@@ -1,6 +1,7 @@
 import { execFile } from "node:child_process";
-import { readFile, rename, writeFile } from "node:fs/promises";
+import { readFile, rename, unlink, writeFile } from "node:fs/promises";
 import net from "node:net";
+import { tmpdir } from "node:os";
 import path from "node:path";
 import { promisify } from "node:util";
 import { resolveViaDoh } from "./dohResolver";
@@ -201,12 +202,21 @@ export class DnsBypass {
       for (const ip of ips.slice(0, MAX_IPS_PER_DOMAIN)) entries.push(`${ip} ${domain}`);
     }
     const dohDomains = this.domains.filter((domain) => !this.overrides.has(domain));
-    const resolved = await Promise.all(
-      dohDomains.map(async (domain) => ({
-        domain,
-        addresses: await resolveViaDoh(domain),
-      })),
-    );
+    const resolved: { domain: string; addresses: string[] }[] = [];
+    let dohCursor = 0;
+    const dohWorkers = Array.from({ length: Math.min(12, dohDomains.length) }, async () => {
+      while (dohCursor < dohDomains.length) {
+        const index = dohCursor;
+        dohCursor += 1;
+        const domain = dohDomains[index];
+        if (domain === undefined) break;
+        resolved.push({
+          domain,
+          addresses: await resolveViaDoh(domain),
+        });
+      }
+    });
+    await Promise.all(dohWorkers);
     for (const item of resolved) {
       const ipv4 = item.addresses.filter((address) => net.isIPv4(address)).slice(0, MAX_IPS_PER_DOMAIN);
       for (const ip of ipv4) entries.push(`${ip} ${item.domain}`);
@@ -252,19 +262,30 @@ export class DnsBypass {
   private async applyNrpt(): Promise<boolean> {
     if (this.nrptSuffixes.length === 0 || this.nrptServers.length === 0) return false;
     const servers = this.nrptServers.map((server) => `'${server}'`).join(",");
-    const commands = [
+    // Список правил передаём через временный JSON-файл, чтобы не упираться
+    // в ограничение длины командной строки Windows при большом числе доменов.
+    const rulesFile = path.join(tmpdir(), `zaiq-nrpt-${String(process.pid)}.json`);
+    await writeFile(rulesFile, JSON.stringify(this.nrptSuffixes), "utf8");
+    const escapedRulesFile = rulesFile.replace(/'/g, "''");
+    const script = [
+      `$rules = Get-Content -LiteralPath '${escapedRulesFile}' -Raw -Encoding UTF8 | ConvertFrom-Json`,
       "Get-DnsClientNrptRule | Where-Object { $_.Comment -eq 'Zaiq DNS bypass' } | Remove-DnsClientNrptRule -Force -ErrorAction SilentlyContinue",
-      ...this.nrptSuffixes.map(
-        (suffix) =>
-          `Add-DnsClientNrptRule -Namespace '${suffix}' -NameServers @(${servers}) -Comment 'Zaiq DNS bypass' -ErrorAction Stop | Out-Null`,
-      ),
+      `foreach ($ns in @($rules)) { Add-DnsClientNrptRule -Namespace ([string]$ns) -NameServers @(${servers}) -Comment 'Zaiq DNS bypass' -ErrorAction SilentlyContinue | Out-Null }`,
       "exit 0",
-    ];
-    await execFileAsync(
-      "powershell.exe",
-      ["-NoProfile", "-NonInteractive", "-ExecutionPolicy", "Bypass", "-Command", commands.join("; ")],
-      { windowsHide: true, timeout: 25000 },
-    );
+    ].join("; ");
+    try {
+      await execFileAsync(
+        "powershell.exe",
+        ["-NoProfile", "-NonInteractive", "-ExecutionPolicy", "Bypass", "-Command", script],
+        { windowsHide: true, timeout: 60000 },
+      );
+    } finally {
+      try {
+        await unlink(rulesFile);
+      } catch {
+        // Временный файл уже удалён.
+      }
+    }
     return true;
   }
 

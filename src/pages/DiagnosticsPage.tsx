@@ -533,7 +533,7 @@ export function DiagnosticsPage() {
             <div className="flex flex-col items-center gap-2 py-8 text-center">
               <ShieldCheck className="size-8 text-slate-600" aria-hidden />
               <p className="max-w-sm text-[13px] leading-relaxed text-slate-500">
-                Тест последовательно проверит Discord, YouTube, Instagram, Telegram, Google, Cloudflare и TikTok. Если профиль
+                Тест последовательно проверит Discord, YouTube, Instagram, Telegram, Steam, Twitch, Epic Games, Riot Games, игровые платформы, мессенджеры, соцсети, рабочие сервисы, Google, Cloudflare и TikTok. Если профиль
                 не запущен, будут видны проблемы обычного подключения.
               </p>
               {status?.state !== "running" && (

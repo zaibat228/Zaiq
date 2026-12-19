@@ -49,6 +49,8 @@ const FAST_TARGET_KEYS: readonly string[] = [
   "TelegramWeb",
   "TikTokWeb",
   "TikTokCDN",
+  "SteamStore",
+  "SteamImage",
 ];
 const FAST_STAGE_KEYS: readonly string[] = [
   "DiscordMain",

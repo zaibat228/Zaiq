@@ -670,7 +670,7 @@ export function ProfilesPage() {
           <p className="text-[13px] text-slate-500">Ожидание результатов…</p>
         ) : (
           <p className="text-[13px] text-slate-500">
-            Тест по очереди запускает все профили и проверяет Discord, YouTube, Instagram, Telegram, Google, Cloudflare и TikTok.
+            Тест по очереди запускает все профили и проверяет Discord, YouTube, Instagram, Telegram, Steam, Twitch, Epic Games, Riot Games, игровые платформы, мессенджеры, соцсети, рабочие сервисы, Google, Cloudflare и TikTok.
             Это может занять несколько минут и временно прервёт текущее подключение.
           </p>
         )}

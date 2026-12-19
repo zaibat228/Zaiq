@@ -4,13 +4,18 @@ import {
   Activity,
   AlertTriangle,
   AtSign,
+  Briefcase,
   Camera,
   ChevronDown,
   Cloud,
+  Gamepad,
   Gamepad2,
   Globe,
   Hash,
+  Joystick,
   Loader2,
+  MessageCircle,
+  MonitorPlay,
   Music2,
   Network,
   Play,
@@ -21,6 +26,9 @@ import {
   Search,
   Send,
   ShieldCheck,
+  Swords,
+  Tv,
+  Users,
   type LucideIcon,
 } from "lucide-react";
 import { AvailabilityHistory } from "../components/AvailabilityHistory";
@@ -98,6 +106,46 @@ const SERVICE_VISUALS: Record<string, ServiceVisual> = {
     label: "TikTok",
     icon: Music2,
     badge: "border-white/15 bg-gradient-to-br from-cyan-400/20 via-slate-700/20 to-rose-400/20 text-slate-100",
+  },
+  steam: {
+    label: "Steam",
+    icon: Joystick,
+    badge: "border-sky-400/25 bg-gradient-to-br from-sky-500/20 to-blue-700/20 text-sky-200",
+  },
+  twitch: {
+    label: "Twitch",
+    icon: Tv,
+    badge: "border-purple-400/25 bg-purple-500/15 text-purple-300",
+  },
+  epic: {
+    label: "Epic Games",
+    icon: Gamepad,
+    badge: "border-white/15 bg-white/[0.07] text-slate-100",
+  },
+  riot: {
+    label: "Riot Games",
+    icon: Swords,
+    badge: "border-red-400/25 bg-red-500/12 text-red-300",
+  },
+  games: {
+    label: "Игры",
+    icon: MonitorPlay,
+    badge: "border-indigo-400/25 bg-indigo-500/15 text-indigo-200",
+  },
+  messengers: {
+    label: "Чаты",
+    icon: MessageCircle,
+    badge: "border-teal-400/25 bg-teal-500/12 text-teal-200",
+  },
+  social: {
+    label: "Соцсети",
+    icon: Users,
+    badge: "border-pink-400/25 bg-pink-500/12 text-pink-200",
+  },
+  work: {
+    label: "Работа",
+    icon: Briefcase,
+    badge: "border-amber-400/25 bg-amber-400/10 text-amber-200",
   },
 };
 

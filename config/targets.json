@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "generatedAt": "2026-12-17T18:44:11.671Z",
+  "generatedAt": "2026-12-19T22:53:29.059Z",
   "source": "Zaiq built-in targets",
   "targets": [
     {
@@ -188,12 +188,180 @@
       "category": "tiktok",
       "kind": "https",
       "url": "https://sf16-website-login.neutral.ttwstatic.com/"
+    },
+    {
+      "key": "SteamStore",
+      "category": "steam",
+      "kind": "https",
+      "url": "https://store.steampowered.com/"
+    },
+    {
+      "key": "SteamCommunity",
+      "category": "steam",
+      "kind": "https",
+      "url": "https://steamcommunity.com/"
+    },
+    {
+      "key": "SteamImage",
+      "category": "steam",
+      "kind": "https",
+      "url": "https://shared.steamstatic.com/store_item_assets/steam/apps/730/header.jpg"
+    },
+    {
+      "key": "TwitchWeb",
+      "category": "twitch",
+      "kind": "https",
+      "url": "https://www.twitch.tv/"
+    },
+    {
+      "key": "TwitchCDN",
+      "category": "twitch",
+      "kind": "https",
+      "url": "https://static.twitchcdn.net/"
+    },
+    {
+      "key": "EpicStore",
+      "category": "epic",
+      "kind": "https",
+      "url": "https://store.epicgames.com/"
+    },
+    {
+      "key": "EpicCDN",
+      "category": "epic",
+      "kind": "https",
+      "url": "https://cdn2.unrealengine.com/"
+    },
+    {
+      "key": "RiotWeb",
+      "category": "riot",
+      "kind": "https",
+      "url": "https://www.riotgames.com/"
+    },
+    {
+      "key": "LeagueOfLegends",
+      "category": "riot",
+      "kind": "https",
+      "url": "https://www.leagueoflegends.com/"
+    },
+    {
+      "key": "Valorant",
+      "category": "riot",
+      "kind": "https",
+      "url": "https://playvalorant.com/"
+    },
+    {
+      "key": "GOG",
+      "category": "games",
+      "kind": "https",
+      "url": "https://www.gog.com/"
+    },
+    {
+      "key": "Blizzard",
+      "category": "games",
+      "kind": "https",
+      "url": "https://www.blizzard.com/"
+    },
+    {
+      "key": "EA",
+      "category": "games",
+      "kind": "https",
+      "url": "https://www.ea.com/"
+    },
+    {
+      "key": "Ubisoft",
+      "category": "games",
+      "kind": "https",
+      "url": "https://www.ubisoft.com/"
+    },
+    {
+      "key": "Rockstar",
+      "category": "games",
+      "kind": "https",
+      "url": "https://www.rockstargames.com/"
+    },
+    {
+      "key": "WhatsApp",
+      "category": "messengers",
+      "kind": "https",
+      "url": "https://web.whatsapp.com/"
+    },
+    {
+      "key": "Signal",
+      "category": "messengers",
+      "kind": "https",
+      "url": "https://signal.org/"
+    },
+    {
+      "key": "Element",
+      "category": "messengers",
+      "kind": "https",
+      "url": "https://app.element.io/"
+    },
+    {
+      "key": "Matrix",
+      "category": "messengers",
+      "kind": "https",
+      "url": "https://matrix.org/"
+    },
+    {
+      "key": "Reddit",
+      "category": "social",
+      "kind": "https",
+      "url": "https://www.reddit.com/"
+    },
+    {
+      "key": "Bluesky",
+      "category": "social",
+      "kind": "https",
+      "url": "https://bsky.app/"
+    },
+    {
+      "key": "Pinterest",
+      "category": "social",
+      "kind": "https",
+      "url": "https://www.pinterest.com/"
+    },
+    {
+      "key": "Tumblr",
+      "category": "social",
+      "kind": "https",
+      "url": "https://www.tumblr.com/"
+    },
+    {
+      "key": "SoundCloud",
+      "category": "social",
+      "kind": "https",
+      "url": "https://soundcloud.com/"
+    },
+    {
+      "key": "GitHub",
+      "category": "work",
+      "kind": "https",
+      "url": "https://github.com/"
+    },
+    {
+      "key": "Notion",
+      "category": "work",
+      "kind": "https",
+      "url": "https://www.notion.so/"
+    },
+    {
+      "key": "Figma",
+      "category": "work",
+      "kind": "https",
+      "url": "https://www.figma.com/"
+    },
+    {
+      "key": "Canva",
+      "category": "work",
+      "kind": "https",
+      "url": "https://www.canva.com/"
     }
   ],
   "lists": {
     "main": {
       "path": "runtime/lists/list-main.txt",
-      "entries": 125,
+      "entries": 218,
       "description": "Домены для обработки (TLS/QUIC)"
     },
     "google": {

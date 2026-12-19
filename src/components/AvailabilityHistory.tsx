@@ -22,6 +22,14 @@ const CATEGORY_LABELS: Record<string, string> = {
   threads: "Threads",
   x: "X",
   tiktok: "TikTok",
+  steam: "Steam",
+  twitch: "Twitch",
+  epic: "Epic Games",
+  riot: "Riot Games",
+  games: "Игровые платформы",
+  messengers: "Мессенджеры",
+  social: "Соцсети",
+  work: "Работа",
   youtube: "YouTube",
 };
 
