@@ -1,5 +1,6 @@
 import { mkdir, readFile, rename, writeFile } from "node:fs/promises";
 import path from "node:path";
+import { loadTargets } from "../config";
 import type {
   HealthHistoryCategory,
   HealthHistoryPoint,
@@ -57,6 +58,33 @@ function parsePoint(value: unknown): HealthHistoryPoint | null {
   };
 }
 
+/**
+ * Убирает из старых точек категории, которых больше нет в targets.json
+ * (например, старые группы games/messengers/social/work) или у которых
+ * изменилось число целей (старая общая категория riot из трёх целей).
+ * Итоги точки пересчитываются по оставшимся категориям.
+ */
+function migratePoint(
+  point: HealthHistoryPoint,
+  expectedByCategory: ReadonlyMap<string, number>,
+): HealthHistoryPoint | null {
+  const categories = point.categories.filter((category) => {
+    const expected = expectedByCategory.get(category.name);
+    return expected !== undefined && expected === category.total;
+  });
+  const total = categories.reduce((sum, category) => sum + category.total, 0);
+  if (total === 0) return null;
+  const passed = categories.reduce((sum, category) => sum + category.passed, 0);
+  if (
+    categories.length === point.categories.length &&
+    total === point.total &&
+    passed === point.passed
+  ) {
+    return point;
+  }
+  return { ...point, total, passed, categories };
+}
+
 /** Хранит историю проверок доступности (core/history.json) и делает фоновые замеры. */
 export class HealthHistory {
   private readonly filePath: string;
@@ -75,10 +103,31 @@ export class HealthHistory {
       const raw = await readFile(this.filePath, "utf8");
       const parsed: unknown = JSON.parse(raw);
       const items = Array.isArray(parsed) ? parsed : [];
-      this.points = items
-        .map(parsePoint)
-        .filter((point): point is HealthHistoryPoint => point !== null)
-        .slice(-MAX_POINTS);
+      const expectedByCategory = new Map<string, number>();
+      for (const target of loadTargets(this.options.projectRoot).targets) {
+        expectedByCategory.set(
+          target.category,
+          (expectedByCategory.get(target.category) ?? 0) + 1,
+        );
+      }
+      let changed = false;
+      const normalized: HealthHistoryPoint[] = [];
+      for (const item of items) {
+        const point = parsePoint(item);
+        if (point === null) {
+          changed = true;
+          continue;
+        }
+        const migrated = migratePoint(point, expectedByCategory);
+        if (migrated === null) {
+          changed = true;
+          continue;
+        }
+        if (migrated !== point) changed = true;
+        normalized.push(migrated);
+      }
+      this.points = normalized.slice(-MAX_POINTS);
+      if (changed) await this.persist();
     } catch {
       this.points = [];
     }

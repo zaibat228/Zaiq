@@ -1,4 +1,5 @@
 import { useMemo, useState } from "react";
+import { isKnownServiceCategory, serviceCategoryOrder, serviceVisual } from "../lib/services";
 import type { HealthHistoryPoint } from "../types/zaiq";
 
 type RangeId = "6h" | "24h" | "all";
@@ -11,51 +12,6 @@ const RANGES: readonly { id: RangeId; label: string; ms: number | null }[] = [
 
 /** Сколько столбиков максимум рисуем — старые точки сжимаются. */
 const MAX_BARS = 72;
-
-const CATEGORY_LABELS: Record<string, string> = {
-  "public dns (ping-only)": "DNS",
-  cloudflare: "Cloudflare",
-  discord: "Discord",
-  google: "Google",
-  instagram: "Instagram",
-  telegram: "Telegram",
-  threads: "Threads",
-  x: "X",
-  tiktok: "TikTok",
-  steam: "Steam",
-  twitch: "Twitch",
-  epic: "Epic Games",
-  riot: "Riot Games",
-  leagueoflegends: "League of Legends",
-  valorant: "Valorant",
-  gog: "GOG",
-  blizzard: "Battle.net",
-  ea: "EA App",
-  ubisoft: "Ubisoft Connect",
-  rockstar: "Rockstar Games",
-  whatsapp: "WhatsApp",
-  signal: "Signal",
-  element: "Element",
-  matrix: "Matrix",
-  reddit: "Reddit",
-  bluesky: "Bluesky",
-  pinterest: "Pinterest",
-  tumblr: "Tumblr",
-  soundcloud: "SoundCloud",
-  github: "GitHub",
-  notion: "Notion",
-  figma: "Figma",
-  canva: "Canva",
-  games: "Игры (архив)",
-  messengers: "Мессенджеры (архив)",
-  social: "Соцсети (архив)",
-  work: "Работа (архив)",
-  youtube: "YouTube",
-};
-
-function categoryLabel(name: string): string {
-  return CATEGORY_LABELS[name] ?? name;
-}
 
 function ratio(passed: number, total: number): number {
   return total > 0 ? passed / total : 0;
@@ -130,13 +86,19 @@ export function AvailabilityHistory({ points, onClear, hiddenCategories = [] }: 
   const avgLatency =
     latencies.length > 0 ? Math.round(latencies.reduce((sum, value) => sum + value, 0) / latencies.length) : null;
 
-  const categories = useMemo(() => {
+  const serviceNames = useMemo(() => {
     const names = new Set<string>();
-    for (const point of visible) for (const category of point.categories) names.add(category.name);
     const hidden = new Set(hiddenCategories);
-    return [...names]
-      .filter((name) => !hidden.has(name))
-      .sort((a, b) => categoryLabel(a).localeCompare(categoryLabel(b), "ru"));
+    for (const point of visible) {
+      for (const category of point.categories) {
+        if (!hidden.has(category.name) && isKnownServiceCategory(category.name)) {
+          names.add(category.name);
+        }
+      }
+    }
+    return [...names].sort(
+      (a, b) => serviceCategoryOrder(a) - serviceCategoryOrder(b) || a.localeCompare(b),
+    );
   }, [visible, hiddenCategories]);
 
   return (
@@ -183,78 +145,167 @@ export function AvailabilityHistory({ points, onClear, hiddenCategories = [] }: 
         </p>
       ) : (
         <>
-          <div className="relative flex h-28 items-end gap-[3px] pt-2">
-            {visible.map((point, index) => {
-              const height = point.total > 0 ? Math.max(5, ratio(point.passed, point.total) * 100) : 5;
-              const tone = barTone(point);
-              const align =
-                index < 4
-                  ? "left-0"
-                  : index > visible.length - 5
-                    ? "right-0"
-                    : "left-1/2 -translate-x-1/2";
-              return (
+          <div className="rounded-2xl border border-white/[0.05] bg-white/[0.015] p-3.5">
+            <div className="mb-2.5 flex flex-wrap items-center justify-between gap-2">
+              <div>
+                <p className="text-[12px] font-medium text-slate-300">Общая доступность</p>
+                <p className="text-[11px] text-slate-600">Доля доступных целей в каждом замере</p>
+              </div>
+              <div className="flex flex-wrap items-center gap-3 text-[10.5px] text-slate-500">
+                <span className="inline-flex items-center gap-1.5">
+                  <span className="size-2 rounded-full bg-emerald-400" />≥ 90%
+                </span>
+                <span className="inline-flex items-center gap-1.5">
+                  <span className="size-2 rounded-full bg-amber-400" />60–89%
+                </span>
+                <span className="inline-flex items-center gap-1.5">
+                  <span className="size-2 rounded-full bg-rose-400" />&lt; 60%
+                </span>
+              </div>
+            </div>
+
+            <div className="relative h-32">
+              {[25, 50, 75].map((percent) => (
                 <div
-                  key={point.at}
-                  className="group relative flex h-full min-w-0 flex-1 items-end justify-center"
-                  aria-label={`${timeLabel(point.at)} · ${point.passed}/${point.total}`}
-                >
-                  <div className="pointer-events-none absolute inset-y-0 w-full max-w-[7px] rounded-full bg-white/[0.035]" />
-                  <div
-                    className={`relative w-full max-w-[7px] rounded-full transition-all duration-300 group-hover:brightness-125 ${tone.fill} ${tone.glow}`}
-                    style={{ height: `${height}%` }}
-                  />
-                  <div
-                    className={`glass-card pointer-events-none absolute bottom-[calc(100%+10px)] z-30 hidden w-max min-w-[168px] rounded-xl px-3 py-2 text-left opacity-0 shadow-2xl transition-all duration-150 group-hover:block group-hover:opacity-100 ${align}`}
-                  >
-                    <p className="font-mono text-[10.5px] text-slate-500">{timeLabel(point.at)}</p>
-                    <p className="mt-1 font-mono text-[12px] font-semibold text-slate-100">
-                      {point.passed}/{point.total}
-                      <span className="ml-2 font-sans text-[11px] font-normal text-slate-400">
-                        {point.engineRunning ? "доступно" : "движок выключен"}
-                      </span>
-                    </p>
-                    {(point.profileName || point.avgLatencyMs !== null) && (
-                      <p className="mt-0.5 text-[10.5px] text-slate-500">
-                        {point.profileName ? `${point.profileName}` : ""}
-                        {point.profileName && point.avgLatencyMs !== null ? " · " : ""}
-                        {point.avgLatencyMs !== null ? (
-                          <span className="font-mono">{point.avgLatencyMs} мс</span>
-                        ) : null}
-                      </p>
-                    )}
-                  </div>
-                </div>
-              );
-            })}
-          </div>
-          <div className="-mt-2 flex justify-between font-mono text-[10.5px] text-slate-600">
-            <span>{timeLabel(visible[0]?.at ?? "")}</span>
-            <span>{timeLabel(visible[visible.length - 1]?.at ?? "")}</span>
+                  key={percent}
+                  className="pointer-events-none absolute inset-x-0 border-t border-dashed border-white/[0.045]"
+                  style={{ bottom: `${percent}%` }}
+                />
+              ))}
+              <div className="absolute inset-0 flex items-end gap-[3px]">
+                {visible.map((point, index) => {
+                  const height = point.total > 0 ? Math.max(5, ratio(point.passed, point.total) * 100) : 5;
+                  const tone = barTone(point);
+                  const align =
+                    index < 4
+                      ? "left-0"
+                      : index > visible.length - 5
+                        ? "right-0"
+                        : "left-1/2 -translate-x-1/2";
+                  return (
+                    <div
+                      key={point.at}
+                      className="group relative flex h-full min-w-0 flex-1 cursor-default items-end justify-center"
+                      aria-label={`${timeLabel(point.at)} · ${point.passed}/${point.total}`}
+                    >
+                      <div className="pointer-events-none absolute inset-y-0 w-full max-w-[8px] rounded-full bg-white/[0.03]" />
+                      <div
+                        className={`relative w-full max-w-[8px] rounded-full transition-all duration-300 group-hover:brightness-125 ${tone.fill} ${tone.glow}`}
+                        style={{ height: `${height}%` }}
+                      />
+                      <div
+                        className={`glass-card pointer-events-none absolute bottom-[calc(100%+10px)] z-30 hidden w-max min-w-[168px] rounded-xl px-3 py-2 text-left opacity-0 shadow-2xl transition-all duration-150 group-hover:block group-hover:opacity-100 ${align}`}
+                      >
+                        <p className="font-mono text-[10.5px] text-slate-500">{timeLabel(point.at)}</p>
+                        <p className="mt-1 font-mono text-[12px] font-semibold text-slate-100">
+                          {point.passed}/{point.total}
+                          <span className="ml-2 font-sans text-[11px] font-normal text-slate-400">
+                            {point.engineRunning ? "доступно" : "движок выключен"}
+                          </span>
+                        </p>
+                        {(point.profileName || point.avgLatencyMs !== null) && (
+                          <p className="mt-0.5 text-[10.5px] text-slate-500">
+                            {point.profileName ? `${point.profileName}` : ""}
+                            {point.profileName && point.avgLatencyMs !== null ? " · " : ""}
+                            {point.avgLatencyMs !== null ? (
+                              <span className="font-mono">{point.avgLatencyMs} мс</span>
+                            ) : null}
+                          </p>
+                        )}
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
+            </div>
+            <div className="mt-2 flex justify-between font-mono text-[10.5px] text-slate-600">
+              <span>{timeLabel(visible[0]?.at ?? "")}</span>
+              <span>{timeLabel(visible[visible.length - 1]?.at ?? "")}</span>
+            </div>
           </div>
 
-          {categories.length > 0 && (
+          {serviceNames.length > 0 && (
             <div className="flex flex-col gap-2">
-              {categories.map((name) => (
-                <div key={name} className="flex items-center gap-3">
-                  <span className="w-24 shrink-0 truncate text-[11.5px] font-medium text-slate-400">{categoryLabel(name)}</span>
-                  <div className="flex h-2.5 flex-1 items-stretch gap-[3px]">
-                    {visible.map((point, index) => {
-                      const category = point.categories.find((item) => item.name === name);
-                      const passed = category?.passed ?? 0;
-                      const total = category?.total ?? 0;
-                      return (
-                        <span
-                          key={`${name}-${point.at}`}
-                          className={`block min-w-0 flex-1 rounded-full transition-all duration-200 hover:brightness-125 ${cellTone(passed, total, point.engineRunning)}`}
-                          title={`${categoryLabel(name)} · ${timeLabel(point.at)} · ${passed}/${total}`}
-                          style={{ animationDelay: `${index * 4}ms` }}
-                        />
-                      );
-                    })}
-                  </div>
+              <div className="flex items-end justify-between gap-3">
+                <div>
+                  <p className="text-[12px] font-medium text-slate-300">По сервисам</p>
+                  <p className="text-[11px] text-slate-600">
+                    Иконка и средняя доступность за период; наведите на столбик для деталей
+                  </p>
                 </div>
-              ))}
+                <span className="shrink-0 rounded-full border border-white/[0.06] bg-white/[0.02] px-2 py-0.5 font-mono text-[10.5px] text-slate-500">
+                  {serviceNames.length}
+                </span>
+              </div>
+
+              <div className="rounded-2xl border border-white/[0.05] bg-white/[0.015] p-1.5">
+                <div className="flex max-h-[430px] flex-col gap-0.5 overflow-y-auto pr-1">
+                  {serviceNames.map((name) => {
+                    const visual = serviceVisual(name);
+                    const Icon = visual.icon;
+                    let passedSum = 0;
+                    let totalSum = 0;
+                    for (const point of visible) {
+                      if (!point.engineRunning) continue;
+                      const category = point.categories.find((item) => item.name === name);
+                      if (!category) continue;
+                      passedSum += category.passed;
+                      totalSum += category.total;
+                    }
+                    const percent = totalSum > 0 ? Math.round((passedSum / totalSum) * 100) : null;
+                    const percentTone =
+                      percent === null
+                        ? "text-slate-600"
+                        : percent >= 90
+                          ? "text-emerald-300/90"
+                          : percent >= 60
+                            ? "text-amber-300/90"
+                            : "text-rose-300/90";
+                    return (
+                      <div
+                        key={name}
+                        className="flex items-center gap-3 rounded-xl border border-transparent px-2 py-1.5 transition-colors duration-150 hover:border-white/[0.06] hover:bg-white/[0.025]"
+                      >
+                        <div className="flex w-44 shrink-0 items-center gap-2.5 sm:w-48">
+                          <span
+                            className={`flex size-7 shrink-0 items-center justify-center rounded-lg border ${visual.badge}`}
+                          >
+                            <Icon className="size-3.5" strokeWidth={1.9} aria-hidden />
+                          </span>
+                          <span
+                            className="truncate text-[12px] font-medium text-slate-200"
+                            title={visual.label}
+                          >
+                            {visual.label}
+                          </span>
+                        </div>
+                        <div className="flex h-3 flex-1 items-stretch gap-[3px]">
+                          {visible.map((point) => {
+                            const category = point.categories.find((item) => item.name === name);
+                            const passed = category?.passed ?? 0;
+                            const total = category?.total ?? 0;
+                            return (
+                              <span
+                                key={`${name}-${point.at}`}
+                                className={`block min-w-0 flex-1 rounded-full transition-all duration-200 hover:scale-y-125 hover:brightness-125 ${cellTone(passed, total, point.engineRunning)}`}
+                                title={`${visual.label} · ${timeLabel(point.at)} · ${
+                                  category ? `${passed}/${total}` : "нет данных"
+                                }${point.engineRunning ? "" : " · движок выключен"}`}
+                              />
+                            );
+                          })}
+                        </div>
+                        <span
+                          className={`w-10 shrink-0 text-right font-mono text-[11px] tabular-nums ${percentTone}`}
+                          title="Средняя доступность за период"
+                        >
+                          {percent === null ? "—" : `${percent}%`}
+                        </span>
+                      </div>
+                    );
+                  })}
+                </div>
+              </div>
             </div>
           )}
 
@@ -263,6 +314,7 @@ export function AvailabilityHistory({ points, onClear, hiddenCategories = [] }: 
             <Legend tone="bg-gradient-to-b from-amber-300 to-amber-500" label="частично" />
             <Legend tone="bg-gradient-to-b from-rose-400 to-rose-600" label="недоступно" />
             <Legend tone="bg-gradient-to-b from-zinc-700 to-zinc-900" label="движок выключен" />
+            <Legend tone="bg-white/[0.06]" label="нет данных" />
           </div>
         </>
       )}

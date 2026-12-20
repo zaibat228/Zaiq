@@ -290,6 +290,17 @@ export const SERVICE_CATEGORIES: readonly ServiceCategoryVisual[] = [
 const VISUALS_BY_ID = new Map<string, ServiceCategoryVisual>(
   SERVICE_CATEGORIES.map((item) => [item.id, item]),
 );
+const ORDER_BY_ID = new Map<string, number>(
+  SERVICE_CATEGORIES.map((item, index) => [item.id, index]),
+);
+
+export function isKnownServiceCategory(id: string): boolean {
+  return VISUALS_BY_ID.has(id);
+}
+
+export function serviceCategoryOrder(id: string): number {
+  return ORDER_BY_ID.get(id) ?? Number.MAX_SAFE_INTEGER;
+}
 
 export function serviceVisual(id: string): ServiceCategoryVisual {
   return (
