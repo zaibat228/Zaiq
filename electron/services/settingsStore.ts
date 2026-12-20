@@ -10,6 +10,7 @@ import type {
 import { migratePresetId } from "../legacyIds";
 
 const ACTIONS: readonly AutoReactionAction[] = ["notify", "restart", "restart-and-notify"];
+const MAX_DISABLED_CATEGORIES = 64;
 
 export const DEFAULT_SETTINGS: ZaiqSettings = {
   presetId: "origin",
@@ -19,6 +20,7 @@ export const DEFAULT_SETTINGS: ZaiqSettings = {
   autoStartEngine: false,
   healthTimeoutMs: 4000,
   dnsBypass: true,
+  disabledCategories: [],
   autoReaction: {
     enabled: false,
     intervalMs: 60 * 1000,
@@ -34,7 +36,7 @@ interface SettingsStoreOptions {
 
 export class SettingsStore {
   private readonly filePath: string;
-  private settings: ZaiqSettings = { ...DEFAULT_SETTINGS, autoReaction: { ...DEFAULT_SETTINGS.autoReaction } };
+  private settings: ZaiqSettings = cloneSettings(DEFAULT_SETTINGS);
 
   constructor(options: SettingsStoreOptions) {
     this.filePath = path.join(options.projectRoot, "core", "settings.json");
@@ -46,13 +48,13 @@ export class SettingsStore {
       const raw: unknown = JSON.parse(await readFile(this.filePath, "utf8"));
       this.settings = normalizeSettings(raw);
     } catch {
-      this.settings = { ...DEFAULT_SETTINGS, autoReaction: { ...DEFAULT_SETTINGS.autoReaction } };
+      this.settings = cloneSettings(DEFAULT_SETTINGS);
     }
     return this.get();
   }
 
   get(): ZaiqSettings {
-    return { ...this.settings, autoReaction: { ...this.settings.autoReaction } };
+    return cloneSettings(this.settings);
   }
 
   async save(patch: SettingsPatch): Promise<ZaiqSettings> {
@@ -82,6 +84,29 @@ function isAction(value: string): value is AutoReactionAction {
   return (ACTIONS as readonly string[]).includes(value);
 }
 
+function cloneSettings(settings: ZaiqSettings): ZaiqSettings {
+  return {
+    ...settings,
+    disabledCategories: [...settings.disabledCategories],
+    autoReaction: { ...settings.autoReaction },
+  };
+}
+
+function normalizeDisabledCategories(value: unknown): string[] {
+  if (!Array.isArray(value)) return [];
+  const result: string[] = [];
+  const seen = new Set<string>();
+  for (const item of value) {
+    if (typeof item !== "string") continue;
+    const id = item.trim().toLowerCase().slice(0, 80);
+    if (id.length === 0 || seen.has(id)) continue;
+    seen.add(id);
+    result.push(id);
+    if (result.length >= MAX_DISABLED_CATEGORIES) break;
+  }
+  return result;
+}
+
 function mergeAutoReaction(
   base: AutoReactionSettings,
   patch: Partial<AutoReactionSettings>,
@@ -104,6 +129,10 @@ function mergePatch(base: ZaiqSettings, patch: SettingsPatch): ZaiqSettings {
     autoStartEngine: patch.autoStartEngine ?? base.autoStartEngine,
     healthTimeoutMs: clamp(patch.healthTimeoutMs ?? base.healthTimeoutMs, 1000, 30000),
     dnsBypass: patch.dnsBypass ?? base.dnsBypass,
+    disabledCategories:
+      patch.disabledCategories !== undefined
+        ? normalizeDisabledCategories(patch.disabledCategories)
+        : [...base.disabledCategories],
     autoReaction: mergeAutoReaction(base.autoReaction, patch.autoReaction ?? {}),
   };
 }
@@ -122,6 +151,9 @@ function normalizeSettings(value: unknown): ZaiqSettings {
     healthTimeoutMs:
       typeof record["healthTimeoutMs"] === "number" ? record["healthTimeoutMs"] : undefined,
     dnsBypass: typeof record["dnsBypass"] === "boolean" ? record["dnsBypass"] : undefined,
+    disabledCategories: Array.isArray(record["disabledCategories"])
+      ? normalizeDisabledCategories(record["disabledCategories"])
+      : undefined,
     autoReaction: {
       enabled: typeof auto["enabled"] === "boolean" ? auto["enabled"] : undefined,
       intervalMs: typeof auto["intervalMs"] === "number" ? auto["intervalMs"] : undefined,

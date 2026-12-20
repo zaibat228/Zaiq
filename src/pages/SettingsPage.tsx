@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import {
   Activity,
   CheckCircle2,
@@ -13,13 +13,16 @@ import {
   XCircle,
 } from "lucide-react";
 import { Card } from "../components/Card";
+import { ServiceVisibilityGrid } from "../components/ServiceVisibilityGrid";
 import { formatDate } from "../lib/format";
+import { categoriesFromTargets } from "../lib/services";
 import type {
   AppInfo,
   AutoReactionAction,
   AutoReactionSettings,
   AutoReactionState,
   HealthReport,
+  TargetsConfig,
   ZaiqProfile,
   ZaiqSettings,
 } from "../types/zaiq";
@@ -32,6 +35,7 @@ interface BaseDraft {
   autoStartEngine: boolean;
   healthTimeoutSec: number;
   dnsBypass: boolean;
+  disabledCategories: string[];
 }
 
 interface AutoDraft {
@@ -58,7 +62,14 @@ function toBaseDraft(settings: ZaiqSettings): BaseDraft {
     autoStartEngine: settings.autoStartEngine,
     healthTimeoutSec: Math.round(settings.healthTimeoutMs / 1000),
     dnsBypass: settings.dnsBypass,
+    disabledCategories: [...settings.disabledCategories],
   };
+}
+
+function sameStringSet(first: readonly string[], second: readonly string[]): boolean {
+  if (first.length !== second.length) return false;
+  const lookup = new Set(second);
+  return first.every((item) => lookup.has(item));
 }
 
 function toAutoDraft(settings: AutoReactionSettings): AutoDraft {
@@ -131,6 +142,7 @@ export function SettingsPage() {
   const [settings, setSettings] = useState<ZaiqSettings | null>(null);
   const [draft, setDraft] = useState<BaseDraft | null>(null);
   const [profiles, setProfiles] = useState<ZaiqProfile[]>([]);
+  const [targets, setTargets] = useState<TargetsConfig | null>(null);
   const [autoState, setAutoState] = useState<AutoReactionState | null>(null);
   const [autoDraft, setAutoDraft] = useState<AutoDraft | null>(null);
   const [appInfo, setAppInfo] = useState<AppInfo | null>(null);
@@ -159,8 +171,9 @@ export function SettingsPage() {
       api.profiles.list(),
       api.autoReaction.state(),
       api.app.info(),
+      api.targets.list(),
     ])
-      .then(([nextSettings, nextProfiles, state, info]) => {
+      .then(([nextSettings, nextProfiles, state, info, nextTargets]) => {
         if (!mounted) return;
         setSettings(nextSettings);
         setDraft(toBaseDraft(nextSettings));
@@ -168,6 +181,7 @@ export function SettingsPage() {
         setAutoState(state);
         setAutoDraft(toAutoDraft(state.settings));
         setAppInfo(info);
+        setTargets(nextTargets);
       })
       .catch((loadError: unknown) => {
         if (mounted) setError(errorMessage(loadError));
@@ -194,6 +208,7 @@ export function SettingsPage() {
         autoStartEngine: draft.autoStartEngine,
         healthTimeoutMs: Math.min(30000, Math.max(1000, Math.round(draft.healthTimeoutSec * 1000))),
         dnsBypass: draft.dnsBypass,
+        disabledCategories: draft.disabledCategories,
       });
       setSettings(saved);
       setDraft(toBaseDraft(saved));
@@ -284,7 +299,8 @@ export function SettingsPage() {
       draft.autoStart !== settings.autoStart ||
       draft.autoStartEngine !== settings.autoStartEngine ||
       draft.healthTimeoutSec !== Math.round(settings.healthTimeoutMs / 1000) ||
-      draft.dnsBypass !== settings.dnsBypass);
+      draft.dnsBypass !== settings.dnsBypass ||
+      !sameStringSet(draft.disabledCategories, settings.disabledCategories));
 
   const autoDirty =
     autoState !== null &&
@@ -297,6 +313,12 @@ export function SettingsPage() {
 
   const builtinProfiles = profiles.filter((profile) => profile.builtin);
   const customProfiles = profiles.filter((profile) => !profile.builtin);
+  const categories = useMemo(() => categoriesFromTargets(targets?.targets), [targets]);
+  const disabledLookup = useMemo(
+    () => new Set(draft?.disabledCategories ?? []),
+    [draft?.disabledCategories],
+  );
+  const enabledServicesCount = categories.filter((item) => !disabledLookup.has(item.id)).length;
 
   return (
     <div className="flex flex-col gap-5">
@@ -465,6 +487,38 @@ export function SettingsPage() {
           )}
         </Card>
       </div>
+
+      <Card
+        title="Сервисы на главной"
+        subtitle="Какие плитки показывать и проверять"
+        actions={
+          draft === null ? undefined : (
+            <span className="rounded-full border border-white/10 bg-white/[0.03] px-2.5 py-1 text-[12px] text-slate-300">
+              Включено {enabledServicesCount} из {categories.length}
+            </span>
+          )
+        }
+      >
+        {draft === null ? (
+          <p className="text-[15px] text-slate-500">Загрузка…</p>
+        ) : (
+          <div className="space-y-3">
+            <ServiceVisibilityGrid
+              categories={categories}
+              disabled={draft.disabledCategories}
+              onChange={(next) =>
+                setDraft((current) => (current ? { ...current, disabledCategories: next } : current))
+              }
+              busy={busy !== null}
+              columns="three"
+            />
+            <p className="text-[12px] leading-relaxed text-slate-500">
+              Выключенные сервисы не показываются на главной, не проверяются в диагностике, истории и
+              авто-реакции. Нажмите «Сохранить» вверху, чтобы применить изменения.
+            </p>
+          </div>
+        )}
+      </Card>
 
       <Card
         title="Авто-реакция"

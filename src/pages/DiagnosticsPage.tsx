@@ -279,6 +279,9 @@ export function DiagnosticsPage() {
       `Модуль движка: ${appInfo?.engineReady ? "готов" : "не найден"}`,
       `Драйвер: ${status?.driver.filePresent ? "файлы на месте" : "файлы отсутствуют"}`,
       `Служба драйвера: ${serviceStateLabel}`,
+      ...(settings !== null && settings.disabledCategories.length > 0
+        ? [`Выключенные сервисы: ${settings.disabledCategories.join(", ")}`]
+        : []),
       "",
       "Чеклист:",
       ...checks.map((check) => `${check.ok ? "[ok]" : "[!]"} ${check.label} — ${check.detail}`),
@@ -308,6 +311,13 @@ export function DiagnosticsPage() {
         : status?.driver.serviceState === "absent"
           ? "не зарегистрирована"
           : "неизвестно";
+
+  const disabledCategories = settings?.disabledCategories ?? [];
+  const disabledCategorySet = new Set(disabledCategories);
+  const enabledTargetsCount =
+    targets === null
+      ? 0
+      : targets.targets.filter((target) => !disabledCategorySet.has(target.category)).length;
 
   const checks: CheckItem[] = [
     {
@@ -354,8 +364,10 @@ export function DiagnosticsPage() {
       detail:
         targets === null
           ? "Проверка…"
-          : `Загружено целей: ${targets.targets.length}`,
-      ok: (targets?.targets.length ?? 0) > 0,
+          : disabledCategories.length > 0
+            ? `Загружено целей: ${targets.targets.length} · проверяется ${enabledTargetsCount} (выключено сервисов: ${disabledCategories.length})`
+            : `Загружено целей: ${targets.targets.length}`,
+      ok: enabledTargetsCount > 0,
       critical: false,
     },
     {
@@ -510,7 +522,7 @@ export function DiagnosticsPage() {
           title="Что отвалилось"
           subtitle={
             health === null
-              ? "Проверка доступности ключевых сервисов"
+              ? "Проверка доступности включённых сервисов"
               : `Успешно ${health.passed} из ${health.total} за ${(health.durationMs / 1000).toFixed(1)} с`
           }
           actions={
@@ -533,8 +545,10 @@ export function DiagnosticsPage() {
             <div className="flex flex-col items-center gap-2 py-8 text-center">
               <ShieldCheck className="size-8 text-slate-600" aria-hidden />
               <p className="max-w-sm text-[13px] leading-relaxed text-slate-500">
-                Тест последовательно проверит Discord, YouTube, Instagram, Telegram, Steam, Twitch, Epic Games, Riot Games, игровые платформы, мессенджеры, соцсети, рабочие сервисы, Google, Cloudflare и TikTok. Если профиль
-                не запущен, будут видны проблемы обычного подключения.
+                Тест проверит включённые сервисы из блока «Сервисы» на главной: Discord, YouTube,
+                Steam, Twitch, игры, мессенджеры, соцсети и рабочие сервисы. Выключенные в
+                «Настроить» категории не проверяются. Если профиль не запущен, будут видны проблемы
+                обычного подключения.
               </p>
               {status?.state !== "running" && (
                 <p className="inline-flex items-center gap-1.5 text-[12px] text-amber-300">

@@ -404,6 +404,8 @@ export interface ZaiqSettings {
   healthTimeoutMs: number;
   /** Подменять заражённые DNS-ответы через DoH на время работы движка. */
   dnsBypass: boolean;
+  /** Категории сервисов, выключенные пользователем: скрыты на главной и не проверяются. */
+  disabledCategories: string[];
   autoReaction: AutoReactionSettings;
 }
 
@@ -415,6 +417,7 @@ export interface SettingsPatch {
   autoStartEngine?: boolean;
   healthTimeoutMs?: number;
   dnsBypass?: boolean;
+  disabledCategories?: string[];
   autoReaction?: Partial<AutoReactionSettings>;
 }
 

@@ -84,9 +84,11 @@ function timeLabel(iso: string): string {
 interface AvailabilityHistoryProps {
   points: HealthHistoryPoint[];
   onClear?: () => void;
+  /** Категории, скрытые пользователем: их строки не показываем. */
+  hiddenCategories?: readonly string[];
 }
 
-export function AvailabilityHistory({ points, onClear }: AvailabilityHistoryProps) {
+export function AvailabilityHistory({ points, onClear, hiddenCategories = [] }: AvailabilityHistoryProps) {
   const [range, setRange] = useState<RangeId>("24h");
 
   const visible = useMemo(() => {
@@ -111,8 +113,11 @@ export function AvailabilityHistory({ points, onClear }: AvailabilityHistoryProp
   const categories = useMemo(() => {
     const names = new Set<string>();
     for (const point of visible) for (const category of point.categories) names.add(category.name);
-    return [...names].sort((a, b) => categoryLabel(a).localeCompare(categoryLabel(b), "ru"));
-  }, [visible]);
+    const hidden = new Set(hiddenCategories);
+    return [...names]
+      .filter((name) => !hidden.has(name))
+      .sort((a, b) => categoryLabel(a).localeCompare(categoryLabel(b), "ru"));
+  }, [visible, hiddenCategories]);
 
   return (
     <div className="flex flex-col gap-5">

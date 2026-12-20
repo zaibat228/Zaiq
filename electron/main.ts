@@ -44,6 +44,7 @@ import type {
   ProcessStatus,
   SettingsPatch,
   StrategyTestOptions,
+  TargetsConfig,
   TGzaiqfixStats,
   TikTokState,
   TrayCommand,
@@ -260,6 +261,20 @@ function refreshTray(services: Services): void {
   tray.setContextMenu(Menu.buildFromTemplate(buildTrayMenu(services, status)));
 }
 
+function filterTargetsByDisabled(
+  config: TargetsConfig,
+  disabledCategories: readonly string[],
+): TargetsConfig {
+  if (disabledCategories.length === 0) return config;
+  const disabled = new Set(disabledCategories.map((category) => category.toLowerCase()));
+  const targets = config.targets.filter((target) => !disabled.has(target.category.toLowerCase()));
+  return targets.length === config.targets.length ? config : { ...config, targets };
+}
+
+function activeTargets(services: Services): TargetsConfig {
+  return filterTargetsByDisabled(loadTargets(services.projectRoot), services.store.get().disabledCategories);
+}
+
 async function persistSettings(
   services: Services,
   patch: SettingsPatch,
@@ -337,20 +352,22 @@ async function runTrayAction(services: Services, action: () => Promise<void>): P
 }
 
 async function checkFromTray(services: Services): Promise<void> {
-  const report = await services.healthCheck.check(loadTargets(services.projectRoot), {
+  const report = await services.healthCheck.check(activeTargets(services), {
     timeoutMs: services.store.get().healthTimeoutMs,
   });
-  services.healthHistory.record(report, "manual");
+  if (report.total > 0) services.healthHistory.record(report, "manual");
   const failed = report.results
     .filter((result) => result.status !== "ok")
     .map((result) => result.category);
   const uniqueFailed = [...new Set(failed)];
   showNotification(
     services.projectRoot,
-    `Доступно ${report.passed} из ${report.total}`,
-    uniqueFailed.length === 0
-      ? "Все сервисы отвечают"
-      : `Не отвечают: ${uniqueFailed.slice(0, 5).join(", ")}`,
+    report.total === 0 ? "Сервисы выключены" : `Доступно ${report.passed} из ${report.total}`,
+    report.total === 0
+      ? "Включите нужные сервисы на главной в блоке «Сервисы»"
+      : uniqueFailed.length === 0
+        ? "Все сервисы отвечают"
+        : `Не отвечают: ${uniqueFailed.slice(0, 5).join(", ")}`,
   );
 }
 
@@ -611,6 +628,11 @@ function parseSettingsPatch(value: unknown): SettingsPatch {
     patch.healthTimeoutMs = value["healthTimeoutMs"];
   }
   if (typeof value["dnsBypass"] === "boolean") patch.dnsBypass = value["dnsBypass"];
+  if (Array.isArray(value["disabledCategories"])) {
+    patch.disabledCategories = value["disabledCategories"].filter(
+      (category): category is string => typeof category === "string",
+    );
+  }
   if (value["autoReaction"] !== undefined) {
     patch.autoReaction = parseAutoReactionPatch(value["autoReaction"]);
   }
@@ -788,7 +810,22 @@ function registerIpc(services: Services): void {
     if (patch.presetId !== undefined && !(await services.profiles.has(patch.presetId))) {
       throw new Error(`Профиль не найден: ${patch.presetId}`);
     }
-    return persistSettings(services, patch);
+    if (patch.disabledCategories !== undefined) {
+      const known = new Set(loadTargets(services.projectRoot).targets.map((target) => target.category));
+      patch.disabledCategories = patch.disabledCategories.map((category) => category.trim().toLowerCase());
+      const kept = patch.disabledCategories.filter((category) => known.has(category));
+      patch.disabledCategories = [...new Set(kept)];
+    }
+    const saved = await persistSettings(services, patch);
+    if (patch.disabledCategories !== undefined) {
+      services.processManager.log(
+        "info",
+        saved.disabledCategories.length === 0
+          ? "Все сервисы включены"
+          : `Выключены сервисы: ${saved.disabledCategories.join(", ")}`,
+      );
+    }
+    return saved;
   });
 
   ipcMain.handle(IpcChannels.processStart, async (_event, rawProfileId: unknown): Promise<ProcessStatus> => {
@@ -907,10 +944,13 @@ function registerIpc(services: Services): void {
   ipcMain.handle(IpcChannels.healthCheck, (_event, rawOptions: unknown) => {
     const options = parseHealthOptions(rawOptions);
     return services.healthCheck
-      .check(loadTargets(services.projectRoot), options)
+      .check(activeTargets(services), options)
       .then((report) => {
         // В историю пишем только полные проверки, а не точечные.
-        if (options.targetKeys === undefined || options.targetKeys.length === 0) {
+        if (
+          (options.targetKeys === undefined || options.targetKeys.length === 0) &&
+          report.total > 0
+        ) {
           services.healthHistory.record(report, "manual");
         }
         return report;
@@ -1034,10 +1074,13 @@ async function bootstrap(): Promise<void> {
   });
   const snapshotManager = new SnapshotManager({ projectRoot });
 
+  const loadEnabledTargets = (): TargetsConfig =>
+    filterTargetsByDisabled(loadTargets(projectRoot), store.get().disabledCategories);
+
   const autoReaction = new AutoReaction({
     healthCheck,
     processManager,
-    loadTargets: () => loadTargets(projectRoot),
+    loadTargets: loadEnabledTargets,
     getFallbackPresetId: () => store.get().presetId,
     initialSettings: settings.autoReaction,
     isPaused: () => servicesRef?.strategyTester.isRunning() === true,
@@ -1050,7 +1093,7 @@ async function bootstrap(): Promise<void> {
     processManager,
     healthCheck,
     profiles,
-    loadTargets: () => loadTargets(projectRoot),
+    loadTargets: loadEnabledTargets,
     onProgress: (progress) => sendToWindows(IpcChannels.profilesTestProgress, progress),
     onLog: (level, message) => processManager.log(level, message),
   });
@@ -1064,7 +1107,7 @@ async function bootstrap(): Promise<void> {
   const healthHistory = new HealthHistory({
     projectRoot,
     runCheck: () =>
-      healthCheck.check(loadTargets(projectRoot), { timeoutMs: store.get().healthTimeoutMs }),
+      healthCheck.check(loadEnabledTargets(), { timeoutMs: store.get().healthTimeoutMs }),
     getContext: () => {
       const status = processManager.currentStatus();
       return {

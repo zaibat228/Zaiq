@@ -154,6 +154,9 @@ export class StrategyTester {
     const timeoutMs = Math.max(400, options.timeoutMs ?? DEFAULT_TIMEOUT_MS);
 
     const allTargetsConfig = this.deps.loadTargets();
+    if (allTargetsConfig.targets.length === 0) {
+      throw new Error("Все сервисы выключены — включите хотя бы один сервис на главной");
+    }
     const requestedKeys = options.targetKeys && options.targetKeys.length > 0 ? new Set(options.targetKeys) : null;
     const fastKeys = new Set(FAST_TARGET_KEYS);
     // Ping-цели всегда доступны и не помогают отличить стратегии — в автоподборе пропускаем их.

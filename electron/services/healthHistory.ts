@@ -157,7 +157,7 @@ export class HealthHistory {
     this.busy = true;
     try {
       const report = await this.options.runCheck();
-      this.record(report, "auto");
+      if (report.total > 0) this.record(report, "auto");
     } catch (error) {
       this.options.onLog(
         "warn",

@@ -3,41 +3,27 @@ import type { ReactNode } from "react";
 import {
   Activity,
   AlertTriangle,
-  AtSign,
-  Briefcase,
-  Camera,
   ChevronDown,
-  Cloud,
-  Gamepad,
-  Gamepad2,
-  Globe,
-  Hash,
-  Joystick,
   Loader2,
-  MessageCircle,
-  MonitorPlay,
   Music2,
   Network,
   Play,
   Power,
-  Radio,
   RefreshCw,
   RotateCw,
-  Search,
-  Send,
   ShieldCheck,
-  Swords,
-  Tv,
-  Users,
+  SlidersHorizontal,
   type LucideIcon,
 } from "lucide-react";
 import { AvailabilityHistory } from "../components/AvailabilityHistory";
 import { Card } from "../components/Card";
+import { ServicesModal } from "../components/ServicesModal";
 import { useToast } from "../components/Toast";
 import { useEngine } from "../lib/engine";
 import { formatUptime } from "../lib/format";
 import { errorMessage, type NavTarget } from "../lib/navigation";
-import type { AppInfo, HealthHistoryPoint, HealthReport, TikTokState } from "../types/zaiq";
+import { categoriesFromTargets, serviceVisual } from "../lib/services";
+import type { AppInfo, HealthHistoryPoint, HealthReport, TargetsConfig, TikTokState } from "../types/zaiq";
 
 interface HomePageProps {
   onNavigate: (target: NavTarget) => void;
@@ -50,114 +36,7 @@ interface ServiceChip {
   latencyMs: number | null;
 }
 
-interface ServiceVisual {
-  label: string;
-  icon: LucideIcon;
-  badge: string;
-}
-
-const SERVICE_VISUALS: Record<string, ServiceVisual> = {
-  discord: {
-    label: "Discord",
-    icon: Gamepad2,
-    badge: "border-[#5865F2]/25 bg-[#5865F2]/15 text-[#b7beff]",
-  },
-  youtube: {
-    label: "YouTube",
-    icon: Play,
-    badge: "border-rose-500/25 bg-rose-500/12 text-rose-300",
-  },
-  google: {
-    label: "Google",
-    icon: Search,
-    badge: "border-sky-400/25 bg-sky-400/10 text-sky-300",
-  },
-  cloudflare: {
-    label: "Cloudflare",
-    icon: Cloud,
-    badge: "border-amber-400/25 bg-amber-400/10 text-amber-300",
-  },
-  "public dns (ping-only)": {
-    label: "DNS",
-    icon: Radio,
-    badge: "border-slate-400/20 bg-slate-400/10 text-slate-300",
-  },
-  instagram: {
-    label: "Instagram",
-    icon: Camera,
-    badge: "border-pink-400/25 bg-pink-500/12 text-pink-300",
-  },
-  telegram: {
-    label: "Telegram",
-    icon: Send,
-    badge: "border-cyan-400/25 bg-cyan-400/10 text-cyan-300",
-  },
-  threads: {
-    label: "Threads",
-    icon: AtSign,
-    badge: "border-white/15 bg-white/[0.06] text-slate-100",
-  },
-  x: {
-    label: "X",
-    icon: Hash,
-    badge: "border-white/15 bg-white/[0.06] text-slate-100",
-  },
-  tiktok: {
-    label: "TikTok",
-    icon: Music2,
-    badge: "border-white/15 bg-gradient-to-br from-cyan-400/20 via-slate-700/20 to-rose-400/20 text-slate-100",
-  },
-  steam: {
-    label: "Steam",
-    icon: Joystick,
-    badge: "border-sky-400/25 bg-gradient-to-br from-sky-500/20 to-blue-700/20 text-sky-200",
-  },
-  twitch: {
-    label: "Twitch",
-    icon: Tv,
-    badge: "border-purple-400/25 bg-purple-500/15 text-purple-300",
-  },
-  epic: {
-    label: "Epic Games",
-    icon: Gamepad,
-    badge: "border-white/15 bg-white/[0.07] text-slate-100",
-  },
-  riot: {
-    label: "Riot Games",
-    icon: Swords,
-    badge: "border-red-400/25 bg-red-500/12 text-red-300",
-  },
-  games: {
-    label: "Игры",
-    icon: MonitorPlay,
-    badge: "border-indigo-400/25 bg-indigo-500/15 text-indigo-200",
-  },
-  messengers: {
-    label: "Чаты",
-    icon: MessageCircle,
-    badge: "border-teal-400/25 bg-teal-500/12 text-teal-200",
-  },
-  social: {
-    label: "Соцсети",
-    icon: Users,
-    badge: "border-pink-400/25 bg-pink-500/12 text-pink-200",
-  },
-  work: {
-    label: "Работа",
-    icon: Briefcase,
-    badge: "border-amber-400/25 bg-amber-400/10 text-amber-200",
-  },
-};
-
-function visualFor(name: string): ServiceVisual {
-  return (
-    SERVICE_VISUALS[name] ?? {
-      label: name,
-      icon: Globe,
-      badge: "border-emerald-400/20 bg-emerald-400/10 text-emerald-300",
-    }
-  );
-}
+const EMPTY_DISABLED: readonly string[] = [];
 
 function chipsFromReport(report: HealthReport): ServiceChip[] {
   const map = new Map<string, ServiceChip & { latencySum: number; latencyCount: number }>();
@@ -245,7 +124,7 @@ function MiniCard({
 }
 
 function ServiceTile({ chip }: { chip: ServiceChip }) {
-  const visual = visualFor(chip.name);
+  const visual = serviceVisual(chip.name);
   const Icon = visual.icon;
   const tested = chip.total > 0;
   const full = tested && chip.passed === chip.total;
@@ -313,8 +192,12 @@ export function HomePage({ onNavigate }: HomePageProps) {
   const [history, setHistory] = useState<HealthHistoryPoint[]>([]);
   const [report, setReport] = useState<HealthReport | null>(null);
   const [appInfo, setAppInfo] = useState<AppInfo | null>(null);
+  const [targets, setTargets] = useState<TargetsConfig | null>(null);
   const [checking, setChecking] = useState(false);
   const [restarting, setRestarting] = useState(false);
+  const [servicesOpen, setServicesOpen] = useState(false);
+  const [servicesBusy, setServicesBusy] = useState(false);
+  const [servicesOverride, setServicesOverride] = useState<string[] | null>(null);
   const [tiktok, setTiktok] = useState<TikTokState | null>(null);
   const [tiktokBusy, setTiktokBusy] = useState(false);
   const [quickPing, setQuickPing] = useState<{ state: "idle" | "loading" | "ok" | "timeout" | "fail"; latencyMs: number | null }>({
@@ -344,11 +227,12 @@ export function HomePage({ onNavigate }: HomePageProps) {
     const offPoint = api.history.onPoint((point) => {
       if (mounted) setHistory((current) => [...current, point].slice(-288));
     });
-    void Promise.all([api.history.list(), api.app.info()])
-      .then(([points, info]) => {
+    void Promise.all([api.history.list(), api.app.info(), api.targets.list()])
+      .then(([points, info, nextTargets]) => {
         if (!mounted) return;
         setHistory(points);
         setAppInfo(info);
+        setTargets(nextTargets);
       })
       .catch((error: unknown) => toast.push("error", "Не удалось загрузить данные", errorMessage(error)));
     void engine.reloadProfiles().catch(() => undefined);
@@ -362,6 +246,20 @@ export function HomePage({ onNavigate }: HomePageProps) {
   const { status, settings, profiles, busy, active, selectedProfile } = engine;
   const state = status?.state ?? "stopped";
   const transitioning = state === "starting" || state === "stopping";
+  const serverDisabled = settings?.disabledCategories;
+  const disabledCategories = servicesOverride ?? serverDisabled ?? EMPTY_DISABLED;
+
+  // Когда настройки приходят из main-процесса, локальная optimistic-копия больше не нужна.
+  useEffect(() => {
+    setServicesOverride(null);
+  }, [serverDisabled]);
+
+  const disabledSet = useMemo(() => new Set(disabledCategories), [disabledCategories]);
+  const categories = useMemo(() => categoriesFromTargets(targets?.targets), [targets]);
+  const enabledCategories = useMemo(
+    () => categories.filter((item) => !disabledSet.has(item.id)),
+    [categories, disabledSet],
+  );
 
   // Быстрый пинг для мини-карточки в верхнем Bento-блоке.
   useEffect(() => {
@@ -405,6 +303,7 @@ export function HomePage({ onNavigate }: HomePageProps) {
     if (report !== null) return chipsFromReport(report);
     return lastPoint !== undefined ? chipsFromPoint(lastPoint) : [];
   }, [report, lastPoint]);
+  const chipByName = useMemo(() => new Map(chips.map((chip) => [chip.name, chip])), [chips]);
 
   const issues: string[] = [];
   if (appInfo !== null && !appInfo.isAdmin) issues.push("Нет прав администратора — драйвер может не запуститься.");
@@ -474,8 +373,26 @@ export function HomePage({ onNavigate }: HomePageProps) {
     }
   }
 
+  async function updateDisabledCategories(next: string[]): Promise<void> {
+    if (servicesBusy) return;
+    setServicesOverride(next);
+    setServicesBusy(true);
+    try {
+      await api.settings.save({ disabledCategories: next });
+    } catch (error) {
+      setServicesOverride(null);
+      toast.push("error", "Не удалось сохранить сервисы", errorMessage(error));
+    } finally {
+      setServicesBusy(false);
+    }
+  }
+
   async function check(): Promise<void> {
     if (checking) return;
+    if (enabledCategories.length === 0) {
+      toast.push("info", "Все сервисы выключены", "Включите нужные в разделе «Настроить»");
+      return;
+    }
     setChecking(true);
     try {
       const next = await api.health.check({ timeoutMs: settings?.healthTimeoutMs ?? 4000 });
@@ -826,31 +743,60 @@ export function HomePage({ onNavigate }: HomePageProps) {
 
       <Card
         title="Сервисы"
-        subtitle="Доступность направлений и средний отклик"
+        subtitle={
+          disabledCategories.length > 0
+            ? `Доступность направлений и средний отклик · включено ${enabledCategories.length} из ${categories.length}`
+            : "Доступность направлений и средний отклик"
+        }
         actions={
-          <button
-            type="button"
-            onClick={() => void check()}
-            disabled={checking}
-            className="inline-flex h-8 items-center gap-1.5 rounded-lg border border-white/[0.08] bg-white/[0.025] px-3 text-[12px] font-medium text-slate-300 transition-all duration-200 hover:border-emerald-400/25 hover:bg-emerald-400/[0.06] hover:text-emerald-200 disabled:opacity-60"
-          >
-            {checking ? (
-              <Loader2 className="size-3.5 animate-spin text-emerald-300" aria-hidden />
-            ) : (
-              <RefreshCw className="size-3.5" aria-hidden />
-            )}
-            {checking ? "Проверка…" : "Проверить"}
-          </button>
+          <div className="flex items-center gap-2">
+            <button
+              type="button"
+              onClick={() => setServicesOpen(true)}
+              className="inline-flex h-8 items-center gap-1.5 rounded-lg border border-white/[0.08] bg-white/[0.025] px-3 text-[12px] font-medium text-slate-300 transition-all duration-200 hover:border-emerald-400/25 hover:bg-emerald-400/[0.06] hover:text-emerald-200"
+            >
+              <SlidersHorizontal className="size-3.5" aria-hidden />
+              Настроить
+            </button>
+            <button
+              type="button"
+              onClick={() => void check()}
+              disabled={checking || enabledCategories.length === 0}
+              title={enabledCategories.length === 0 ? "Все сервисы выключены" : undefined}
+              className="inline-flex h-8 items-center gap-1.5 rounded-lg border border-white/[0.08] bg-white/[0.025] px-3 text-[12px] font-medium text-slate-300 transition-all duration-200 hover:border-emerald-400/25 hover:bg-emerald-400/[0.06] hover:text-emerald-200 disabled:cursor-not-allowed disabled:opacity-50"
+            >
+              {checking ? (
+                <Loader2 className="size-3.5 animate-spin text-emerald-300" aria-hidden />
+              ) : (
+                <RefreshCw className="size-3.5" aria-hidden />
+              )}
+              {checking ? "Проверка…" : "Проверить"}
+            </button>
+          </div>
         }
       >
-        {chips.length === 0 ? (
+        {enabledCategories.length === 0 ? (
+          <p className="rounded-xl border border-dashed border-white/[0.08] px-4 py-6 text-center text-[13px] text-slate-500">
+            Все сервисы выключены. Нажмите «Настроить», чтобы включить нужные.
+          </p>
+        ) : chips.length === 0 ? (
           <p className="rounded-xl border border-dashed border-white/[0.08] px-4 py-6 text-center text-[13px] text-slate-500">
             Нажмите «Проверить», чтобы узнать, какие сервисы доступны.
           </p>
         ) : (
           <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-3 lg:grid-cols-5">
-            {chips.map((chip) => (
-              <ServiceTile key={chip.name} chip={chip} />
+            {enabledCategories.map((category) => (
+              <ServiceTile
+                key={category.id}
+                chip={
+                  chipByName.get(category.id) ?? {
+                    name: category.id,
+                    passed: 0,
+                    total: 0,
+                    latencyMs: null,
+                  }
+                }
+              />
             ))}
           </div>
         )}
@@ -862,8 +808,21 @@ export function HomePage({ onNavigate }: HomePageProps) {
       </Card>
 
       <Card title="История доступности" subtitle="Тонкие срезы доступности по времени">
-        <AvailabilityHistory points={history} onClear={() => void clearHistory()} />
+        <AvailabilityHistory
+          points={history}
+          hiddenCategories={disabledCategories}
+          onClear={() => void clearHistory()}
+        />
       </Card>
+
+      <ServicesModal
+        open={servicesOpen}
+        categories={categories}
+        disabled={disabledCategories}
+        busy={servicesBusy}
+        onChange={(next) => void updateDisabledCategories(next)}
+        onClose={() => setServicesOpen(false)}
+      />
     </div>
   );
 }
