@@ -546,9 +546,10 @@ export function DiagnosticsPage() {
               <ShieldCheck className="size-8 text-slate-600" aria-hidden />
               <p className="max-w-sm text-[13px] leading-relaxed text-slate-500">
                 Тест проверит включённые сервисы из блока «Сервисы» на главной: Discord, YouTube,
-                Steam, Twitch, игры, мессенджеры, соцсети и рабочие сервисы. Выключенные в
-                «Настроить» категории не проверяются, а их трафик идёт напрямую. Если профиль не
-                запущен, будут видны проблемы обычного подключения.
+                Steam, Twitch, Epic Games, Riot Games, игры, мессенджеры, соцсети и рабочие сервисы —
+                каждый включается отдельно. Выключенные в «Настроить» сервисы не проверяются, а их
+                трафик идёт напрямую. Если профиль не запущен, будут видны проблемы обычного
+                подключения.
               </p>
               {status?.state !== "running" && (
                 <p className="inline-flex items-center gap-1.5 text-[12px] text-amber-300">

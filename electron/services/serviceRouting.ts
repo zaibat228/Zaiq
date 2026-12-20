@@ -71,12 +71,37 @@ export function collectDisabledRoots(
   categories: ReadonlyMap<string, readonly string[]>,
   disabledCategories: readonly string[],
 ): string[] {
-  const roots: string[] = [];
-  for (const category of disabledCategories) {
-    const list = categories.get(category.trim().toLowerCase());
-    if (list !== undefined) roots.push(...list);
+  const disabled = new Set(
+    disabledCategories.map((category) => category.trim().toLowerCase()).filter((item) => item.length > 0),
+  );
+  if (disabled.size === 0) return [];
+  // Если домен встречается в нескольких категориях (например, общий CDN),
+  // он исключается только когда выключены все категории-владельцы.
+  const owners = new Map<string, Set<string>>();
+  for (const [category, list] of categories) {
+    for (const root of list) {
+      const normalized = normalizeDomain(root);
+      if (normalized === null) continue;
+      let categorySet = owners.get(normalized);
+      if (categorySet === undefined) {
+        categorySet = new Set<string>();
+        owners.set(normalized, categorySet);
+      }
+      categorySet.add(category.trim().toLowerCase());
+    }
   }
-  return [...new Set(roots)];
+  const roots: string[] = [];
+  for (const [root, categorySet] of owners) {
+    let allDisabled = true;
+    for (const category of categorySet) {
+      if (!disabled.has(category)) {
+        allDisabled = false;
+        break;
+      }
+    }
+    if (allDisabled) roots.push(root);
+  }
+  return roots;
 }
 
 export function matchesAnyRoot(host: string, roots: readonly string[]): boolean {

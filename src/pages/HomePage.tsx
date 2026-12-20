@@ -784,7 +784,7 @@ export function HomePage({ onNavigate }: HomePageProps) {
             Нажмите «Проверить», чтобы узнать, какие сервисы доступны.
           </p>
         ) : (
-          <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-3 lg:grid-cols-5">
+          <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-3 lg:grid-cols-4">
             {enabledCategories.map((category) => (
               <ServiceTile
                 key={category.id}

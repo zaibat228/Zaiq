@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "generatedAt": "2026-12-19T22:53:29.059Z",
+  "generatedAt": "2026-12-20T12:55:53.956Z",
   "source": "Zaiq built-in targets",
   "targets": [
     {
@@ -239,121 +239,121 @@
     },
     {
       "key": "LeagueOfLegends",
-      "category": "riot",
+      "category": "leagueoflegends",
       "kind": "https",
       "url": "https://www.leagueoflegends.com/"
     },
     {
       "key": "Valorant",
-      "category": "riot",
+      "category": "valorant",
       "kind": "https",
       "url": "https://playvalorant.com/"
     },
     {
       "key": "GOG",
-      "category": "games",
+      "category": "gog",
       "kind": "https",
       "url": "https://www.gog.com/"
     },
     {
       "key": "Blizzard",
-      "category": "games",
+      "category": "blizzard",
       "kind": "https",
       "url": "https://www.blizzard.com/"
     },
     {
       "key": "EA",
-      "category": "games",
+      "category": "ea",
       "kind": "https",
       "url": "https://www.ea.com/"
     },
     {
       "key": "Ubisoft",
-      "category": "games",
+      "category": "ubisoft",
       "kind": "https",
       "url": "https://www.ubisoft.com/"
     },
     {
       "key": "Rockstar",
-      "category": "games",
+      "category": "rockstar",
       "kind": "https",
       "url": "https://www.rockstargames.com/"
     },
     {
       "key": "WhatsApp",
-      "category": "messengers",
+      "category": "whatsapp",
       "kind": "https",
       "url": "https://web.whatsapp.com/"
     },
     {
       "key": "Signal",
-      "category": "messengers",
+      "category": "signal",
       "kind": "https",
       "url": "https://signal.org/"
     },
     {
       "key": "Element",
-      "category": "messengers",
+      "category": "element",
       "kind": "https",
       "url": "https://app.element.io/"
     },
     {
       "key": "Matrix",
-      "category": "messengers",
+      "category": "matrix",
       "kind": "https",
       "url": "https://matrix.org/"
     },
     {
       "key": "Reddit",
-      "category": "social",
+      "category": "reddit",
       "kind": "https",
       "url": "https://www.reddit.com/"
     },
     {
       "key": "Bluesky",
-      "category": "social",
+      "category": "bluesky",
       "kind": "https",
       "url": "https://bsky.app/"
     },
     {
       "key": "Pinterest",
-      "category": "social",
+      "category": "pinterest",
       "kind": "https",
       "url": "https://www.pinterest.com/"
     },
     {
       "key": "Tumblr",
-      "category": "social",
+      "category": "tumblr",
       "kind": "https",
       "url": "https://www.tumblr.com/"
     },
     {
       "key": "SoundCloud",
-      "category": "social",
+      "category": "soundcloud",
       "kind": "https",
       "url": "https://soundcloud.com/"
     },
     {
       "key": "GitHub",
-      "category": "work",
+      "category": "github",
       "kind": "https",
       "url": "https://github.com/"
     },
     {
       "key": "Notion",
-      "category": "work",
+      "category": "notion",
       "kind": "https",
       "url": "https://www.notion.so/"
     },
     {
       "key": "Figma",
-      "category": "work",
+      "category": "figma",
       "kind": "https",
       "url": "https://www.figma.com/"
     },
     {
       "key": "Canva",
-      "category": "work",
+      "category": "canva",
       "kind": "https",
       "url": "https://www.canva.com/"
     }

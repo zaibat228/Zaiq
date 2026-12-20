@@ -186,77 +186,111 @@
     ],
     "riot": [
       "riotgames.com",
-      "riotcdn.net",
+      "riotcdn.net"
+    ],
+    "leagueoflegends": [
       "leagueoflegends.com",
+      "teamfighttactics.com",
+      "riotcdn.net"
+    ],
+    "valorant": [
       "playvalorant.com",
       "valorant.com",
-      "teamfighttactics.com"
+      "riotcdn.net"
     ],
-    "games": [
+    "gog": [
       "gog.com",
       "gogcdn.net",
       "gog-statics.com",
-      "gogalaxy.com",
+      "gogalaxy.com"
+    ],
+    "blizzard": [
       "battle.net",
       "blizzard.com",
       "blzddist1-a.akamaihd.net",
-      "blzddist2-a.akamaihd.net",
+      "blzddist2-a.akamaihd.net"
+    ],
+    "ea": [
       "ea.com",
       "origin.com",
-      "eaassets-a.akamaihd.net",
+      "eaassets-a.akamaihd.net"
+    ],
+    "ubisoft": [
       "ubisoft.com",
       "ubisoftconnect.com",
       "ubistatic.com",
       "ubi.com",
       "uplay.com",
-      "ubistatic-a.akamaihd.net",
+      "ubistatic-a.akamaihd.net"
+    ],
+    "rockstar": [
       "rockstargames.com",
       "rockstarnetwork.net"
     ],
-    "messengers": [
+    "whatsapp": [
       "whatsapp.com",
       "wa.me",
-      "whatsapp.net",
+      "whatsapp.net"
+    ],
+    "signal": [
       "signal.org",
       "signal.me",
       "signal.art",
       "signal.group",
-      "whispersystems.org",
+      "whispersystems.org"
+    ],
+    "element": [
       "element.io",
+      "vector.im"
+    ],
+    "matrix": [
       "matrix.org",
-      "vector.im",
       "matrix.to"
     ],
-    "social": [
+    "reddit": [
       "reddit.com",
       "redd.it",
       "redditmedia.com",
-      "redditstatic.com",
+      "redditstatic.com"
+    ],
+    "bluesky": [
       "bsky.app",
       "bsky.social",
-      "bsky.network",
+      "bsky.network"
+    ],
+    "pinterest": [
       "pinterest.com",
       "pinimg.com",
-      "pin.it",
+      "pin.it"
+    ],
+    "tumblr": [
       "tumblr.com",
       "tumblr.co",
-      "tumblr.net",
+      "tumblr.net"
+    ],
+    "soundcloud": [
       "soundcloud.com",
       "sndcdn.com"
     ],
-    "work": [
+    "github": [
       "github.com",
       "githubusercontent.com",
       "githubassets.com",
       "github.io",
-      "github.dev",
+      "github.dev"
+    ],
+    "notion": [
       "notion.so",
       "notion.com",
       "notion.site",
       "notion-static.com",
-      "notionusercontent.com",
+      "notionusercontent.com"
+    ],
+    "figma": [
       "figma.com",
-      "figma.network",
+      "figma.network"
+    ],
+    "canva": [
       "canva.com"
     ]
   }
