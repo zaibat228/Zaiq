@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "generatedAt": "2026-12-20T12:55:53.956Z",
+  "generatedAt": "2026-12-20T14:52:37.661Z",
   "source": "Zaiq built-in targets",
   "targets": [
     {
@@ -334,6 +334,30 @@
       "url": "https://soundcloud.com/"
     },
     {
+      "key": "SoundCloudAPI",
+      "category": "soundcloud",
+      "kind": "https",
+      "url": "https://api-v2.soundcloud.com/"
+    },
+    {
+      "key": "SoundCloudAssets",
+      "category": "soundcloud",
+      "kind": "https",
+      "url": "https://a-v2.sndcdn.com/"
+    },
+    {
+      "key": "SoundCloudArtwork",
+      "category": "soundcloud",
+      "kind": "https",
+      "url": "https://i1.sndcdn.com/"
+    },
+    {
+      "key": "SoundCloudAudio",
+      "category": "soundcloud",
+      "kind": "https",
+      "url": "https://cf-hls-media.sndcdn.com/"
+    },
+    {
       "key": "GitHub",
       "category": "github",
       "kind": "https",
@@ -361,7 +385,7 @@
   "lists": {
     "main": {
       "path": "runtime/lists/list-main.txt",
-      "entries": 218,
+      "entries": 220,
       "description": "Домены для обработки (TLS/QUIC)"
     },
     "google": {

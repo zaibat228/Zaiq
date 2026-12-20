@@ -1,4 +1,4 @@
-<div align="center">
+﻿<div align="center">
 
 <img src="branding/logo.jpg" width="190" alt="Zaiq" />
 
@@ -44,6 +44,7 @@
 - **TikTok**: веб-сайт, API (`tiktokv.com`), CDN (`tiktokcdn.com`, `ttwstatic.com`, `ibytedtos.com`) и статику добавили в списки движка и DNS-обход для стабильной загрузки видео.
 - **Steam**: магазин, сообщество, API, загрузки и CDN изображений (`steampowered.com`, `steamcommunity.com`, `steamstatic.com`, `steamusercontent.com`, `akamaihd.net`) включены в обработку и DNS-обход; убраны из списка исключений, чтобы картинки, аватары и витрина не отваливались.
 - **Игровые платформы и сервисы**: Twitch (`twitch.tv`, `ttvnw.net`, `jtvnw.net`, `twitchcdn.net`), Epic Games / Fortnite (`epicgames.com`, `unrealengine.com`, `fortnite.com`), Riot Games (`riotgames.com`, `riotcdn.net`, `leagueoflegends.com`, `playvalorant.com`, `valorant.com`), GOG, Battle.net / Blizzard, EA App / Origin, Ubisoft Connect, Rockstar Games; мессенджеры WhatsApp Web, Signal, Element / Matrix; соцсети и медиа Reddit, Bluesky, Pinterest, Tumblr, SoundCloud; рабочие сервисы GitHub, Notion, Figma и Canva. Соответствующие домены убраны из исключений и добавлены в DNS-обход.
+- **SoundCloud**: сайт, API, ассеты, обложки и аудио-CDN (`soundcloud.com`, `sndcdn.com`, `snd.sc`, `soundcloud.app.goo.gl`). CDN-хосты `sndcdn.com` не закрепляются статическими IP в `hosts`, а резолвятся через NRPT — обложки и аудио не отваливаются при смене IP CloudFront.
 
 ### TikTok в один клик
 - Кнопка **«Включить TikTok»** на главной: Zaiq сам подбирает рабочий зарубежный сервер, поднимает локальный прокси Xray и включает системный PAC — через прокси идёт только трафик TikTok, остальные сайты открываются напрямую.
@@ -58,7 +59,7 @@
 - Поддержка DC2/DC4 через веб-фронт Telegram; при необходимости можно указать свои Cloudflare-домены в `config/tgzaiqfix.json`.
 
 ### Диагностика и контроль
-- Проверка **59 целей** по 34 категориям: Discord, YouTube, Google, Cloudflare, Instagram, Telegram, Threads, X, TikTok, Steam, Twitch, Epic Games, Riot Games, League of Legends, Valorant, GOG, Battle.net, EA App, Ubisoft Connect, Rockstar Games, WhatsApp, Signal, Element, Matrix, Reddit, Bluesky, Pinterest, Tumblr, SoundCloud, GitHub, Notion, Figma, Canva и публичные DNS.
+- Проверка **63 целей** по 34 категориям: Discord, YouTube, Google, Cloudflare, Instagram, Telegram, Threads, X, TikTok, Steam, Twitch, Epic Games, Riot Games, League of Legends, Valorant, GOG, Battle.net, EA App, Ubisoft Connect, Rockstar Games, WhatsApp, Signal, Element, Matrix, Reddit, Bluesky, Pinterest, Tumblr, SoundCloud, GitHub, Notion, Figma, Canva и публичные DNS.
 - Гибкие плитки сервисов: каждый сервис включается и выключается **отдельно** — кнопка **«Настроить»** в блоке «Сервисы» (или раздел «Настройки → Сервисы на главной») позволяет выключить, например, только Steam, Epic Games или WhatsApp. Выключенные сервисы скрыты на главной и не участвуют в проверках, истории, авто-реакции и автоподборе, а их домены исключаются из активных списков движка и DNS-обхода: трафик идёт напрямую, мимо Zaiq. При запущенном движке он перезапускается автоматически.
 - История доступности с графиками и средней задержкой.
 - Авто-реакция на падение доступности (уведомление или перезапуск профиля).
@@ -80,7 +81,7 @@
 
 ## Установка
 
-1. Скачайте последний установщик со страницы [**Releases**](https://github.com/zaibat228/Zaiq/releases/latest) — файл `Zaiq-Setup-0.7.0.exe`.
+1. Скачайте последний установщик со страницы [**Releases**](https://github.com/zaibat228/Zaiq/releases/latest) — файл `Zaiq-Setup-0.7.1.exe`.
 2. Запустите установщик и следуйте шагам мастера. Установка не требует настройки, но для работы сетевого движка нужны **права администратора**.
 3. После запуска Zaiq выберите профиль (например, **Vertex** или **Cascade**), нажмите кнопку питания на главной — движок начнёт работу.
 4. Для проверки откройте раздел **Система → Диагностика** и нажмите «Проверить».
@@ -129,7 +130,7 @@ npm start
 npm run dist
 ```
 
-После `npm run dist` готовый установщик появится в `release/Zaiq-Setup-0.7.0.exe`.
+После `npm run dist` готовый установщик появится в `release/Zaiq-Setup-0.7.1.exe`.
 
 ### Структура проекта
 
@@ -159,3 +160,4 @@ docs/screenshots/  скриншоты для документации
 Сторонние компоненты и их лицензии перечислены в [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
 
 © 2026 Andrey Morozov (andmz)
+

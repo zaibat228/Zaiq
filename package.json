@@ -1,6 +1,6 @@
 {
   "name": "zaiq",
-  "version": "0.7.0",
+  "version": "0.7.1",
   "private": true,
   "author": "Andrey Morozov (andmz)",
   "description": "Zaiq — графический менеджер сетевых профилей и обхода DPI для Windows: автоподбор стратегий, DNS-обход через DoH/NRPT и встроенный прокси TGzaiqfix для Telegram.",

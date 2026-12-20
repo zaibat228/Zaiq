@@ -270,7 +270,9 @@
     ],
     "soundcloud": [
       "soundcloud.com",
-      "sndcdn.com"
+      "sndcdn.com",
+      "snd.sc",
+      "soundcloud.app.goo.gl"
     ],
     "github": [
       "github.com",

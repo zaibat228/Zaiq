@@ -202,6 +202,8 @@ tumblr.com
 tumblr.co
 tumblr.net
 soundcloud.com
+snd.sc
+soundcloud.app.goo.gl
 sndcdn.com
 github.com
 githubusercontent.com

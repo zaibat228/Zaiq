@@ -137,8 +137,6 @@
     "tumblr.com",
     "www.tumblr.com",
     "soundcloud.com",
-    "sndcdn.com",
-    "i1.sndcdn.com",
     "github.com",
     "api.github.com",
     "raw.githubusercontent.com",
@@ -152,7 +150,9 @@
     "www.figma.com",
     "canva.com",
     "www.canva.com",
-    "static.canva.com"
+    "static.canva.com",
+    "snd.sc",
+    "soundcloud.app.goo.gl"
   ],
   "overrides": {
     "web.telegram.org": [
@@ -331,6 +331,8 @@
     ".notionusercontent.com",
     ".figma.com",
     ".figma.network",
-    ".canva.com"
+    ".canva.com",
+    ".snd.sc",
+    ".soundcloud.app.goo.gl"
   ]
 }
