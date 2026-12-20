@@ -5,6 +5,13 @@ import { tmpdir } from "node:os";
 import path from "node:path";
 import { promisify } from "node:util";
 import { resolveViaDoh } from "./dohResolver";
+import {
+  collectDisabledRoots,
+  filterDnsEntries,
+  loadServiceDomainMap,
+  matchesAnyRoot,
+  type FilteredDnsEntries,
+} from "./serviceRouting";
 import type { LogLevel } from "../../src/types/zaiq";
 
 const execFileAsync = promisify(execFile);
@@ -16,6 +23,8 @@ const MAX_IPS_PER_DOMAIN = 2;
 interface DnsBypassOptions {
   projectRoot: string;
   isEnabled: () => boolean;
+  /** Категории сервисов, выключенные пользователем: их DNS-записи не применяются. */
+  getDisabledCategories?: () => readonly string[];
   onLog: (level: LogLevel, message: string) => void;
   /** Для тестов: подменить путь к hosts. */
   hostsPath?: string;
@@ -66,10 +75,13 @@ function stripManagedBlock(text: string): string {
  * реальные IP доменов из Cloudflare DoH и убирает этот блок при остановке.
  */
 export class DnsBypass {
+  private readonly projectRoot: string;
   private readonly hostsPath: string;
   private readonly configPath: string;
   private readonly isEnabled: () => boolean;
+  private readonly getDisabledCategories: () => readonly string[];
   private readonly onLog: DnsBypassOptions["onLog"];
+  private serviceDomains: ReadonlyMap<string, readonly string[]> = new Map();
   private domains: string[] = [];
   private overrides = new Map<string, string[]>();
   private nrptServers: string[] = [];
@@ -78,13 +90,16 @@ export class DnsBypass {
   private queue: Promise<void> = Promise.resolve();
 
   constructor(options: DnsBypassOptions) {
+    this.projectRoot = options.projectRoot;
     this.hostsPath = options.hostsPath ?? defaultHostsPath();
     this.configPath = path.join(options.projectRoot, "config", "dns-bypass.json");
     this.isEnabled = options.isEnabled;
+    this.getDisabledCategories = options.getDisabledCategories ?? (() => []);
     this.onLog = options.onLog;
   }
 
   async load(): Promise<void> {
+    this.serviceDomains = loadServiceDomainMap(this.projectRoot);
     try {
       const raw: unknown = JSON.parse(await readFile(this.configPath, "utf8"));
       const record = isRecord(raw) ? raw : null;
@@ -143,8 +158,16 @@ export class DnsBypass {
   /** Статический рабочий IP для домена (если задан в overrides). */
   getOverrideAddress(hostname: string): string | null {
     const clean = hostname.trim().toLowerCase().replace(/\.$/, "");
+    const roots = collectDisabledRoots(this.serviceDomains, this.getDisabledCategories());
+    if (matchesAnyRoot(clean, roots)) return null;
     const ips = this.overrides.get(clean);
     return ips && ips.length > 0 ? (ips[0] ?? null) : null;
+  }
+
+  /** Действующие domains/overrides/nrptSuffixes с учётом выключенных сервисов. */
+  private effectiveEntries(): FilteredDnsEntries {
+    const roots = collectDisabledRoots(this.serviceDomains, this.getDisabledCategories());
+    return filterDnsEntries(this.domains, this.overrides, this.nrptSuffixes, roots);
   }
 
   apply(): Promise<void> {
@@ -180,14 +203,19 @@ export class DnsBypass {
       await this.restoreNow();
       return;
     }
-    if (this.domains.length === 0 && this.overrides.size === 0 && this.nrptSuffixes.length === 0) {
+    const active = this.effectiveEntries();
+    if (
+      active.domains.length === 0 &&
+      active.overrides.size === 0 &&
+      active.nrptSuffixes.length === 0
+    ) {
       await this.restoreNow();
       return;
     }
 
     let nrptApplied = false;
     try {
-      nrptApplied = await this.applyNrpt();
+      nrptApplied = await this.applyNrpt(active.nrptSuffixes);
     } catch (error) {
       this.onLog(
         "warn",
@@ -198,10 +226,10 @@ export class DnsBypass {
     }
 
     const entries: string[] = [];
-    for (const [domain, ips] of this.overrides) {
+    for (const [domain, ips] of active.overrides) {
       for (const ip of ips.slice(0, MAX_IPS_PER_DOMAIN)) entries.push(`${ip} ${domain}`);
     }
-    const dohDomains = this.domains.filter((domain) => !this.overrides.has(domain));
+    const dohDomains = active.domains.filter((domain) => !active.overrides.has(domain));
     const resolved: { domain: string; addresses: string[] }[] = [];
     let dohCursor = 0;
     const dohWorkers = Array.from({ length: Math.min(12, dohDomains.length) }, async () => {
@@ -253,19 +281,19 @@ export class DnsBypass {
     if (hostsApplied || nrptApplied) {
       await this.flushDns();
       const parts: string[] = [];
-      if (hostsApplied) parts.push(`${entries.length} записей hosts (${this.overrides.size} статических доменов)`);
-      if (nrptApplied) parts.push(`${this.nrptSuffixes.length} правил NRPT → ${this.nrptServers.join(", ")}`);
+      if (hostsApplied) parts.push(`${entries.length} записей hosts (${active.overrides.size} статических доменов)`);
+      if (nrptApplied) parts.push(`${active.nrptSuffixes.length} правил NRPT → ${this.nrptServers.join(", ")}`);
       this.onLog("info", `DNS-обход: применено — ${parts.join("; ")}`);
     }
   }
 
-  private async applyNrpt(): Promise<boolean> {
-    if (this.nrptSuffixes.length === 0 || this.nrptServers.length === 0) return false;
+  private async applyNrpt(suffixes: readonly string[]): Promise<boolean> {
+    if (suffixes.length === 0 || this.nrptServers.length === 0) return false;
     const servers = this.nrptServers.map((server) => `'${server}'`).join(",");
     // Список правил передаём через временный JSON-файл, чтобы не упираться
     // в ограничение длины командной строки Windows при большом числе доменов.
     const rulesFile = path.join(tmpdir(), `zaiq-nrpt-${String(process.pid)}.json`);
-    await writeFile(rulesFile, JSON.stringify(this.nrptSuffixes), "utf8");
+    await writeFile(rulesFile, JSON.stringify(suffixes), "utf8");
     const escapedRulesFile = rulesFile.replace(/'/g, "''");
     const script = [
       `$rules = Get-Content -LiteralPath '${escapedRulesFile}' -Raw -Encoding UTF8 | ConvertFrom-Json`,

@@ -20,6 +20,10 @@ core/snapshots/*
 !core/snapshots/.gitkeep
 core/tiktok/
 
+# Сгенерированные активные списки (создаются при запуске движка)
+runtime/lists/*-active.txt
+runtime/lists/*.tmp
+
 # Внутренние заметки разработки
 docs/AGENTS.md
 docs/PLAN.md

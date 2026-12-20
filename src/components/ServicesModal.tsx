@@ -61,8 +61,8 @@ export function ServicesModal({
                 Сервисы на главной
               </h2>
               <p className="mt-0.5 text-[12px] leading-relaxed text-slate-400">
-                Включено {enabledCount} из {categories.length}. Выключенные плитки скрыты и не
-                проверяются в диагностике, истории и авто-реакции.
+                Включено {enabledCount} из {categories.length}. Выключенные скрыты из проверок, а их
+                трафик идёт напрямую — без Zaiq.
               </p>
             </div>
           </div>

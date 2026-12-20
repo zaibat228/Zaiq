@@ -13,6 +13,7 @@ import type {
   ProcessStatus,
 } from "../../src/types/zaiq";
 import type { ProfileStore } from "./profileStore";
+import { filterDisabledStrategyBlocks, rewriteActiveListArg } from "./serviceRouting";
 
 const execFileAsync = promisify(execFile);
 
@@ -78,6 +79,8 @@ interface ProcessManagerOptions {
   onLog: (entry: LogEntry) => void;
   /** Подготовка файлов перед запуском; возвращает имена восстановленных файлов. */
   prepare?: () => string[];
+  /** Выключенные категории сервисов: их специальные стратегии убираются из запуска. */
+  getDisabledCategories?: () => readonly string[];
   /** Вызывается перед запуском движка (например, применить DNS-обход). */
   onBeforeStart?: () => Promise<void>;
   /** Вызывается после остановки или падения движка (например, вернуть hosts). */
@@ -93,6 +96,7 @@ export class ProcessManager {
   private readonly onStatus: (status: ProcessStatus) => void;
   private readonly onLog: (entry: LogEntry) => void;
   private readonly prepare: (() => string[]) | null;
+  private readonly getDisabledCategories: (() => readonly string[]) | null;
   private readonly onBeforeStart: (() => Promise<void>) | null;
   private readonly onAfterStop: (() => Promise<void>) | null;
 
@@ -123,6 +127,7 @@ export class ProcessManager {
     this.onStatus = options.onStatus;
     this.onLog = options.onLog;
     this.prepare = options.prepare ?? null;
+    this.getDisabledCategories = options.getDisabledCategories ?? null;
     this.onBeforeStart = options.onBeforeStart ?? null;
     this.onAfterStop = options.onAfterStop ?? null;
 
@@ -207,7 +212,19 @@ export class ProcessManager {
       this.duplicatePids = [];
     }
 
-    for (const name of this.prepare?.() ?? []) {
+    let repairedLists: string[] = [];
+    try {
+      repairedLists = this.prepare?.() ?? [];
+    } catch (error) {
+      this.appendLog(
+        "warn",
+        "system",
+        `Не удалось подготовить файлы списков: ${
+          error instanceof Error ? error.message : String(error)
+        }`,
+      );
+    }
+    for (const name of repairedLists) {
       this.appendLog("warn", "system", `Пользовательский список ${name} был пустым — добавлена заглушка`);
     }
 
@@ -403,7 +420,10 @@ export class ProcessManager {
   }
 
   private buildArgs(args: string[]): string[] {
-    return args.map((arg) => this.absolutize(arg));
+    const disabled = this.getDisabledCategories?.() ?? [];
+    return filterDisabledStrategyBlocks(args, disabled).map((arg) =>
+      this.absolutize(rewriteActiveListArg(arg)),
+    );
   }
 
   /** Преобразует относительные пути runtime/... в абсолютные (cwd = runtime/bin). */

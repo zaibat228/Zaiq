@@ -27,6 +27,7 @@ import { ListManager } from "./services/listManager";
 import { ProcessManager } from "./services/processManager";
 import { ProfileStore } from "./services/profileStore";
 import { SettingsStore } from "./services/settingsStore";
+import { writeActiveLists } from "./services/serviceRouting";
 import { SnapshotManager } from "./services/snapshotManager";
 import { StrategyTester } from "./services/strategyTester";
 import { StrategyTestStore } from "./services/strategyTestStore";
@@ -282,13 +283,52 @@ async function persistSettings(
   const saved = await services.store.save(patch);
   if (patch.autoReaction !== undefined) services.autoReaction.configure(saved.autoReaction);
   if (patch.autoStart !== undefined) applyAutoStart(saved.autoStart);
-  if (patch.dnsBypass !== undefined) {
-    const status = services.processManager.currentStatus();
+
+  if (patch.disabledCategories !== undefined) {
+    try {
+      const info = writeActiveLists(services.projectRoot, saved.disabledCategories);
+      services.processManager.log(
+        "info",
+        `Активные списки обновлены: ${info.mainEntries} доменов в main, ${info.googleEntries} в google`,
+      );
+    } catch (error) {
+      services.processManager.log(
+        "warn",
+        `Не удалось обновить активные списки: ${
+          error instanceof Error ? error.message : String(error)
+        }`,
+      );
+    }
+  }
+
+  const status = services.processManager.currentStatus();
+  const restartForServices =
+    patch.disabledCategories !== undefined &&
+    status.state === "running" &&
+    !services.strategyTester.isRunning();
+
+  if (restartForServices) {
+    // Движок читает hostlist-файлы при запуске, поэтому для применения
+    // выключенных сервисов перезапускаем текущий профиль.
+    const profileId = status.profileId ?? saved.presetId;
+    try {
+      await services.processManager.start(profileId);
+      services.processManager.log("info", "Движок перезапущен для применения выбранных сервисов");
+    } catch (error) {
+      services.processManager.log(
+        "warn",
+        `Не удалось перезапустить движок после смены сервисов: ${
+          error instanceof Error ? error.message : String(error)
+        }`,
+      );
+    }
+  } else if (patch.dnsBypass !== undefined) {
     if (status.state === "running") {
       if (saved.dnsBypass) await services.dnsBypass.apply();
       else await services.dnsBypass.restore();
     }
   }
+
   sendToWindows(IpcChannels.settingsChangedEvent, saved);
   refreshTray(services);
   return saved;
@@ -1021,6 +1061,7 @@ async function bootstrap(): Promise<void> {
   const dnsBypass = new DnsBypass({
     projectRoot,
     isEnabled: () => store.get().dnsBypass,
+    getDisabledCategories: () => store.get().disabledCategories,
     onLog: (level, message) => processManager.log(level, message),
   });
   await dnsBypass.load();
@@ -1028,7 +1069,12 @@ async function bootstrap(): Promise<void> {
   const processManager = new ProcessManager({
     projectRoot,
     profiles,
-    prepare: () => listManager.ensureUserFiles(),
+    prepare: () => {
+      const repaired = listManager.ensureUserFiles();
+      writeActiveLists(projectRoot, store.get().disabledCategories);
+      return repaired;
+    },
+    getDisabledCategories: () => store.get().disabledCategories,
     onBeforeStart: () => (dnsBypass.isApplied() ? Promise.resolve() : dnsBypass.apply()),
     onAfterStop: () => dnsBypass.restore(),
     onStatus: (status) => {
