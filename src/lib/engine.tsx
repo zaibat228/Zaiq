@@ -53,6 +53,11 @@ export function EngineProvider({ children }: { children: ReactNode }) {
     };
   }, [api]);
 
+  // Режим экономии ресурсов: отключает фоновые пульсации и тяжёлые анимации.
+  useEffect(() => {
+    document.documentElement.dataset.reduceMotion = settings?.reduceMotion === true ? "true" : "false";
+  }, [settings?.reduceMotion]);
+
   const run = useCallback(async (action: () => Promise<void>) => {
     setBusy(true);
     try {

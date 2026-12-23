@@ -57,26 +57,30 @@ interface CheckItem {
 function HealthBadge({ status }: { status: HealthStatus }) {
   if (status === "ok") {
     return (
-      <span className="inline-flex items-center gap-1 text-[#34d399]">
+      <span className="inline-flex items-center gap-1 font-mono text-[11.5px] font-bold text-accent">
         <CheckCircle2 className="size-3.5" aria-hidden /> ok
       </span>
     );
   }
   if (status === "timeout") {
     return (
-      <span className="inline-flex items-center gap-1 text-amber-300">
+      <span className="inline-flex items-center gap-1 font-mono text-[11.5px] font-bold text-warn">
         <Clock3 className="size-3.5" aria-hidden /> таймаут
       </span>
     );
   }
   return (
-    <span className="inline-flex items-center gap-1 text-rose-300">
+    <span className="inline-flex items-center gap-1 font-mono text-[11.5px] font-bold text-danger">
       <XCircle className="size-3.5" aria-hidden /> fail
     </span>
   );
 }
 
-export function DiagnosticsPage() {
+interface DiagnosticsPageProps {
+  onOpenDoctor?: () => void;
+}
+
+export function DiagnosticsPage({ onOpenDoctor }: DiagnosticsPageProps) {
   const api = window.zaiqAPI;
   const [appInfo, setAppInfo] = useState<AppInfo | null>(null);
   const [status, setStatus] = useState<ProcessStatus | null>(null);
@@ -424,14 +428,14 @@ export function DiagnosticsPage() {
   return (
     <div className="flex flex-col gap-5">
       {error && (
-        <div className="flex items-start gap-3 rounded-xl border border-rose-400/30 bg-rose-500/10 px-4 py-3 text-[15px] text-rose-200">
+        <div className="brutal-panel flex items-start gap-3 border-danger bg-danger-soft px-4 py-3 text-[13.5px] text-danger">
           <XCircle className="mt-0.5 size-4 shrink-0" aria-hidden />
           <span>{error}</span>
         </div>
       )}
       {notice && (
-        <div className="flex items-start gap-3 rounded-xl border border-[#34d399]/30 bg-[#34d399]/10 px-4 py-3 text-[15px] text-[#b5ffd4]">
-          <CheckCircle2 className="mt-0.5 size-4 shrink-0 text-[#34d399]" aria-hidden />
+        <div className="brutal-panel flex items-start gap-3 border-accent bg-accent-soft px-4 py-3 text-[13.5px] text-soft">
+          <CheckCircle2 className="mt-0.5 size-4 shrink-0 text-accent" aria-hidden />
           <span>{notice}</span>
         </div>
       )}
@@ -441,30 +445,43 @@ export function DiagnosticsPage() {
           title="Чеклист"
           subtitle={`Проверка окружения · проблем: ${failedChecks.length}`}
           actions={
-            <div className="flex items-center gap-2">
+            <div className="flex flex-wrap items-center gap-2">
+              {onOpenDoctor !== undefined && (
+                <button
+                  type="button"
+                  onClick={onOpenDoctor}
+                  className="btn-brutal btn-accent h-8 px-2.5 text-[12px]"
+                >
+                  <Stethoscope className="size-3.5" aria-hidden />
+                  Network Doctor
+                </button>
+              )}
               <button
                 type="button"
                 onClick={() => void copyReport()}
-                className="inline-flex items-center gap-1.5 rounded-lg border border-white/10 px-2.5 py-1.5 text-[12px] text-slate-300 transition hover:border-[#34d399]/40 hover:text-[#34d399]"
+                className="btn-brutal h-8 px-2.5 text-[12px]"
               >
-                <ClipboardCopy className="size-3.5" aria-hidden />
+                <ClipboardCopy className="size-3.5 text-accent" aria-hidden />
                 Отчёт
               </button>
               <button
                 type="button"
                 onClick={() => void api.app.openFolder("engine")}
-                className="inline-flex items-center gap-1.5 rounded-lg border border-white/10 px-2.5 py-1.5 text-[12px] text-slate-300 transition hover:border-[#34d399]/40 hover:text-[#34d399]"
+                className="btn-brutal h-8 px-2.5 text-[12px]"
               >
-                <FolderOpen className="size-3.5" aria-hidden />
+                <FolderOpen className="size-3.5 text-accent" aria-hidden />
                 runtime
               </button>
               <button
                 type="button"
                 onClick={() => void refreshAll()}
                 disabled={busy !== null}
-                className="inline-flex items-center gap-1.5 rounded-lg border border-white/10 px-2.5 py-1.5 text-[12px] text-slate-300 transition hover:border-[#34d399]/40 hover:text-[#34d399] disabled:opacity-60"
+                className="btn-brutal h-8 px-2.5 text-[12px]"
               >
-                <RefreshCw className={`size-3.5 ${busy === "reload" ? "animate-spin" : ""}`} aria-hidden />
+                <RefreshCw
+                  className={`size-3.5 text-accent ${busy === "reload" ? "animate-spin" : ""}`}
+                  aria-hidden
+                />
                 Обновить
               </button>
             </div>
@@ -474,27 +491,27 @@ export function DiagnosticsPage() {
             {checks.map((check) => (
               <li
                 key={check.key}
-                className={`flex items-start gap-2.5 rounded-lg border px-2.5 py-2 ${
+                className={`flex items-start gap-2.5 rounded-[3px] border-[1.5px] px-2.5 py-2 ${
                   check.ok
-                    ? "border-white/5 bg-white/[0.02]"
+                    ? "border-line bg-surface2"
                     : check.critical
-                      ? "border-rose-400/25 bg-rose-500/5"
-                      : "border-amber-400/25 bg-amber-400/5"
+                      ? "border-danger bg-danger-soft"
+                      : "border-warn bg-warn-soft"
                 }`}
               >
                 {check.ok ? (
-                  <CheckCircle2 className="mt-0.5 size-4 shrink-0 text-[#34d399]" aria-hidden />
+                  <CheckCircle2 className="mt-0.5 size-4 shrink-0 text-accent" aria-hidden />
                 ) : (
                   <ShieldAlert
-                    className={`mt-0.5 size-4 shrink-0 ${check.critical ? "text-rose-300" : "text-amber-300"}`}
+                    className={`mt-0.5 size-4 shrink-0 ${check.critical ? "text-danger" : "text-warn"}`}
                     aria-hidden
                   />
                 )}
                 <div className="min-w-0">
-                  <p className="text-[13px] font-medium text-slate-200">{check.label}</p>
+                  <p className="text-[13px] font-bold text-ink">{check.label}</p>
                   <p
                     className={`mt-0.5 text-[12px] ${
-                      check.ok ? "text-slate-500" : check.critical ? "text-rose-200/80" : "text-amber-200/80"
+                      check.ok ? "text-muted" : check.critical ? "text-danger" : "text-warn"
                     }`}
                   >
                     {check.detail}
@@ -504,11 +521,9 @@ export function DiagnosticsPage() {
             ))}
           </ul>
 
-          <div className="mt-4 flex flex-wrap items-center gap-2 border-t border-white/5 pt-3 text-[12px] text-slate-500">
-            <span
-              className={`inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 ${processStateTone(status?.state ?? "stopped")}`}
-            >
-              <span className="size-1.5 rounded-full bg-current" />
+          <div className="mt-4 flex flex-wrap items-center gap-2 border-t-[1.5px] border-line pt-3 font-mono text-[11.5px] text-muted">
+            <span className={`brutal-badge ${processStateTone(status?.state ?? "stopped")}`}>
+              <span className="size-2 border-[1.5px] border-current bg-current" aria-hidden />
               {processStateLabel(status?.state ?? "stopped")}
             </span>
             {status?.profileName && <span className="truncate">Профиль: {status.profileName}</span>}
@@ -530,7 +545,7 @@ export function DiagnosticsPage() {
               type="button"
               onClick={() => void runHealthCheck()}
               disabled={busy !== null}
-              className="inline-flex items-center gap-1.5 rounded-lg border border-[#34d399]/30 bg-[#34d399]/10 px-3 py-1.5 text-[12px] font-medium text-[#34d399] transition hover:bg-[#34d399]/15 disabled:opacity-60"
+              className="btn-brutal btn-accent h-8 px-3 text-[12px]"
             >
               {busy === "health" ? (
                 <Loader2 className="size-3.5 animate-spin" aria-hidden />
@@ -543,8 +558,8 @@ export function DiagnosticsPage() {
         >
           {health === null ? (
             <div className="flex flex-col items-center gap-2 py-8 text-center">
-              <ShieldCheck className="size-8 text-slate-600" aria-hidden />
-              <p className="max-w-sm text-[13px] leading-relaxed text-slate-500">
+              <ShieldCheck className="size-8 text-faint" aria-hidden />
+              <p className="max-w-sm text-[13px] leading-relaxed text-muted">
                 Тест проверит включённые сервисы из блока «Сервисы» на главной: Discord, YouTube,
                 Steam, Twitch, Epic Games, Riot Games, игры, мессенджеры, соцсети и рабочие сервисы —
                 каждый включается отдельно. Выключенные в «Настроить» сервисы не проверяются, а их
@@ -552,7 +567,7 @@ export function DiagnosticsPage() {
                 подключения.
               </p>
               {status?.state !== "running" && (
-                <p className="inline-flex items-center gap-1.5 text-[12px] text-amber-300">
+                <p className="inline-flex items-center gap-1.5 text-[12px] font-semibold text-warn">
                   <AlertTriangle className="size-3.5" aria-hidden />
                   Процесс не запущен — сначала включите профиль
                 </p>
@@ -561,42 +576,41 @@ export function DiagnosticsPage() {
           ) : (
             <div className="space-y-3">
               <div className="flex flex-wrap items-center gap-2 text-[12px]">
-                <span className="rounded-full border border-[#34d399]/30 bg-[#34d399]/10 px-2.5 py-1 text-[#34d399]">
-                  Успешно: {health.passed}
-                </span>
-                <span className="rounded-full border border-rose-400/30 bg-rose-500/10 px-2.5 py-1 text-rose-200">
-                  Проблем: {health.failed}
-                </span>
+                <span className="brutal-badge brutal-badge-accent">Успешно: {health.passed}</span>
+                <span className="brutal-badge brutal-badge-danger">Проблем: {health.failed}</span>
                 {failingResults.length > 0 && (
-                  <span className="text-slate-500">
+                  <span className="truncate font-mono text-[11px] text-muted">
                     {failingResults.map((result) => result.key).join(", ")}
                   </span>
                 )}
               </div>
-              <div className="max-h-60 overflow-y-auto rounded-lg border border-white/5">
-                <table className="w-full text-left text-[13px]">
-                  <thead className="sticky top-0 bg-[#0e131b] text-slate-500">
+              <div className="brutal-inset max-h-60 overflow-y-auto">
+                <table className="brutal-table text-[13px]">
+                  <thead className="sticky top-0 z-10 bg-surface2 text-muted">
                     <tr>
-                      <th className="px-3 py-2 font-medium">Цель</th>
-                      <th className="px-3 py-2 font-medium">Статус</th>
-                      <th className="px-3 py-2 font-medium">Задержка</th>
-                      <th className="px-3 py-2 font-medium">Ошибка</th>
+                      <th>Цель</th>
+                      <th>Статус</th>
+                      <th>Задержка</th>
+                      <th>Ошибка</th>
                     </tr>
                   </thead>
                   <tbody>
                     {sortedResults.map((result) => (
-                      <tr key={result.key} className="border-t border-white/5 text-slate-300">
+                      <tr key={result.key} className="text-soft">
                         <td className="px-3 py-1.5">
-                          <span className="block">{result.key}</span>
-                          <span className="block text-[11px] text-slate-500">{result.category}</span>
+                          <span className="block font-semibold text-ink">{result.key}</span>
+                          <span className="block font-mono text-[10.5px] text-muted">{result.category}</span>
                         </td>
                         <td className="px-3 py-1.5">
                           <HealthBadge status={result.status} />
                         </td>
-                        <td className="px-3 py-1.5">
+                        <td className="px-3 py-1.5 font-mono text-[12px]">
                           {result.latencyMs === null ? "—" : `${result.latencyMs} мс`}
                         </td>
-                        <td className="max-w-40 truncate px-3 py-1.5 text-[12px] text-rose-200/70" title={result.error ?? undefined}>
+                        <td
+                          className="max-w-40 truncate px-3 py-1.5 text-[12px] text-danger/80"
+                          title={result.error ?? undefined}
+                        >
                           {result.error ?? "—"}
                         </td>
                       </tr>
@@ -605,13 +619,13 @@ export function DiagnosticsPage() {
                 </table>
               </div>
               {status?.state === "running" && instagramFailed && (
-                <p className="rounded-lg border border-amber-400/20 bg-amber-400/5 px-3 py-2 text-[12px] leading-relaxed text-amber-200/80">
+                <p className="brutal-panel border-warn bg-warn-soft px-3 py-2 text-[12px] leading-relaxed text-soft/90">
                   Instagram не прошёл проверку: провайдер блокирует IP-адреса сервиса, а не только DNS или SNI.
                   Обход DPI не помогает при IP-блокировке — нужен VPN или прокси.
                 </p>
               )}
               {status?.state === "running" && telegramFailed && (
-                <p className="rounded-lg border border-amber-400/20 bg-amber-400/5 px-3 py-2 text-[12px] leading-relaxed text-amber-200/80">
+                <p className="brutal-panel border-warn bg-warn-soft px-3 py-2 text-[12px] leading-relaxed text-soft/90">
                   Telegram не прошёл проверку: IP-адреса дата-центров могут быть заблокированы провайдером.
                   Включите профиль с обходом DPI и опцию «Обходить DNS-подмену через DoH» — веб-версия
                   переключится на рабочий IP. Для приложения Telegram используйте встроенный прокси
@@ -630,25 +644,23 @@ export function DiagnosticsPage() {
           <button
             type="button"
             onClick={() => void openTgzaiqfix()}
-            className="inline-flex items-center gap-1.5 rounded-lg border border-[#34d399]/30 bg-[#34d399]/10 px-3 py-1.5 text-[12px] font-medium text-[#34d399] transition hover:bg-[#34d399]/15"
+            className="btn-brutal btn-accent h-8 px-3 text-[12px]"
           >
             <Send className="size-3.5" aria-hidden />
             Подключить в Telegram
           </button>
         }
       >
-        <div className="flex flex-wrap items-center gap-x-4 gap-y-2 text-[12px] text-slate-400">
+        <div className="flex flex-wrap items-center gap-x-4 gap-y-2 text-[12px] text-muted">
           <span
-            className={`inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 font-medium ${
-              tgzaiqfix?.running
-                ? "border-[#34d399]/30 bg-[#34d399]/10 text-[#34d399]"
-                : "border-rose-400/30 bg-rose-500/10 text-rose-200"
+            className={`brutal-badge ${
+              tgzaiqfix?.running ? "brutal-badge-accent" : "brutal-badge-danger"
             }`}
           >
-            <span className="size-1.5 rounded-full bg-current" />
+            <span className="size-2 border-[1.5px] border-current bg-current" aria-hidden />
             {tgzaiqfix?.running ? "Прокси активен" : "Прокси не запущен"}
           </span>
-          <span className="font-mono text-slate-300">
+          <span className="font-mono font-semibold text-soft">
             {tgzaiqfix ? `${tgzaiqfix.host}:${tgzaiqfix.port}` : "127.0.0.1:1443"}
           </span>
           <span>Активных подключений: {tgzaiqfix?.activeConnections ?? 0}</span>
@@ -661,14 +673,14 @@ export function DiagnosticsPage() {
           )}
         </div>
         {tgzaiqfix?.lastError && !tgzaiqfix.lastError.includes("CF-прокси") && (
-          <p className="mt-3 rounded-lg border border-amber-400/20 bg-amber-400/5 px-3 py-2 text-[12px] leading-relaxed text-amber-200/80">
+          <p className="brutal-panel mt-3 border-warn bg-warn-soft px-3 py-2 text-[12px] leading-relaxed text-soft/90">
             Ошибка прокси: {tgzaiqfix.lastError}
           </p>
         )}
-        <p className="mt-3 text-[13px] leading-relaxed text-slate-500">
+        <p className="mt-3 text-[13px] leading-relaxed text-muted">
           Telegram Desktop должен использовать MTProto-прокси{" "}
-          <span className="font-mono text-slate-300">127.0.0.1:1443</span> с секретом{" "}
-          <span className="font-mono text-slate-300">{tgzaiqfix ? `dd${tgzaiqfix.secret}` : "dd…"}</span>. Кнопка выше
+          <span className="font-mono font-semibold text-soft">127.0.0.1:1443</span> с секретом{" "}
+          <span className="font-mono font-semibold text-soft">{tgzaiqfix ? `dd${tgzaiqfix.secret}` : "dd…"}</span>. Кнопка выше
           открывает готовое окно подключения. Закройте Zaiq — TGzaiqfix остановится, и Telegram перестанет
           подключаться через него.
         </p>
@@ -687,20 +699,20 @@ export function DiagnosticsPage() {
         >
           <label className="relative block flex-1">
             <Globe
-              className="pointer-events-none absolute left-3 top-1/2 size-3.5 -translate-y-1/2 text-slate-500"
+              className="pointer-events-none absolute top-1/2 left-3 size-3.5 -translate-y-1/2 text-faint"
               aria-hidden
             />
             <input
               value={siteHost}
               onChange={(event) => setSiteHost(event.target.value)}
               placeholder="example.com или 1.1.1.1"
-              className="w-full rounded-lg border border-white/10 bg-[#0b0f15] py-2 pl-9 pr-3 text-[15px] text-slate-200 outline-none transition placeholder:text-slate-600 focus:border-[#34d399]/40"
+              className="w-full py-2 pr-3 pl-9 text-[14px]"
             />
           </label>
           <button
             type="submit"
             disabled={busy !== null}
-            className="inline-flex items-center justify-center gap-2 rounded-lg bg-[#34d399] px-4 py-2 text-[13px] font-semibold text-[#04120a] transition hover:bg-[#6ee7b7] disabled:opacity-50"
+            className="btn-brutal btn-accent h-9 px-4 text-[13px]"
           >
             {busy === "site" ? (
               <Loader2 className="size-3.5 animate-spin" aria-hidden />
@@ -711,24 +723,24 @@ export function DiagnosticsPage() {
           </button>
         </form>
         {siteResult !== null && (
-          <div className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-2 rounded-lg border border-white/5 bg-white/[0.02] px-3 py-2 text-[12px] text-slate-400">
+          <div className="brutal-inset mt-3 flex flex-wrap items-center gap-x-4 gap-y-2 px-3 py-2 text-[12px] text-muted">
             <HealthBadge status={siteResult.status} />
-            <span className="truncate font-mono text-[12px] text-slate-300" title={siteResult.target}>
+            <span className="truncate font-mono text-[12px] font-semibold text-soft" title={siteResult.target}>
               {siteResult.target}
             </span>
             <span>
               Задержка:{" "}
-              <span className="text-slate-200">
+              <span className="font-mono font-semibold text-ink">
                 {siteResult.latencyMs === null ? "—" : `${siteResult.latencyMs} мс`}
               </span>
             </span>
             {siteResult.httpStatus !== null && (
               <span>
-                HTTP: <span className="text-slate-200">{siteResult.httpStatus}</span>
+                HTTP: <span className="font-mono font-semibold text-ink">{siteResult.httpStatus}</span>
               </span>
             )}
             {siteResult.error !== null && (
-              <span className="text-rose-300/80">{siteResult.error}</span>
+              <span className="text-danger/85">{siteResult.error}</span>
             )}
           </div>
         )}
@@ -742,7 +754,7 @@ export function DiagnosticsPage() {
             type="button"
             onClick={() => void fixEngine()}
             disabled={busy !== null}
-            className="inline-flex items-center gap-1.5 rounded-lg border border-rose-400/30 bg-rose-500/10 px-3 py-1.5 text-[12px] font-medium text-rose-200 transition hover:bg-rose-500/20 disabled:opacity-60"
+            className="btn-brutal btn-danger h-8 px-3 text-[12px]"
           >
             {busy === "cleanup" ? (
               <Loader2 className="size-3.5 animate-spin" aria-hidden />
@@ -754,22 +766,22 @@ export function DiagnosticsPage() {
         }
       >
         {cleanup === null ? (
-          <p className="text-[13px] leading-relaxed text-slate-500">
+          <p className="text-[13px] leading-relaxed text-muted">
             Если профиль не запускается или остался зависший процесс движка — очистка остановит
             процесс и службу драйвера перехвата. Запустите Zaiq от администратора для повторного старта.
           </p>
         ) : (
-          <ul className="space-y-1 text-[13px] text-slate-300">
+          <ul className="space-y-1 text-[13px] text-soft">
             <li className="flex items-center gap-2">
               {cleanup.status.state === "stopped" ? (
-                <CheckCircle2 className="size-3.5 text-[#34d399]" aria-hidden />
+                <CheckCircle2 className="size-3.5 text-accent" aria-hidden />
               ) : (
-                <AlertTriangle className="size-3.5 text-amber-300" aria-hidden />
+                <AlertTriangle className="size-3.5 text-warn" aria-hidden />
               )}
               Итоговое состояние: {processStateLabel(cleanup.status.state)}
             </li>
             {cleanup.actions.map((action) => (
-              <li key={action} className="pl-5 text-slate-400">
+              <li key={action} className="pl-5 text-muted">
                 {action}
               </li>
             ))}
@@ -784,22 +796,22 @@ export function DiagnosticsPage() {
           <div className="flex flex-wrap items-center justify-end gap-2">
             <label className="relative block">
               <Search
-                className="pointer-events-none absolute left-2.5 top-1/2 size-3.5 -translate-y-1/2 text-slate-500"
+                className="pointer-events-none absolute top-1/2 left-2.5 size-3.5 -translate-y-1/2 text-faint"
                 aria-hidden
               />
               <input
                 value={search}
                 onChange={(event) => setSearch(event.target.value)}
                 placeholder="Поиск по логам"
-                className="w-52 rounded-lg border border-white/10 bg-[#0b0f15] py-1.5 pl-8 pr-3 text-[13px] text-slate-200 outline-none transition focus:border-[#34d399]/40"
+                className="w-52 py-1.5 pr-3 pl-8 text-[13px]"
               />
             </label>
-            <label className="flex cursor-pointer items-center gap-1.5 text-[12px] text-slate-400">
+            <label className="flex cursor-pointer items-center gap-1.5 text-[12px] text-muted">
               <input
                 type="checkbox"
                 checked={autoScroll}
                 onChange={(event) => setAutoScroll(event.target.checked)}
-                className="size-3.5 accent-[#34d399]"
+                className="size-3.5"
               />
               Автоскролл
             </label>
@@ -807,12 +819,12 @@ export function DiagnosticsPage() {
               type="button"
               onClick={() => void clearLogs()}
               disabled={busy !== null || logs.length === 0}
-              className="inline-flex items-center gap-1.5 rounded-lg border border-white/10 px-2.5 py-1.5 text-[12px] text-slate-300 transition hover:border-rose-400/40 hover:text-rose-200 disabled:opacity-50"
+              className="btn-brutal h-8 px-2.5 text-[12px]"
             >
               {busy === "logs" ? (
-                <Loader2 className="size-3.5 animate-spin" aria-hidden />
+                <Loader2 className="size-3.5 animate-spin text-accent" aria-hidden />
               ) : (
-                <Trash2 className="size-3.5" aria-hidden />
+                <Trash2 className="size-3.5 text-danger" aria-hidden />
               )}
               Очистить
             </button>
@@ -825,11 +837,8 @@ export function DiagnosticsPage() {
               key={option.value}
               type="button"
               onClick={() => setLevel(option.value)}
-              className={`rounded-md border px-2 py-1 text-[11px] font-medium uppercase tracking-wide transition ${
-                level === option.value
-                  ? "border-[#34d399]/40 bg-[#34d399]/10 text-[#34d399]"
-                  : "border-white/10 text-slate-500 hover:text-slate-300"
-              }`}
+              data-active={level === option.value ? "true" : "false"}
+              className="brutal-tab px-2.5 py-1 font-mono text-[11px] font-bold tracking-wide uppercase"
             >
               {option.label}
             </button>
@@ -838,36 +847,36 @@ export function DiagnosticsPage() {
 
         <div
           ref={logRef}
-          className="h-72 overflow-y-auto rounded-lg border border-white/5 bg-[#070a0e] p-2 font-mono text-[12px] leading-relaxed"
+          className="brutal-inset h-72 overflow-y-auto bg-bg-deep p-2 font-mono text-[12px] leading-relaxed"
         >
           {filteredLogs.length === 0 ? (
-            <div className="flex h-full flex-col items-center justify-center gap-2 text-center text-slate-600">
+            <div className="flex h-full flex-col items-center justify-center gap-2 text-center text-faint">
               <Terminal className="size-6" aria-hidden />
               <span>{logs.length === 0 ? "Логов пока нет" : "Ничего не найдено"}</span>
             </div>
           ) : (
             filteredLogs.map((entry) => (
               <div key={entry.id} className="flex items-start gap-2">
-                <span className="shrink-0 tabular-nums text-slate-600">{logTime(entry.timestamp)}</span>
+                <span className="shrink-0 text-faint tabular-nums">{logTime(entry.timestamp)}</span>
                 <span
-                  className={`w-9 shrink-0 uppercase ${
+                  className={`w-9 shrink-0 font-bold uppercase ${
                     entry.level === "error"
-                      ? "text-rose-400"
+                      ? "text-danger"
                       : entry.level === "warn"
-                        ? "text-amber-400"
-                        : "text-slate-500"
+                        ? "text-warn"
+                        : "text-muted"
                   }`}
                 >
                   {entry.level}
                 </span>
-                <span className="w-12 shrink-0 text-slate-600">{entry.stream}</span>
+                <span className="w-12 shrink-0 text-faint">{entry.stream}</span>
                 <span
-                  className={`min-w-0 whitespace-pre-wrap break-words ${
+                  className={`min-w-0 break-words whitespace-pre-wrap ${
                     entry.level === "error"
-                      ? "text-rose-200"
+                      ? "text-danger/90"
                       : entry.level === "warn"
-                        ? "text-amber-100/90"
-                        : "text-slate-300"
+                        ? "text-warn/90"
+                        : "text-soft"
                   }`}
                 >
                   {entry.message}

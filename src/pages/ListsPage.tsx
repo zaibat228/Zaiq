@@ -206,14 +206,14 @@ export function ListsPage() {
   return (
     <div className="flex flex-col gap-5">
       {error && (
-        <div className="flex items-start gap-3 rounded-xl border border-rose-400/30 bg-rose-500/10 px-4 py-3 text-[15px] text-rose-200">
+        <div className="brutal-panel flex items-start gap-3 border-danger bg-danger-soft px-4 py-3 text-[13.5px] text-danger">
           <XCircle className="mt-0.5 size-4 shrink-0" aria-hidden />
           <span>{error}</span>
         </div>
       )}
       {notice && (
-        <div className="flex items-start gap-3 rounded-xl border border-[#34d399]/30 bg-[#34d399]/10 px-4 py-3 text-[15px] text-[#b5ffd4]">
-          <CheckCircle2 className="mt-0.5 size-4 shrink-0 text-[#34d399]" aria-hidden />
+        <div className="brutal-panel flex items-start gap-3 border-accent bg-accent-soft px-4 py-3 text-[13.5px] text-soft">
+          <CheckCircle2 className="mt-0.5 size-4 shrink-0 text-accent" aria-hidden />
           <span>{notice}</span>
         </div>
       )}
@@ -227,9 +227,9 @@ export function ListsPage() {
               <button
                 type="button"
                 onClick={() => void api.app.openFolder("lists")}
-                className="inline-flex items-center gap-1.5 rounded-lg border border-white/10 px-2.5 py-1.5 text-[12px] text-slate-300 transition hover:border-[#34d399]/40 hover:text-[#34d399]"
+                className="btn-brutal h-8 px-2.5 text-[12px]"
               >
-                <FolderOpen className="size-3.5" aria-hidden />
+                <FolderOpen className="size-3.5 text-accent" aria-hidden />
                 Папка
               </button>
             }
@@ -244,19 +244,25 @@ export function ListsPage() {
                     key={list.id}
                     type="button"
                     onClick={() => void loadList(list.id)}
-                    className={`flex w-full items-start gap-2.5 rounded-lg px-2.5 py-2 text-left transition ${
+                    className={`flex w-full items-start gap-2.5 rounded-[3px] border-[1.5px] px-2.5 py-2 text-left transition-colors ${
                       selected
-                        ? "bg-[#34d399]/10 text-[#b5ffd4]"
-                        : "text-slate-300 hover:bg-white/[0.04]"
+                        ? "border-strong bg-accent text-accent-ink"
+                        : "border-transparent text-soft hover:border-line hover:bg-surface2 hover:text-ink"
                     }`}
                   >
                     <Icon
-                      className={`mt-0.5 size-4 shrink-0 ${selected ? "text-[#34d399]" : "text-slate-500"}`}
+                      className={`mt-0.5 size-4 shrink-0 ${
+                        selected ? "text-accent-ink" : "text-faint"
+                      }`}
                       aria-hidden
                     />
                     <span className="min-w-0 flex-1">
-                      <span className="block truncate text-[13px] font-medium">{list.title}</span>
-                      <span className="mt-0.5 block truncate text-[11px] text-slate-500">
+                      <span className="block truncate text-[13px] font-bold">{list.title}</span>
+                      <span
+                        className={`mt-0.5 block truncate font-mono text-[10.5px] ${
+                          selected ? "text-accent-ink/75" : "text-muted"
+                        }`}
+                      >
                         {list.fileName} · {list.entries} базовых
                         {list.editable
                           ? ` · ${list.userExists ? `${list.userEntries} своих` : "свой файл не создан"}`
@@ -264,7 +270,11 @@ export function ListsPage() {
                       </span>
                     </span>
                     {list.editable && list.userExists && (
-                      <span className="mt-1 size-1.5 shrink-0 rounded-full bg-[#34d399]/80" />
+                      <span
+                        className={`mt-1 size-2 shrink-0 border-[1.5px] border-strong ${
+                          selected ? "bg-accent-ink" : "bg-accent"
+                        }`}
+                      />
                     )}
                   </button>
                 );
@@ -274,17 +284,17 @@ export function ListsPage() {
 
           <Card title="Процесс" subtitle="Перезапуск применяет сохранённые списки">
             <div className="flex items-center justify-between gap-3">
-              <span
-                className={`inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-[12px] ${processStateTone(status?.state ?? "stopped")}`}
-              >
-                <span className="size-1.5 rounded-full bg-current" />
+              <span className={`brutal-badge ${processStateTone(status?.state ?? "stopped")}`}>
+                <span className="size-2 border-[1.5px] border-current bg-current" aria-hidden />
                 {processStateLabel(status?.state ?? "stopped")}
               </span>
               {status?.state === "running" && (
-                <span className="text-[12px] text-slate-500">{formatUptime(status.uptimeMs)}</span>
+                <span className="font-mono text-[12px] font-bold text-soft tabular-nums">
+                  {formatUptime(status.uptimeMs)}
+                </span>
               )}
             </div>
-            <p className="mt-3 truncate text-[13px] text-slate-400" title={currentProfile ?? undefined}>
+            <p className="mt-3 truncate text-[13px] font-semibold text-soft" title={currentProfile ?? undefined}>
               {currentProfile ?? "Профиль не выбран"}
             </p>
           </Card>
@@ -305,9 +315,9 @@ export function ListsPage() {
                     type="button"
                     onClick={() => void createFile()}
                     disabled={busy !== null}
-                    className="inline-flex items-center gap-1.5 rounded-lg border border-white/10 bg-white/[0.04] px-3 py-1.5 text-[12px] font-medium text-slate-200 transition hover:border-[#34d399]/40 hover:text-[#34d399] disabled:opacity-60"
+                    className="btn-brutal h-8 px-3 text-[12px]"
                   >
-                    <Plus className="size-3.5" aria-hidden />
+                    <Plus className="size-3.5 text-accent" aria-hidden />
                     Создать .txt
                   </button>
                 )}
@@ -317,12 +327,12 @@ export function ListsPage() {
                       type="button"
                       onClick={() => void save(false)}
                       disabled={busy !== null}
-                      className="inline-flex items-center gap-1.5 rounded-lg border border-white/10 bg-white/[0.04] px-3 py-1.5 text-[12px] font-medium text-slate-200 transition hover:border-[#34d399]/40 hover:text-[#34d399] disabled:opacity-60"
+                      className="btn-brutal h-8 px-3 text-[12px]"
                     >
                       {busy === "save" ? (
-                        <Loader2 className="size-3.5 animate-spin" aria-hidden />
+                        <Loader2 className="size-3.5 animate-spin text-accent" aria-hidden />
                       ) : (
-                        <Save className="size-3.5" aria-hidden />
+                        <Save className="size-3.5 text-accent" aria-hidden />
                       )}
                       Сохранить
                     </button>
@@ -330,7 +340,7 @@ export function ListsPage() {
                       type="button"
                       onClick={() => void save(true)}
                       disabled={busy !== null}
-                      className="inline-flex items-center gap-1.5 rounded-lg bg-[#34d399] px-3 py-1.5 text-[12px] font-semibold text-[#04120a] transition hover:bg-[#6ee7b7] disabled:opacity-60"
+                      className="btn-brutal btn-accent h-8 px-3 text-[12px]"
                     >
                       {busy === "save-restart" ? (
                         <Loader2 className="size-3.5 animate-spin" aria-hidden />
@@ -345,7 +355,7 @@ export function ListsPage() {
             }
           >
             {content === null ? (
-              <p className="py-10 text-center text-[15px] text-slate-500">Загрузка списка…</p>
+              <p className="py-10 text-center text-[14px] text-muted">Загрузка списка…</p>
             ) : editable ? (
               <>
                 <textarea
@@ -358,9 +368,9 @@ export function ListsPage() {
                       ? "192.168.0.0/24\n10.0.0.1"
                       : "example.com\nyoutube.com"
                   }
-                  className="w-full resize-y rounded-xl border border-white/10 bg-[#0b0f15] px-3 py-2.5 font-mono text-[13px] leading-relaxed text-slate-200 outline-none transition focus:border-[#34d399]/40"
+                  className="w-full resize-y px-3 py-2.5 font-mono text-[13px] leading-relaxed"
                 />
-                <div className="mt-2 flex flex-wrap items-center justify-between gap-2 text-[12px] text-slate-500">
+                <div className="mt-2 flex flex-wrap items-center justify-between gap-2 font-mono text-[11px] text-muted">
                   <span>
                     {entries.length} записей · строк: {draft.length === 0 ? 0 : draft.split("\n").length}
                   </span>
@@ -371,12 +381,12 @@ export function ListsPage() {
                   )}
                 </div>
                 {saveResult && saveResult.warnings.length > 0 && (
-                  <div className="mt-3 rounded-lg border border-amber-400/30 bg-amber-400/10 px-3 py-2">
-                    <p className="flex items-center gap-1.5 text-[12px] font-medium text-amber-200">
+                  <div className="brutal-panel mt-3 border-warn bg-warn-soft px-3 py-2">
+                    <p className="flex items-center gap-1.5 text-[12px] font-bold text-warn">
                       <AlertTriangle className="size-3.5" aria-hidden />
                       Пропущено при сохранении: {saveResult.warnings.length}
                     </p>
-                    <ul className="mt-1 max-h-24 overflow-y-auto text-[12px] text-amber-100/80">
+                    <ul className="mt-1 max-h-24 overflow-y-auto font-mono text-[11.5px] text-soft/85">
                       {saveResult.warnings.slice(0, 30).map((warning) => (
                         <li key={warning} className="truncate" title={warning}>
                           {warning}
@@ -387,9 +397,9 @@ export function ListsPage() {
                 )}
               </>
             ) : (
-              <div className="rounded-xl border border-white/5 bg-white/[0.02] p-4 text-[13px] text-slate-400">
+              <div className="brutal-inset p-4 text-[13px] leading-relaxed text-soft">
                 Базовый список только для чтения — приложение не изменяет исходные файлы движка.
-                <span className="mt-1 block text-slate-500">
+                <span className="mt-1 block font-mono text-[12px] text-muted">
                   Записей в файле: {content.info.entries}
                 </span>
               </div>
@@ -401,12 +411,12 @@ export function ListsPage() {
               title="Массовое добавление"
               subtitle="Вставьте домены или IP — по одному в строке"
               actions={
-                <label className="flex cursor-pointer items-center gap-2 text-[12px] text-slate-400">
+                <label className="flex cursor-pointer items-center gap-2 text-[12px] text-muted">
                   <input
                     type="checkbox"
                     checked={clearBefore}
                     onChange={(event) => setClearBefore(event.target.checked)}
-                    className="size-3.5 accent-[#34d399]"
+                    className="size-3.5"
                   />
                   Очистить перед добавлением
                 </label>
@@ -418,17 +428,17 @@ export function ListsPage() {
                 spellCheck={false}
                 rows={5}
                 placeholder={"discord.com\ncloudflare.com\n1.1.1.1"}
-                className="w-full resize-y rounded-xl border border-white/10 bg-[#0b0f15] px-3 py-2.5 font-mono text-[13px] leading-relaxed text-slate-200 outline-none transition focus:border-[#34d399]/40"
+                className="w-full resize-y px-3 py-2.5 font-mono text-[13px] leading-relaxed"
               />
               <div className="mt-3 flex flex-wrap items-center justify-between gap-2">
-                <p className="text-[12px] text-slate-500">
+                <p className="text-[12px] text-muted">
                   Дубликаты и невалидные строки не добавляются.
                 </p>
                 <button
                   type="button"
                   onClick={() => void addBulk()}
                   disabled={busy !== null || (bulk.trim().length === 0 && !clearBefore)}
-                  className="inline-flex items-center gap-1.5 rounded-lg border border-[#34d399]/30 bg-[#34d399]/10 px-3 py-1.5 text-[12px] font-medium text-[#34d399] transition hover:bg-[#34d399]/15 disabled:opacity-50"
+                  className="btn-brutal btn-accent h-8 px-3 text-[12px]"
                 >
                   {busy === "add" ? (
                     <Loader2 className="size-3.5 animate-spin" aria-hidden />
@@ -440,25 +450,23 @@ export function ListsPage() {
               </div>
 
               {bulkResult && (
-                <div className="mt-3 space-y-2 rounded-lg border border-white/5 bg-white/[0.02] p-3">
+                <div className="brutal-inset mt-3 space-y-2 p-3">
                   <div className="flex flex-wrap items-center gap-2 text-[12px]">
-                    <span className="rounded-full border border-[#34d399]/30 bg-[#34d399]/10 px-2.5 py-1 text-[#34d399]">
+                    <span className="brutal-badge brutal-badge-accent">
                       Добавлено: {bulkResult.added}
                     </span>
-                    <span className="rounded-full border border-white/10 bg-white/[0.03] px-2.5 py-1 text-slate-300">
-                      Дубликатов: {bulkResult.duplicates}
-                    </span>
-                    <span className="rounded-full border border-rose-400/30 bg-rose-500/10 px-2.5 py-1 text-rose-200">
+                    <span className="brutal-badge">Дубликатов: {bulkResult.duplicates}</span>
+                    <span className="brutal-badge brutal-badge-danger">
                       Отклонено: {bulkResult.invalid}
                     </span>
                     {bulkResult.cleared > 0 && (
-                      <span className="rounded-full border border-amber-400/30 bg-amber-400/10 px-2.5 py-1 text-amber-200">
+                      <span className="brutal-badge brutal-badge-warn">
                         Очищено: {bulkResult.cleared}
                       </span>
                     )}
                   </div>
                   {bulkResult.invalidEntries.length > 0 && (
-                    <ul className="max-h-24 overflow-y-auto font-mono text-[12px] text-rose-200/80">
+                    <ul className="max-h-24 overflow-y-auto font-mono text-[12px] text-danger/85">
                       {bulkResult.invalidEntries.map((entry) => (
                         <li key={entry} className="truncate" title={entry}>
                           {entry}
@@ -478,50 +486,50 @@ export function ListsPage() {
               actions={
                 <label className="relative block">
                   <Search
-                    className="pointer-events-none absolute left-2.5 top-1/2 size-3.5 -translate-y-1/2 text-slate-500"
+                    className="pointer-events-none absolute top-1/2 left-2.5 size-3.5 -translate-y-1/2 text-faint"
                     aria-hidden
                   />
                   <input
                     value={search}
                     onChange={(event) => setSearch(event.target.value)}
                     placeholder="Поиск по списку"
-                    className="w-56 rounded-lg border border-white/10 bg-[#0b0f15] py-1.5 pl-8 pr-3 text-[13px] text-slate-200 outline-none transition focus:border-[#34d399]/40"
+                    className="w-56 py-1.5 pr-3 pl-8 text-[13px]"
                   />
                 </label>
               }
             >
               {entries.length === 0 ? (
-                <p className="py-6 text-center text-[13px] text-slate-500">
+                <p className="py-6 text-center text-[13px] text-muted">
                   Список пуст. Добавьте записи вручную или через массовое добавление.
                 </p>
               ) : (
-                <div className="max-h-72 overflow-y-auto rounded-lg border border-white/5">
-                  <table className="w-full text-left text-[13px]">
-                    <thead className="sticky top-0 bg-[#0e131b] text-slate-500">
+                <div className="brutal-inset max-h-72 overflow-y-auto">
+                  <table className="brutal-table text-[13px]">
+                    <thead className="sticky top-0 z-10 bg-surface2 text-muted">
                       <tr>
-                        <th className="px-3 py-2 font-medium">#</th>
-                        <th className="px-3 py-2 font-medium">Запись</th>
-                        <th className="w-20 px-3 py-2 text-right font-medium">Действие</th>
+                        <th className="w-12">#</th>
+                        <th>Запись</th>
+                        <th className="w-20 text-right">Действие</th>
                       </tr>
                     </thead>
                     <tbody>
                       {filtered.length === 0 ? (
                         <tr>
-                          <td colSpan={3} className="px-3 py-6 text-center text-slate-500">
+                          <td colSpan={3} className="px-3 py-6 text-center text-muted">
                             Ничего не найдено
                           </td>
                         </tr>
                       ) : (
                         filtered.map((entry) => (
-                          <tr key={`${entry.index}-${entry.value}`} className="border-t border-white/5">
-                            <td className="px-3 py-1.5 text-slate-600">{entry.index + 1}</td>
-                            <td className="px-3 py-1.5 font-mono text-slate-300">{entry.value}</td>
+                          <tr key={`${entry.index}-${entry.value}`}>
+                            <td className="px-3 py-1.5 font-mono text-faint">{entry.index + 1}</td>
+                            <td className="px-3 py-1.5 font-mono text-soft">{entry.value}</td>
                             <td className="px-3 py-1.5 text-right">
                               <button
                                 type="button"
                                 onClick={() => removeEntry(entry.index)}
                                 aria-label={`Удалить ${entry.value}`}
-                                className="rounded-md border border-white/10 p-1 text-slate-500 transition hover:border-rose-400/40 hover:text-rose-300"
+                                className="rounded-[2px] border-[1.5px] border-line p-1 text-muted transition-colors hover:border-danger hover:text-danger"
                               >
                                 <Trash2 className="size-3" aria-hidden />
                               </button>
@@ -533,7 +541,7 @@ export function ListsPage() {
                   </table>
                 </div>
               )}
-              <p className="mt-2 text-[12px] text-slate-500">
+              <p className="mt-2 text-[12px] text-muted">
                 Удалённые записи исчезнут из файла после сохранения.
               </p>
             </Card>

@@ -1,0 +1,26 @@
+{
+  "version": 1,
+  "generatedAt": "2026-12-23T00:00:00.000Z",
+  "files": {
+    "presets.json": {
+      "url": "https://raw.githubusercontent.com/zaibat228/Zaiq/main/config/presets.json",
+      "sha256": "3f713b14a71566a18aea45002eec0de5503b166a8d975b5541e4631c620f1609",
+      "size": 246012
+    },
+    "targets.json": {
+      "url": "https://raw.githubusercontent.com/zaibat228/Zaiq/main/config/targets.json",
+      "sha256": "08250b6c754a0d1c64f8c7a04bed84f1185ccfa1c45d95efee050dd3e288a23d",
+      "size": 9654
+    },
+    "service-domains.json": {
+      "url": "https://raw.githubusercontent.com/zaibat228/Zaiq/main/config/service-domains.json",
+      "sha256": "a5abafd5e2653f1afc5a05cd816629485ca7879e8d4b8a9ca8a7911bff27a05c",
+      "size": 6615
+    },
+    "dns-bypass.json": {
+      "url": "https://raw.githubusercontent.com/zaibat228/Zaiq/main/config/dns-bypass.json",
+      "sha256": "80a9a076296f275cc407441294fe3f8664ac5aba97df8a87f0212904f592d465",
+      "size": 8445
+    }
+  }
+}

@@ -40,6 +40,9 @@ function sortedResults(results: StrategyTestResult[]): StrategyTestResult[] {
   return [...results].sort((a, b) => b.score - a.score || a.durationMs - b.durationMs);
 }
 
+const FIELD_LABEL =
+  "mb-1.5 block font-mono text-[10px] font-bold tracking-[0.12em] text-muted uppercase";
+
 export function ProfilesPage() {
   const api = window.zaiqAPI;
   const [profiles, setProfiles] = useState<ZaiqProfile[]>([]);
@@ -325,14 +328,14 @@ export function ProfilesPage() {
   return (
     <div className="flex flex-col gap-5">
       {error && (
-        <div className="flex items-start gap-3 rounded-xl border border-rose-400/30 bg-rose-500/10 px-4 py-3 text-[15px] text-rose-200">
+        <div className="brutal-panel flex items-start gap-3 border-danger bg-danger-soft px-4 py-3 text-[13.5px] text-danger">
           <XCircle className="mt-0.5 size-4 shrink-0" aria-hidden />
           <span>{error}</span>
         </div>
       )}
       {notice && (
-        <div className="flex items-start gap-3 rounded-xl border border-[#34d399]/30 bg-[#34d399]/10 px-4 py-3 text-[15px] text-[#b5ffd4]">
-          <CheckCircle2 className="mt-0.5 size-4 shrink-0 text-[#34d399]" aria-hidden />
+        <div className="brutal-panel flex items-start gap-3 border-accent bg-accent-soft px-4 py-3 text-[13.5px] text-soft">
+          <CheckCircle2 className="mt-0.5 size-4 shrink-0 text-accent" aria-hidden />
           <span>{notice}</span>
         </div>
       )}
@@ -362,28 +365,24 @@ export function ProfilesPage() {
         <div className="flex flex-col gap-5">
           {selected === null ? (
             <Card title="Профиль">
-              <p className="py-8 text-center text-[15px] text-slate-500">Выберите профиль слева.</p>
+              <p className="py-8 text-center text-[14px] text-muted">Выберите профиль слева.</p>
             </Card>
           ) : selected.builtin ? (
             <Card
               title={selected.name}
               subtitle="Встроенный шаблон маршрутизации"
-              actions={
-                <span className="rounded-full border border-white/10 bg-white/[0.03] px-2.5 py-1 text-[12px] text-slate-400">
-                  только чтение
-                </span>
-              }
+              actions={<span className="brutal-badge">только чтение</span>}
             >
-              <p className="text-[15px] text-slate-400">{selected.description}</p>
+              <p className="text-[14px] leading-relaxed text-soft">{selected.description}</p>
               <div className="mt-4">
-                <p className="mb-2 text-[12px] uppercase tracking-wide text-slate-500">
+                <p className="mb-2 font-mono text-[10px] font-bold tracking-[0.12em] text-muted uppercase">
                   Стратегии ({selected.enabledProfiles.length})
                 </p>
                 <div className="flex flex-wrap gap-1.5">
                   {selected.enabledProfiles.map((name) => (
                     <span
                       key={name}
-                      className="rounded-md border border-white/10 bg-white/[0.03] px-2 py-1 text-[12px] text-slate-300"
+                      className="rounded-[3px] border-[1.5px] border-line bg-surface2 px-2 py-1 font-mono text-[11px] font-semibold text-soft"
                     >
                       {name}
                     </span>
@@ -391,14 +390,14 @@ export function ProfilesPage() {
                 </div>
               </div>
 
-              <div className="mt-5 rounded-xl border border-white/5 bg-white/[0.02] p-4">
+              <div className="brutal-inset mt-5 p-4">
                 {cloneName === null ? (
                   <button
                     type="button"
                     onClick={() => setCloneName(`${selected.name} — копия`)}
-                    className="inline-flex items-center gap-2 rounded-lg border border-[#34d399]/30 bg-[#34d399]/10 px-3 py-2 text-[13px] font-medium text-[#34d399] transition hover:bg-[#34d399]/15"
+                    className="btn-brutal h-9 px-3 text-[13px]"
                   >
-                    <Copy className="size-3.5" aria-hidden />
+                    <Copy className="size-3.5 text-accent" aria-hidden />
                     Клонировать и редактировать
                   </button>
                 ) : (
@@ -406,21 +405,21 @@ export function ProfilesPage() {
                     <input
                       value={cloneName}
                       onChange={(event) => setCloneName(event.target.value)}
-                      className="min-w-56 flex-1 rounded-lg border border-white/10 bg-[#0b0f15] px-3 py-2 text-[15px] text-slate-200 outline-none focus:border-[#34d399]/40"
+                      className="brutal-input min-w-56 flex-1 px-3 py-2 text-[14px]"
                       placeholder="Название нового профиля"
                     />
                     <button
                       type="button"
                       onClick={() => void cloneSelected()}
                       disabled={busy !== null || cloneName.trim().length === 0}
-                      className="rounded-lg bg-[#34d399] px-3 py-2 text-[13px] font-semibold text-[#04120a] transition hover:bg-[#6ee7b7] disabled:opacity-60"
+                      className="btn-brutal btn-accent h-9 px-3 text-[13px]"
                     >
                       Создать копию
                     </button>
                     <button
                       type="button"
                       onClick={() => setCloneName(null)}
-                      className="rounded-lg border border-white/10 px-3 py-2 text-[13px] text-slate-300 transition hover:bg-white/5"
+                      className="btn-brutal btn-ghost h-9 px-3 text-[13px]"
                     >
                       Отмена
                     </button>
@@ -434,35 +433,29 @@ export function ProfilesPage() {
               subtitle="Название, базовый шаблон и набор стратегий"
               actions={
                 isActiveProfile ? (
-                  <span className="rounded-full border border-[#34d399]/30 bg-[#34d399]/10 px-2.5 py-1 text-[12px] text-[#34d399]">
-                    выбран для запуска
-                  </span>
+                  <span className="brutal-badge brutal-badge-accent">выбран для запуска</span>
                 ) : undefined
               }
             >
               {draft === null ? (
-                <p className="text-[15px] text-slate-500">Загрузка…</p>
+                <p className="text-[14px] text-muted">Загрузка…</p>
               ) : (
                 <div className="space-y-4">
                   <div className="grid gap-3 sm:grid-cols-2">
                     <label className="block">
-                      <span className="mb-1.5 block text-[12px] uppercase tracking-wide text-slate-500">
-                        Название
-                      </span>
+                      <span className={FIELD_LABEL}>Название</span>
                       <input
                         value={draft.name}
                         onChange={(event) => patchDraft({ name: event.target.value })}
-                        className="w-full rounded-lg border border-white/10 bg-[#0b0f15] px-3 py-2 text-[15px] text-slate-200 outline-none focus:border-[#34d399]/40"
+                        className="w-full px-3 py-2 text-[14px]"
                       />
                     </label>
                     <label className="block">
-                      <span className="mb-1.5 block text-[12px] uppercase tracking-wide text-slate-500">
-                        Базовый шаблон
-                      </span>
+                      <span className={FIELD_LABEL}>Базовый шаблон</span>
                       <select
                         value={draft.basePresetId}
                         onChange={(event) => changeBasePreset(event.target.value)}
-                        className="w-full rounded-lg border border-white/10 bg-[#0b0f15] px-3 py-2 text-[15px] text-slate-200 outline-none focus:border-[#34d399]/40"
+                        className="w-full px-3 py-2 text-[14px]"
                       >
                         {presets?.presets.map((preset) => (
                           <option key={preset.id} value={preset.id}>
@@ -474,38 +467,34 @@ export function ProfilesPage() {
                   </div>
 
                   <label className="block">
-                    <span className="mb-1.5 block text-[12px] uppercase tracking-wide text-slate-500">
-                      Описание
-                    </span>
+                    <span className={FIELD_LABEL}>Описание</span>
                     <input
                       value={draft.description}
                       onChange={(event) => patchDraft({ description: event.target.value })}
-                      className="w-full rounded-lg border border-white/10 bg-[#0b0f15] px-3 py-2 text-[15px] text-slate-200 outline-none focus:border-[#34d399]/40"
+                      className="w-full px-3 py-2 text-[14px]"
                     />
                   </label>
 
                   <div>
-                    <p className="mb-2 text-[12px] uppercase tracking-wide text-slate-500">
-                      Стратегии ({draft.enabledProfiles.length})
-                    </p>
+                    <p className={FIELD_LABEL}>Стратегии ({draft.enabledProfiles.length})</p>
                     <div className="grid gap-2 sm:grid-cols-2">
                       {activePreset?.profiles.map((profile) => {
                         const enabled = draft.enabledProfiles.includes(profile.name);
                         return (
                           <label
                             key={profile.name}
-                            className={`flex cursor-pointer items-center justify-between rounded-lg border px-3 py-2 text-[13px] transition ${
+                            className={`flex cursor-pointer items-center justify-between rounded-[3px] border-[1.5px] px-3 py-2 text-[13px] transition-colors ${
                               enabled
-                                ? "border-[#34d399]/30 bg-[#34d399]/5 text-slate-200"
-                                : "border-white/10 bg-white/[0.02] text-slate-400"
+                                ? "border-accent bg-accent-soft text-ink"
+                                : "border-line bg-bg-deep text-muted"
                             }`}
                           >
-                            <span>{profile.name}</span>
+                            <span className="font-medium">{profile.name}</span>
                             <input
                               type="checkbox"
                               checked={enabled}
                               onChange={() => toggleStrategy(profile.name)}
-                              className="size-3.5 accent-[#34d399]"
+                              className="size-3.5"
                             />
                           </label>
                         );
@@ -513,12 +502,12 @@ export function ProfilesPage() {
                     </div>
                   </div>
 
-                  <div className="flex flex-wrap gap-2 border-t border-white/5 pt-4">
+                  <div className="flex flex-wrap gap-2 border-t-[1.5px] border-line pt-4">
                     <button
                       type="button"
                       onClick={() => void saveDraft()}
                       disabled={busy !== null}
-                      className="inline-flex items-center gap-2 rounded-lg bg-[#34d399] px-4 py-2 text-[13px] font-semibold text-[#04120a] transition hover:bg-[#6ee7b7] disabled:opacity-60"
+                      className="btn-brutal btn-accent h-9 px-4 text-[13px]"
                     >
                       {busy === "save" ? <Loader2 className="size-3.5 animate-spin" /> : null}
                       Сохранить
@@ -527,7 +516,7 @@ export function ProfilesPage() {
                       type="button"
                       onClick={() => void removeSelected()}
                       disabled={busy !== null || isActiveProfile}
-                      className="inline-flex items-center gap-2 rounded-lg border border-rose-400/30 bg-rose-500/10 px-4 py-2 text-[13px] font-medium text-rose-200 transition hover:bg-rose-500/20 disabled:opacity-40"
+                      className="btn-brutal btn-danger h-9 px-4 text-[13px]"
                       title={isActiveProfile ? "Сначала выберите другой профиль для запуска" : undefined}
                     >
                       <Trash2 className="size-3.5" aria-hidden />
@@ -549,7 +538,7 @@ export function ProfilesPage() {
             <button
               type="button"
               onClick={() => void cancelTest()}
-              className="inline-flex items-center gap-2 rounded-lg border border-rose-400/30 bg-rose-500/10 px-3 py-1.5 text-[13px] font-medium text-rose-200 transition hover:bg-rose-500/20"
+              className="btn-brutal btn-danger h-8 px-3 text-[12.5px]"
             >
               <Square className="size-3" aria-hidden />
               Остановить
@@ -559,7 +548,7 @@ export function ProfilesPage() {
               type="button"
               onClick={() => void startTest()}
               disabled={busy !== null || profiles.length === 0}
-              className="inline-flex items-center gap-2 rounded-lg border border-[#34d399]/30 bg-[#34d399]/10 px-3 py-1.5 text-[13px] font-medium text-[#34d399] transition hover:bg-[#34d399]/15 disabled:opacity-60"
+              className="btn-brutal btn-accent h-8 px-3 text-[12.5px]"
             >
               {busy === "test" || testRunning ? (
                 <Loader2 className="size-3.5 animate-spin" aria-hidden />
@@ -575,20 +564,20 @@ export function ProfilesPage() {
       >
         {testRunning ? (
           <div className="space-y-2">
-            <div className="flex items-center justify-between text-[13px] text-slate-400">
+            <div className="flex items-center justify-between text-[13px] text-soft">
               <span className="inline-flex items-center gap-2">
-                <Loader2 className="size-3.5 animate-spin text-[#34d399]" aria-hidden />
+                <Loader2 className="size-3.5 animate-spin text-accent" aria-hidden />
                 {testProgress ? testProgress.profileName : "Подготовка автоподбора…"}
               </span>
               {testProgress !== null && (
-                <span>
+                <span className="font-mono font-bold text-ink tabular-nums">
                   {testProgress.index + 1} / {testProgress.totalProfiles}
                 </span>
               )}
             </div>
-            <div className="h-1.5 overflow-hidden rounded-full bg-white/5">
+            <div className="brutal-inset h-2.5 overflow-hidden p-0">
               <div
-                className="h-full rounded-full bg-[#34d399] transition-all"
+                className="h-full bg-accent transition-all"
                 style={{
                   width: `${
                     testProgress
@@ -602,58 +591,52 @@ export function ProfilesPage() {
                 }}
               />
             </div>
-            <p className="text-[12px] text-slate-500">
+            <p className="text-[12px] text-muted">
               Процесс будет остановлен, а исходный профиль восстановлен после завершения.
             </p>
           </div>
         ) : completedResults.length > 0 ? (
           <div className="space-y-3">
             <div className="flex flex-wrap items-center gap-2 text-[13px]">
-              <span className="inline-flex items-center gap-1.5 rounded-full border border-[#34d399]/30 bg-[#34d399]/10 px-2.5 py-1 text-[#34d399]">
+              <span className="brutal-badge brutal-badge-accent">
                 <Trophy className="size-3.5" aria-hidden />
                 Лучший результат: {completedResults[0]?.profileName} — {bestScore}%
               </span>
-              {testReport?.cancelled && (
-                <span className="rounded-full border border-amber-400/30 bg-amber-400/10 px-2.5 py-1 text-amber-200">
-                  тест отменён
-                </span>
-              )}
+              {testReport?.cancelled && <span className="brutal-badge brutal-badge-warn">тест отменён</span>}
               {testReport !== null && (
-                <span className="text-[12px] text-slate-500">
+                <span className="font-mono text-[11px] text-muted">
                   Обновлено: {formatDate(testReport.finishedAt)}
                 </span>
               )}
             </div>
-            <div className="max-h-72 overflow-y-auto rounded-lg border border-white/5">
-              <table className="w-full text-left text-[13px]">
-                <thead className="sticky top-0 bg-[#0e131b] text-slate-500">
+            <div className="brutal-inset max-h-72 overflow-y-auto">
+              <table className="brutal-table text-[13px]">
+                <thead className="sticky top-0 z-10 bg-surface2 text-muted">
                   <tr>
-                    <th className="px-3 py-2 font-medium">#</th>
-                    <th className="px-3 py-2 font-medium">Профиль</th>
-                    <th className="px-3 py-2 font-medium">Успешно</th>
-                    <th className="px-3 py-2 font-medium">Ошибки</th>
-                    <th className="px-3 py-2 font-medium">Время</th>
-                    <th className="px-3 py-2 font-medium">Результат</th>
+                    <th>#</th>
+                    <th>Профиль</th>
+                    <th>Успешно</th>
+                    <th>Ошибки</th>
+                    <th>Время</th>
+                    <th>Результат</th>
                   </tr>
                 </thead>
                 <tbody>
                   {completedResults.map((result, index) => (
                     <tr
                       key={result.profileId}
-                      className={`border-t border-white/5 ${
-                        index === 0 && result.score > 0 ? "bg-[#34d399]/5" : ""
-                      }`}
+                      className={index === 0 && result.score > 0 ? "bg-accent-soft" : ""}
                     >
-                      <td className="px-3 py-2 text-slate-500">{index + 1}</td>
-                      <td className="px-3 py-2 text-slate-200">{result.profileName}</td>
-                      <td className="px-3 py-2 text-slate-300">{result.passed}</td>
-                      <td className="px-3 py-2 text-slate-300">{result.failed}</td>
-                      <td className="px-3 py-2 text-slate-400">
+                      <td className="px-3 py-2 font-mono text-muted">{index + 1}</td>
+                      <td className="px-3 py-2 font-semibold text-ink">{result.profileName}</td>
+                      <td className="px-3 py-2 font-mono text-soft">{result.passed}</td>
+                      <td className="px-3 py-2 font-mono text-soft">{result.failed}</td>
+                      <td className="px-3 py-2 font-mono text-muted">
                         {(result.durationMs / 1000).toFixed(1)} с
                       </td>
                       <td className="px-3 py-2">
                         {result.error ? (
-                          <span className="text-rose-300" title={result.error}>
+                          <span className="text-danger" title={result.error}>
                             ошибка
                           </span>
                         ) : (
@@ -667,9 +650,9 @@ export function ProfilesPage() {
             </div>
           </div>
         ) : testRows.length > 0 ? (
-          <p className="text-[13px] text-slate-500">Ожидание результатов…</p>
+          <p className="text-[13px] text-muted">Ожидание результатов…</p>
         ) : (
-          <p className="text-[13px] text-slate-500">
+          <p className="text-[13px] leading-relaxed text-muted">
             Тест по очереди запускает все профили и проверяет включённые сервисы из блока «Сервисы»
             на главной; сервисы, выключенные в «Настроить», не учитываются.
             Это может занять несколько минут и временно прервёт текущее подключение.
@@ -686,31 +669,31 @@ export function ProfilesPage() {
               value={snapshotLabel}
               onChange={(event) => setSnapshotLabel(event.target.value)}
               placeholder="Название снапшота"
-              className="w-44 rounded-lg border border-white/10 bg-[#0b0f15] px-3 py-1.5 text-[13px] text-slate-200 outline-none focus:border-[#34d399]/40"
+              className="w-48 px-3 py-1.5 text-[13px]"
             />
             <button
               type="button"
               onClick={() => void createSnapshot()}
               disabled={busy !== null}
-              className="inline-flex items-center gap-2 rounded-lg border border-white/10 bg-white/[0.04] px-3 py-1.5 text-[13px] font-medium text-slate-200 transition hover:border-[#34d399]/40 hover:text-[#34d399] disabled:opacity-60"
+              className="btn-brutal h-8 px-3 text-[12px]"
             >
-              <Camera className="size-3.5" aria-hidden />
+              <Camera className="size-3.5 text-accent" aria-hidden />
               Создать
             </button>
           </div>
         }
       >
         {snapshots.length === 0 ? (
-          <p className="text-[13px] text-slate-500">
+          <p className="text-[13px] text-muted">
             Снапшотов пока нет. Создайте копию перед экспериментами со стратегиями.
           </p>
         ) : (
-          <ul className="divide-y divide-white/5">
+          <ul className="divide-y divide-line">
             {snapshots.map((snapshot) => (
               <li key={snapshot.id} className="flex flex-wrap items-center gap-3 py-3">
                 <div className="min-w-0 flex-1">
-                  <p className="truncate text-[15px] text-slate-200">{snapshot.label}</p>
-                  <p className="text-[12px] text-slate-500">
+                  <p className="truncate text-[14px] font-semibold text-ink">{snapshot.label}</p>
+                  <p className="font-mono text-[11px] text-muted">
                     {formatDate(snapshot.createdAt)} · {snapshot.files.length} файлов ·{" "}
                     {formatBytes(snapshot.totalBytes)}
                   </p>
@@ -719,9 +702,9 @@ export function ProfilesPage() {
                   type="button"
                   onClick={() => void applySnapshot(snapshot.id)}
                   disabled={busy !== null}
-                  className="inline-flex items-center gap-1.5 rounded-lg border border-white/10 px-2.5 py-1.5 text-[12px] text-slate-300 transition hover:border-[#34d399]/40 hover:text-[#34d399] disabled:opacity-50"
+                  className="btn-brutal h-8 px-2.5 text-[12px]"
                 >
-                  <RotateCcw className="size-3.5" aria-hidden />
+                  <RotateCcw className="size-3.5 text-accent" aria-hidden />
                   Откатить
                 </button>
                 <button
@@ -729,7 +712,7 @@ export function ProfilesPage() {
                   onClick={() => void removeSnapshot(snapshot.id)}
                   disabled={busy !== null}
                   aria-label="Удалить снапшот"
-                  className="rounded-lg border border-white/10 px-2 py-1.5 text-slate-400 transition hover:border-rose-400/40 hover:text-rose-300 disabled:opacity-50"
+                  className="btn-brutal btn-danger h-8 px-2"
                 >
                   <Trash2 className="size-3.5" aria-hidden />
                 </button>
@@ -758,7 +741,9 @@ function ProfileGroup({
   if (profiles.length === 0) return null;
   return (
     <div>
-      <p className="mb-1.5 px-1 text-[11px] uppercase tracking-[0.16em] text-slate-600">{title}</p>
+      <p className="mb-1.5 px-1 font-mono text-[10px] font-bold tracking-[0.14em] text-faint uppercase">
+        {title}
+      </p>
       <div className="space-y-1">
         {profiles.map((profile) => {
           const selected = profile.id === selectedId;
@@ -767,19 +752,23 @@ function ProfileGroup({
               key={profile.id}
               type="button"
               onClick={() => onSelect(profile)}
-              className={`flex w-full items-center gap-2 rounded-lg px-2.5 py-2 text-left text-[13px] transition ${
+              className={`flex w-full items-center gap-2 rounded-[3px] border-[1.5px] px-2.5 py-2 text-left text-[13px] transition-colors ${
                 selected
-                  ? "bg-[#34d399]/10 text-[#b5ffd4]"
-                  : "text-slate-300 hover:bg-white/[0.04]"
+                  ? "border-strong bg-accent font-bold text-accent-ink"
+                  : "border-transparent text-soft hover:border-line hover:bg-surface2 hover:text-ink"
               }`}
             >
               <Layers
-                className={`size-3.5 shrink-0 ${selected ? "text-[#34d399]" : "text-slate-500"}`}
+                className={`size-3.5 shrink-0 ${selected ? "text-accent-ink" : "text-faint"}`}
                 aria-hidden
               />
               <span className="min-w-0 flex-1 truncate">{profile.name}</span>
               {activeId === profile.id && (
-                <span className="size-1.5 rounded-full bg-[#34d399]" />
+                <span
+                  className={`size-2 border-[1.5px] border-strong ${
+                    selected ? "bg-accent-ink" : "bg-accent"
+                  }`}
+                />
               )}
             </button>
           );
@@ -792,13 +781,15 @@ function ProfileGroup({
 function ResultBar({ score }: { score: number }) {
   return (
     <div className="flex items-center gap-2">
-      <div className="h-1.5 w-24 overflow-hidden rounded-full bg-white/5">
+      <div className="h-2 w-24 overflow-hidden border-[1.5px] border-strong bg-bg-deep">
         <div
-          className={`h-full rounded-full ${score >= 75 ? "bg-[#34d399]" : score >= 40 ? "bg-amber-400" : "bg-rose-400"}`}
+          className={`h-full ${score >= 75 ? "bg-accent" : score >= 40 ? "bg-warn" : "bg-danger"}`}
           style={{ width: `${Math.max(0, Math.min(100, score))}%` }}
         />
       </div>
-      <span className="w-9 text-right text-slate-300">{score}%</span>
+      <span className="w-9 text-right font-mono text-[12px] font-bold text-soft tabular-nums">
+        {score}%
+      </span>
     </div>
   );
 }

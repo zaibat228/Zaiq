@@ -1,4 +1,4 @@
-import { readFileSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
 import path from "node:path";
 import type {
   CheckTarget,
@@ -44,6 +44,16 @@ function readJson(filePath: string): unknown {
   const text = readFileSync(filePath, "utf8");
   const parsed: unknown = JSON.parse(text);
   return parsed;
+}
+
+/**
+ * Путь к конфигу: сначала проверенный кэш удалённой конфигурации
+ * (core/remote), затем локальные файлы config/.
+ */
+export function resolveConfigFile(projectRoot: string, fileName: string): string {
+  const remote = path.join(projectRoot, "core", "remote", fileName);
+  if (existsSync(remote)) return remote;
+  return path.join(projectRoot, "config", fileName);
 }
 
 const PRESET_GROUPS: readonly PresetGroup[] = [
@@ -96,10 +106,11 @@ function parsePreset(value: unknown): Preset {
   };
 }
 
-export function loadPresets(projectRoot: string): PresetsConfig {
-  const record = requireRecord(readJson(path.join(projectRoot, "config", "presets.json")), "presets");
+export function parsePresetsConfig(value: unknown): PresetsConfig {
+  const record = requireRecord(value, "presets");
   const presets = record["presets"];
   if (!Array.isArray(presets)) throw new Error("Некорректный JSON: presets должен быть массивом");
+  if (presets.length === 0) throw new Error("Некорректный JSON: presets пуст");
 
   const defaults = requireRecord(record["defaults"], "defaults");
   const paths = requireRecord(record["paths"], "paths");
@@ -139,6 +150,10 @@ export function loadPresets(projectRoot: string): PresetsConfig {
   };
 }
 
+export function loadPresets(projectRoot: string): PresetsConfig {
+  return parsePresetsConfig(readJson(resolveConfigFile(projectRoot, "presets.json")));
+}
+
 function parseTarget(value: unknown): CheckTarget {
   const record = requireRecord(value, "target");
   const key = requireString(record["key"], "target.key");
@@ -153,11 +168,12 @@ function parseTarget(value: unknown): CheckTarget {
   throw new Error(`Неизвестный тип цели: ${kind}`);
 }
 
-export function loadTargets(projectRoot: string): TargetsConfig {
-  const record = requireRecord(readJson(path.join(projectRoot, "config", "targets.json")), "targets");
+export function parseTargetsConfig(value: unknown): TargetsConfig {
+  const record = requireRecord(value, "targets");
   const targets = record["targets"];
   const lists = requireRecord(record["lists"], "lists");
   if (!Array.isArray(targets)) throw new Error("Некорректный JSON: targets должен быть массивом");
+  if (targets.length === 0) throw new Error("Некорректный JSON: targets пуст");
 
   const listsMap: TargetsConfig["lists"] = {};
   for (const [key, value] of Object.entries(lists)) {
@@ -177,6 +193,10 @@ export function loadTargets(projectRoot: string): TargetsConfig {
     lists: listsMap,
     userLists: requireStringArray(record["userLists"], "userLists"),
   };
+}
+
+export function loadTargets(projectRoot: string): TargetsConfig {
+  return parseTargetsConfig(readJson(resolveConfigFile(projectRoot, "targets.json")));
 }
 
 export function findPreset(config: PresetsConfig, presetId: string): Preset {

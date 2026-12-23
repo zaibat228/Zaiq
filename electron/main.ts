@@ -1,6 +1,7 @@
 import {
   app,
   BrowserWindow,
+  clipboard,
   globalShortcut,
   ipcMain,
   Menu,
@@ -19,13 +20,16 @@ import path from "node:path";
 import { promisify } from "node:util";
 import { IpcChannels } from "./ipcChannels";
 import { loadPresets, loadTargets } from "./config";
+import { AutoHealService } from "./services/autoHeal";
 import { AutoReaction } from "./services/autoReaction";
 import { DnsBypass } from "./services/dnsBypass";
 import { HealthCheck } from "./services/healthCheck";
 import { HealthHistory } from "./services/healthHistory";
 import { ListManager } from "./services/listManager";
+import { NetworkDoctor } from "./services/networkDoctor";
 import { ProcessManager } from "./services/processManager";
 import { ProfileStore } from "./services/profileStore";
+import { RemoteConfigService } from "./services/remoteConfig";
 import { SettingsStore } from "./services/settingsStore";
 import { writeActiveLists } from "./services/serviceRouting";
 import { SnapshotManager } from "./services/snapshotManager";
@@ -33,22 +37,28 @@ import { StrategyTester } from "./services/strategyTester";
 import { StrategyTestStore } from "./services/strategyTestStore";
 import { TGzaiqfix } from "./services/tgzaiqfix";
 import { TikTokBypass } from "./services/tiktokBypass";
+import { UpdaterService } from "./services/updater";
 import type {
   AppFolder,
   AppInfo,
   AppShortcut,
+  AutoHealState,
   AutoReactionSettings,
+  DoctorFixResult,
+  DoctorReport,
   HealthCheckOptions,
   ListId,
   LogEntry,
   ProfilePatch,
   ProcessStatus,
+  RemoteConfigState,
   SettingsPatch,
   StrategyTestOptions,
   TargetsConfig,
   TGzaiqfixStats,
   TikTokState,
   TrayCommand,
+  UpdateState,
   ZaiqProfile,
   ZaiqSettings,
 } from "../src/types/zaiq";
@@ -71,6 +81,10 @@ interface Services {
   dnsBypass: DnsBypass;
   tgzaiqfix: TGzaiqfix;
   tiktok: TikTokBypass;
+  autoHeal: AutoHealService;
+  updater: UpdaterService;
+  remoteConfig: RemoteConfigService;
+  doctor: NetworkDoctor;
 }
 
 let mainWindow: BrowserWindow | null = null;
@@ -83,6 +97,8 @@ let adminCache: boolean | null = null;
 let lastEngineState: ProcessStatus["state"] = "stopped";
 let trayIconActive: boolean | null = null;
 let trayBusy = false;
+/** Окно уничтожено намеренно (трей-режим экономии RAM) — приложение не завершается. */
+let destroyedToTray = false;
 
 function resolveProjectRoot(): string {
   if (app.isPackaged) return process.resourcesPath;
@@ -192,7 +208,7 @@ function createMainWindow(services: Services): BrowserWindow {
     frame: false,
     show: false,
     title: "Zaiq",
-    backgroundColor: "#0A0C10",
+    backgroundColor: "#0E0E10",
     icon: existsSync(iconPath(services.projectRoot)) ? iconPath(services.projectRoot) : undefined,
     webPreferences: {
       preload: path.join(__dirname, "preload.js"),
@@ -210,15 +226,22 @@ function createMainWindow(services: Services): BrowserWindow {
     window.show();
   });
 
+  // Tray-only memory mode: при закрытии или сворачивании в трей окно
+  // уничтожается полностью (BrowserWindow.destroy), чтобы освободить RAM
+  // рендерера и GPU-процессов; в памяти остаётся только лёгкий main-процесс.
   window.on("close", (event) => {
     if (!quitting && services.store.get().closeToTray) {
       event.preventDefault();
-      window.hide();
+      destroyedToTray = true;
+      window.destroy();
     }
   });
 
   window.on("minimize", () => {
-    if (services.store.get().minimizeToTray) window.hide();
+    if (services.store.get().minimizeToTray) {
+      destroyedToTray = true;
+      window.destroy();
+    }
   });
 
   window.on("closed", () => {
@@ -237,6 +260,7 @@ function createMainWindow(services: Services): BrowserWindow {
 }
 
 function showMainWindow(services: Services): void {
+  destroyedToTray = false;
   if (mainWindow === null || mainWindow.isDestroyed()) {
     createMainWindow(services);
     return;
@@ -283,6 +307,7 @@ async function persistSettings(
   const saved = await services.store.save(patch);
   if (patch.autoReaction !== undefined) services.autoReaction.configure(saved.autoReaction);
   if (patch.autoStart !== undefined) applyAutoStart(saved.autoStart);
+  if (patch.autoHeal !== undefined) services.autoHeal.configure(saved.autoHeal);
 
   if (patch.disabledCategories !== undefined) {
     try {
@@ -437,10 +462,20 @@ function buildTrayMenu(services: Services, status: ProcessStatus): MenuItemConst
   const current = services.profileList.find((profile) => profile.id === settings.presetId);
   const since = status.state === "running" ? formatClock(status.startedAt) : "";
   const statusLine = `${statusLabel(status)}${since ? ` · с ${since}` : ""}`;
+  const proxy = services.tgzaiqfix.getStatus();
+  const autoHeal = services.autoHeal.getState();
+  const autoHealLine = !autoHeal.enabled
+    ? "Auto-Heal: выключен"
+    : autoHeal.checking
+      ? "Auto-Heal: проверка…"
+      : autoHeal.lastCheckAt !== null
+        ? `Auto-Heal: следит · проверка в ${formatClock(autoHeal.nextCheckAt) || "—"}`
+        : "Auto-Heal: следит";
 
   return [
     { label: statusLine, enabled: false },
     { label: `Профиль: ${current?.name ?? settings.presetId}`, enabled: false },
+    { label: autoHealLine, enabled: false },
     { type: "separator" },
     {
       label: isRunning ? "Выключить" : "Включить",
@@ -462,7 +497,41 @@ function buildTrayMenu(services: Services, status: ProcessStatus): MenuItemConst
       },
     },
     { label: "Профиль", submenu: profileItems },
+    {
+      label: "Auto-Heal (самовосстановление)",
+      type: "checkbox",
+      checked: settings.autoHeal,
+      click: (item) => {
+        void runTrayAction(services, async () => {
+          await persistSettings(services, { autoHeal: item.checked });
+        });
+      },
+    },
     { type: "separator" },
+    {
+      label: `TGzaiqfix: ${proxy.running ? `${proxy.host}:${proxy.port}` : "не запущен"}`,
+      enabled: false,
+    },
+    {
+      label: "Скопировать адрес прокси TGzaiqfix",
+      enabled: proxy.running,
+      click: () => {
+        clipboard.writeText(`${proxy.host}:${proxy.port}`);
+        showNotification(
+          services.projectRoot,
+          "Zaiq",
+          `Адрес прокси скопирован: ${proxy.host}:${proxy.port}`,
+        );
+      },
+    },
+    { type: "separator" },
+    {
+      label: "Диагностика доступности",
+      enabled: !trayBusy,
+      click: () => {
+        sendTrayCommand(services, "open-doctor");
+      },
+    },
     {
       label: "Проверить доступность",
       enabled: !trayBusy,
@@ -497,7 +566,7 @@ function buildTrayMenu(services: Services, status: ProcessStatus): MenuItemConst
     },
     { type: "separator" },
     {
-      label: "Выход",
+      label: "Полный выход",
       click: () => {
         quitting = true;
         app.quit();
@@ -668,6 +737,8 @@ function parseSettingsPatch(value: unknown): SettingsPatch {
     patch.healthTimeoutMs = value["healthTimeoutMs"];
   }
   if (typeof value["dnsBypass"] === "boolean") patch.dnsBypass = value["dnsBypass"];
+  if (typeof value["autoHeal"] === "boolean") patch.autoHeal = value["autoHeal"];
+  if (typeof value["reduceMotion"] === "boolean") patch.reduceMotion = value["reduceMotion"];
   if (Array.isArray(value["disabledCategories"])) {
     patch.disabledCategories = value["disabledCategories"].filter(
       (category): category is string => typeof category === "string",
@@ -781,7 +852,7 @@ function registerIpc(services: Services): void {
     } catch {
       throw new Error("Некорректная ссылка");
     }
-    const allowedHosts = new Set(["t.me", "telegram.me", "telegram.org"]);
+    const allowedHosts = new Set(["t.me", "telegram.me", "telegram.org", "github.com"]);
     if (parsed.protocol !== "https:" || !allowedHosts.has(parsed.hostname)) {
       throw new Error("Ссылка недоступна для открытия");
     }
@@ -825,7 +896,14 @@ function registerIpc(services: Services): void {
   });
 
   ipcMain.handle(IpcChannels.windowMinimize, (event) => {
-    getSenderWindow(event)?.minimize();
+    const window = getSenderWindow(event);
+    if (window === null) return;
+    if (services.store.get().minimizeToTray) {
+      destroyedToTray = true;
+      window.destroy();
+    } else {
+      window.minimize();
+    }
   });
 
   ipcMain.handle(IpcChannels.windowToggleMaximize, (event): boolean => {
@@ -837,7 +915,14 @@ function registerIpc(services: Services): void {
   });
 
   ipcMain.handle(IpcChannels.windowHide, (event) => {
-    getSenderWindow(event)?.hide();
+    const window = getSenderWindow(event);
+    if (window === null) return;
+    if (services.store.get().closeToTray) {
+      destroyedToTray = true;
+      window.destroy();
+    } else {
+      window.close();
+    }
   });
 
   ipcMain.handle(IpcChannels.presetsList, () => loadPresets(services.projectRoot));
@@ -1047,6 +1132,28 @@ function registerIpc(services: Services): void {
   );
 
   ipcMain.handle(IpcChannels.autoReactionCheckNow, () => services.autoReaction.checkNow());
+
+  ipcMain.handle(IpcChannels.autoHealState, (): AutoHealState => services.autoHeal.getState());
+
+  ipcMain.handle(IpcChannels.updatesState, (): UpdateState => services.updater.getState());
+
+  ipcMain.handle(IpcChannels.updatesCheck, (): Promise<UpdateState> => services.updater.check());
+
+  ipcMain.handle(IpcChannels.updatesDownload, (): Promise<UpdateState> => services.updater.download());
+
+  ipcMain.handle(IpcChannels.updatesInstall, (): Promise<void> => services.updater.install());
+
+  ipcMain.handle(IpcChannels.doctorRun, (): Promise<DoctorReport> => services.doctor.run());
+
+  ipcMain.handle(IpcChannels.doctorFix, (): Promise<DoctorFixResult> => services.doctor.fix());
+
+  ipcMain.handle(IpcChannels.remoteConfigState, (): RemoteConfigState =>
+    services.remoteConfig.getState(),
+  );
+
+  ipcMain.handle(IpcChannels.remoteConfigRefresh, (): Promise<RemoteConfigState> =>
+    services.remoteConfig.refresh(),
+  );
 }
 
 async function bootstrap(): Promise<void> {
@@ -1168,6 +1275,73 @@ async function bootstrap(): Promise<void> {
   await healthHistory.load();
   healthHistory.start();
 
+  const remoteConfig = new RemoteConfigService({
+    projectRoot,
+    onLog: (level, message) => processManager.log(level, message),
+    onState: (state) => sendToWindows(IpcChannels.remoteConfigEvent, state),
+    onApplied: async () => {
+      await dnsBypass.load();
+      await dnsBypass.refresh();
+      if (servicesRef !== null) {
+        servicesRef.profileList = await servicesRef.profiles.list();
+        refreshTray(servicesRef);
+      }
+      const status = processManager.currentStatus();
+      if (status.state === "running" && !strategyTester.isRunning()) {
+        const profileId = status.profileId ?? store.get().presetId;
+        await processManager.start(profileId);
+      }
+    },
+  });
+
+  const autoHeal = new AutoHealService({
+    processManager,
+    strategyTestStore,
+    getFallbackProfileId: () => store.get().presetId,
+    resolveProfileName: (profileId) =>
+      servicesRef?.profileList.find((profile) => profile.id === profileId)?.name ?? profileId,
+    initialEnabled: settings.autoHeal,
+    isPaused: () => servicesRef?.strategyTester.isRunning() === true,
+    switchProfile: async (profileId) => {
+      if (servicesRef === null) throw new Error("Приложение ещё не готово");
+      await persistSettings(servicesRef, { presetId: profileId });
+      await processManager.start(profileId);
+    },
+    notify: (title, body) => showNotification(projectRoot, title, body),
+    onState: (state) => sendToWindows(IpcChannels.autoHealStateEvent, state),
+    onLog: (level, message) => processManager.log(level, message),
+  });
+
+  const updater = new UpdaterService({
+    currentVersion: resolveAppVersion(projectRoot),
+    tempRoot: app.getPath("temp"),
+    beforeInstall: async () => {
+      await processManager.cleanup();
+      await dnsBypass.restore();
+      await tgzaiqfix.stop();
+      tiktok.shutdownSync();
+    },
+    onQuit: () => {
+      quitting = true;
+      app.quit();
+    },
+    onState: (state) => sendToWindows(IpcChannels.updatesStateEvent, state),
+    onLog: (level, message) => processManager.log(level, message),
+  });
+
+  const doctor = new NetworkDoctor({
+    projectRoot,
+    isAdmin,
+    processManager,
+    dnsBypass,
+    healthCheck,
+    tgzaiqfix,
+    tiktok,
+    store,
+    loadTargets: () => loadTargets(projectRoot),
+    onLog: (level, message) => processManager.log(level, message),
+  });
+
   const services: Services = {
     projectRoot,
     store,
@@ -1184,6 +1358,10 @@ async function bootstrap(): Promise<void> {
     dnsBypass,
     tgzaiqfix,
     tiktok,
+    autoHeal,
+    updater,
+    remoteConfig,
+    doctor,
   };
   // Убираем временные записи hosts, оставшиеся после аварийного завершения.
   await dnsBypass.restore();
@@ -1198,6 +1376,11 @@ async function bootstrap(): Promise<void> {
   createMainWindow(services);
   createTray(services);
   registerEmergencyHotkey(services);
+
+  // Удалённая конфигурация: фоновая загрузка манифеста и проверенных файлов.
+  void remoteConfig.refresh();
+  // Проверка обновлений на GitHub — с задержкой, чтобы не тормозить запуск.
+  updater.scheduleStartupCheck(6000);
 
   // TikTok-обход: если он был включён при прошлом выходе, поднимаем автоматически.
   if (tiktok.shouldAutoStart()) {
@@ -1233,12 +1416,14 @@ if (!hasSingleInstanceLock) {
   });
 
   app.on("window-all-closed", () => {
-    if (process.platform !== "darwin") app.quit();
+    // В трей-режиме окно уничтожено намеренно — приложение продолжает жить в трее.
+    if (process.platform !== "darwin" && !destroyedToTray) app.quit();
   });
 
   app.on("before-quit", (event) => {
     quitting = true;
     servicesRef?.autoReaction.stop();
+    servicesRef?.autoHeal.shutdown();
     servicesRef?.healthHistory.stop();
     void servicesRef?.tgzaiqfix.stop();
     servicesRef?.tiktok.shutdownSync();

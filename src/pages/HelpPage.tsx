@@ -31,7 +31,7 @@ const FAQ_ITEMS: readonly FaqItem[] = [
     steps: [
       "Полностью закройте Zaiq, включая значок в трее.",
       "Нажмите правой кнопкой по ярлыку Zaiq и выберите «Запуск от имени администратора».",
-      "Откройте «Диагностику» и убедитесь, что пункт «Права администратора» отмечен зелёным.",
+      "Откройте «Диагностику» и убедитесь, что пункт «Права администратора» отмечен как выполненный.",
     ],
   },
   {
@@ -107,7 +107,7 @@ const FAQ_ITEMS: readonly FaqItem[] = [
       "Остановить маршрутизацию можно тремя способами: кнопкой на Главной, через меню в трее или глобальной горячей клавишей.",
     steps: [
       "Нажмите «Выключить» на Главной.",
-      "Или откройте меню значка Zaiq в трее и выберите «Остановить».",
+      "Или откройте меню значка Zaiq в трее и выберите «Выключить».",
       "Или используйте горячую клавишу — актуальное сочетание показано в «Настройках».",
     ],
   },
@@ -119,7 +119,7 @@ const FAQ_ITEMS: readonly FaqItem[] = [
       "Все события и предупреждения собраны в разделе «Диагностика». Отчёт можно скопировать одной кнопкой и приложить к сообщению.",
     steps: [
       "Откройте «Диагностику».",
-      "Нажмите «Копировать отчёт» — в буфер попадут версия, окружение, чеклист и последние события.",
+      "Нажмите «Отчёт» в карточке «Чеклист» — в буфер попадут версия, окружение, чеклист и последние события.",
       "Опишите проблему и пришлите отчёт в Telegram-канал автора.",
     ],
   },
@@ -154,7 +154,7 @@ const FAQ_ITEMS: readonly FaqItem[] = [
     answer:
       "Профиль — это сохранённый набор стратегий маршрутизации. Шаблон — встроенная основа, из которой создаётся профиль. Снапшот — резервная копия настроек и списков на определённый момент.",
     steps: [
-      "Профили и снапшоты создаются на странице «Профили и снапшоты».",
+      "Профили, автоподбор и снапшоты находятся в разделе «Профили».",
       "Для экспериментов сделайте копию встроенного профиля.",
       "Перед крупными изменениями создайте снапшот, чтобы вернуться к рабочему состоянию.",
     ],
@@ -176,11 +176,59 @@ const FAQ_ITEMS: readonly FaqItem[] = [
     tag: "Настройки",
     question: "Приложение не закрывается или прячется в трей",
     answer:
-      "Так работает выбранный режим окна. Поведение кнопок сворачивания и закрытия настраивается отдельно.",
+      "Zaiq работает в режиме Tray-only: при закрытии или сворачивании окно полностью уничтожается и освобождает память, а в трее остаётся лёгкий процесс, который продолжает управлять обходом DPI.",
     steps: [
       "Откройте «Настройки» → «Поведение окна».",
       "Отключите «Сворачивать в трей» или «Закрывать в трей», если это неудобно.",
-      "Сохраните настройки.",
+      "Чтобы вернуть окно, щёлкните по значку Zaiq в трее или выберите «Открыть Zaiq» в его меню.",
+    ],
+  },
+  {
+    id: "network-doctor",
+    tag: "Сеть",
+    question: "Сервис не открывается — как быстро найти причину",
+    answer:
+      "Network Doctor — встроенный чек-лист из нескольких проверок: права, движок и драйвер, DNS, прокси TGzaiqfix, доступность контрольных сайтов. Он открывается отдельным окном из бокового меню и раздела «Диагностика».",
+    steps: [
+      "Нажмите «Network Doctor» в боковом меню или в карточке «Чеклист».",
+      "Дождитесь завершения проверок и посмотрите, какие пункты не прошли.",
+      "Нажмите «Автоисправление» — Zaiq выполнит безопасные действия (перезапуск движка, DNS-обход, очистка драйвера), а затем повторит проверку.",
+    ],
+  },
+  {
+    id: "auto-heal",
+    tag: "Настройки",
+    question: "Что такое Auto-Heal и как его включить",
+    answer:
+      "Auto-Heal раз в несколько минут проверяет контрольные URL. Если текущий профиль перестал работать, Zaiq сам перезапускает обход или переключается на следующую рабочую стратегию из кэша автоподбора и присылает тихое уведомление в трей.",
+    steps: [
+      "Включите переключатель «Auto-Heal» на Главной в карточке «Быстрый пинг» или в «Настройках» → «Самовосстановление и анимации».",
+      "Там же можно включить пункт в меню трея.",
+      "Состояние следующей проверки видно в меню трея и на Главной.",
+    ],
+  },
+  {
+    id: "updates-remote",
+    tag: "Возможности",
+    question: "Как Zaiq проверяет обновления и обновляет списки",
+    answer:
+      "Версия и кнопка «Проверить обновления» находятся внизу бокового меню. Zaiq запрашивает последний релиз на GitHub, сравнивает версии и показывает плашку с описанием изменений и прогрессом скачивания. Перед запуском установщика обход DPI, дочерние процессы, WinDivert и DNS-обход полностью останавливаются. Списки доменов и пресеты Zaiq при запуске сверяет с удалённым манифестом: SHA-256 и структура JSON проверяются до применения, а при любой ошибке используются локальные файлы config/.",
+    steps: [
+      "Нажмите «Проверить обновления» внизу бокового меню.",
+      "Если доступна новая версия, нажмите «Скачать» на плашке и дождитесь 100%.",
+      "Нажмите «Установить» — Zaiq остановит обход, запустит установщик и закроется.",
+    ],
+  },
+  {
+    id: "tiktok-whatsapp",
+    tag: "Возможности",
+    question: "Не открываются TikTok или WhatsApp",
+    answer:
+      "Для TikTok на Главной есть отдельная карточка: она подбирает зарубежный сервер, поднимает локальный прокси и включает PAC, чтобы TikTok открывался в браузере. Для WhatsApp Zaiq подбирает рабочие IP через DNS-обход (Yandex DNS для доменов Meta), поэтому убедитесь, что профиль запущен и включён пункт «Обходить DNS-подмену через DoH».",
+    steps: [
+      "Для TikTok нажмите «Включить TikTok» на Главной и дождитесь подключения.",
+      "Для WhatsApp проверьте доступность через Network Doctor или «Проверка адреса» → web.whatsapp.com.",
+      "Если WhatsApp всё равно не открывается, нажмите «Автоисправление» в Network Doctor.",
     ],
   },
   {
@@ -201,11 +249,12 @@ const FAQ_ITEMS: readonly FaqItem[] = [
 const TAGS = ["Все", ...Array.from(new Set(FAQ_ITEMS.map((item) => item.tag)))];
 
 const tagTone: Record<string, string> = {
-  Запуск: "border-[#34d399]/25 bg-[#34d399]/[0.08] text-[#34d399]",
-  Сеть: "border-sky-400/25 bg-sky-400/[0.08] text-sky-300",
-  Настройки: "border-white/10 bg-white/[0.04] text-slate-300",
-  Безопасность: "border-amber-400/25 bg-amber-400/[0.08] text-amber-300",
-  Поддержка: "border-violet-400/25 bg-violet-400/[0.08] text-violet-300",
+  Запуск: "brutal-badge-accent",
+  Сеть: "brutal-badge-info",
+  Настройки: "",
+  Безопасность: "brutal-badge-warn",
+  Поддержка: "border-accent bg-accent-soft text-accent",
+  Возможности: "brutal-badge-accent",
 };
 
 function matches(item: FaqItem, query: string): boolean {
@@ -254,7 +303,7 @@ export function HelpPage({ onNavigate }: HelpPageProps) {
         title="Вопросы и решения"
         subtitle="Частые проблемы при запуске, настройке и работе с профилями"
         actions={
-          <span className="inline-flex items-center gap-1.5 rounded-full border border-white/10 bg-white/[0.03] px-2.5 py-1 text-[11px] text-slate-400">
+          <span className="brutal-badge">
             <HelpCircle className="size-3.5" aria-hidden />
             {FAQ_ITEMS.length} тем
           </span>
@@ -263,14 +312,14 @@ export function HelpPage({ onNavigate }: HelpPageProps) {
         <div className="flex flex-col gap-3">
           <div className="relative">
             <Search
-              className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-slate-500"
+              className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-faint"
               aria-hidden
             />
             <input
               value={query}
               onChange={(event) => setQuery(event.target.value)}
               placeholder="Найти проблему: права, драйвер, VPN, ярлык…"
-              className="w-full rounded-lg border border-white/10 bg-[#0b0f15] py-2.5 pl-9 pr-3 text-[13px] text-slate-200 outline-none transition placeholder:text-slate-600 focus:border-[#34d399]/40"
+              className="brutal-input w-full py-2.5 pr-3 pl-9 text-[13px]"
             />
           </div>
           <div className="flex flex-wrap gap-1.5">
@@ -279,11 +328,8 @@ export function HelpPage({ onNavigate }: HelpPageProps) {
                 key={item}
                 type="button"
                 onClick={() => setTag(item)}
-                className={`rounded-full border px-2.5 py-1 text-[11px] font-medium transition ${
-                  tag === item
-                    ? "border-[#34d399]/40 bg-[#34d399]/[0.12] text-[#34d399]"
-                    : "border-white/10 bg-white/[0.02] text-slate-400 hover:border-white/20 hover:text-slate-200"
-                }`}
+                data-active={tag === item ? "true" : "false"}
+                className="brutal-tab px-2.5 py-1 font-mono text-[11px] font-bold tracking-wide uppercase"
               >
                 {item}
               </button>
@@ -293,10 +339,10 @@ export function HelpPage({ onNavigate }: HelpPageProps) {
 
         <div className="mt-4 flex flex-col gap-2">
           {items.length === 0 && (
-            <div className="flex flex-col items-center gap-2 rounded-xl border border-dashed border-white/10 bg-white/[0.015] px-4 py-8 text-center">
-              <ShieldQuestion className="size-6 text-slate-600" aria-hidden />
-              <p className="text-[13px] text-slate-400">Ничего не найдено</p>
-              <p className="text-[12px] text-slate-600">
+            <div className="brutal-inset flex flex-col items-center gap-2 px-4 py-8 text-center">
+              <ShieldQuestion className="size-6 text-faint" aria-hidden />
+              <p className="text-[13px] font-semibold text-soft">Ничего не найдено</p>
+              <p className="text-[12px] text-muted">
                 Попробуйте другой запрос или выберите категорию «Все».
               </p>
             </div>
@@ -307,10 +353,10 @@ export function HelpPage({ onNavigate }: HelpPageProps) {
             return (
               <div
                 key={item.id}
-                className={`overflow-hidden rounded-xl border transition-colors ${
+                className={`overflow-hidden rounded-[3px] border-[1.5px] transition-colors ${
                   open
-                    ? "border-[#34d399]/20 bg-white/[0.03]"
-                    : "border-white/[0.06] bg-white/[0.015] hover:border-white/[0.12]"
+                    ? "border-accent bg-surface2"
+                    : "border-line bg-surface hover:border-strong"
                 }`}
               >
                 <button
@@ -319,31 +365,30 @@ export function HelpPage({ onNavigate }: HelpPageProps) {
                   aria-expanded={open}
                   className="flex w-full items-center gap-3 px-4 py-3 text-left"
                 >
-                  <span
-                    className={`shrink-0 rounded-full border px-2 py-0.5 text-[10px] font-medium uppercase tracking-wide ${
-                      tagTone[item.tag] ?? "border-white/10 bg-white/[0.04] text-slate-300"
-                    }`}
-                  >
+                  <span className={`brutal-badge shrink-0 ${tagTone[item.tag] ?? ""}`}>
                     {item.tag}
                   </span>
-                  <span className="min-w-0 flex-1 text-[13px] font-medium leading-snug text-slate-200">
+                  <span className="min-w-0 flex-1 text-[13px] font-semibold leading-snug text-ink">
                     {item.question}
                   </span>
                   <ChevronDown
-                    className={`size-4 shrink-0 text-slate-500 transition-transform duration-200 ${
-                      open ? "rotate-180 text-[#34d399]" : ""
+                    className={`size-4 shrink-0 transition-transform duration-200 ${
+                      open ? "rotate-180 text-accent" : "text-faint"
                     }`}
                     aria-hidden
                   />
                 </button>
                 {open && (
-                  <div className="border-t border-white/[0.06] px-4 py-3">
-                    <p className="text-[13px] leading-relaxed text-slate-400">{item.answer}</p>
+                  <div className="border-t-[1.5px] border-line bg-bg-deep px-4 py-3">
+                    <p className="text-[13px] leading-relaxed text-soft">{item.answer}</p>
                     {item.steps && (
-                      <ol className="mt-2.5 space-y-1.5">
+                      <ol className="mt-2.5 space-y-2">
                         {item.steps.map((step, index) => (
-                          <li key={step} className="flex gap-2.5 text-[12px] leading-relaxed text-slate-400">
-                            <span className="mt-0.5 flex size-4 shrink-0 items-center justify-center rounded-full border border-[#34d399]/25 bg-[#34d399]/[0.08] text-[10px] font-semibold text-[#34d399]">
+                          <li
+                            key={step}
+                            className="flex gap-2.5 text-[12px] leading-relaxed text-soft"
+                          >
+                            <span className="mt-0.5 flex size-5 shrink-0 items-center justify-center rounded-[2px] border-[1.5px] border-strong bg-accent font-mono text-[10px] font-bold text-accent-ink">
                               {index + 1}
                             </span>
                             <span>{step}</span>
@@ -361,7 +406,7 @@ export function HelpPage({ onNavigate }: HelpPageProps) {
 
       <Card title="Не нашли ответ?" subtitle="Проверьте окружение или напишите автору">
         <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-          <p className="max-w-xl text-[12px] leading-relaxed text-slate-500">
+          <p className="max-w-xl text-[12px] leading-relaxed text-muted">
             Откройте «Диагностику», скопируйте отчёт и приложите его к сообщению. Так автор быстрее
             поймёт причину проблемы.
           </p>
@@ -369,24 +414,24 @@ export function HelpPage({ onNavigate }: HelpPageProps) {
             <button
               type="button"
               onClick={() => onNavigate("diagnostics")}
-              className="inline-flex items-center gap-2 rounded-lg border border-white/10 bg-white/[0.04] px-3 py-2 text-[12px] font-medium text-slate-200 transition hover:border-[#34d399]/40 hover:text-[#34d399]"
+              className="btn-brutal h-9 px-3 text-[12.5px]"
             >
-              <Activity className="size-3.5" aria-hidden />
+              <Activity className="size-3.5 text-accent" aria-hidden />
               Диагностика
             </button>
             <button
               type="button"
               onClick={() => onNavigate("settings")}
-              className="inline-flex items-center gap-2 rounded-lg border border-white/10 bg-white/[0.04] px-3 py-2 text-[12px] font-medium text-slate-200 transition hover:border-[#34d399]/40 hover:text-[#34d399]"
+              className="btn-brutal h-9 px-3 text-[12.5px]"
             >
-              <Settings className="size-3.5" aria-hidden />
+              <Settings className="size-3.5 text-accent" aria-hidden />
               Настройки
             </button>
             <button
               type="button"
               onClick={() => void openTelegram()}
               disabled={busy}
-              className="inline-flex items-center gap-2 rounded-lg bg-[#34d399] px-3 py-2 text-[12px] font-semibold text-[#04120a] transition hover:bg-[#6ee7b7] disabled:opacity-50"
+              className="btn-brutal btn-accent h-9 px-3 text-[12.5px]"
             >
               {busy ? (
                 <Loader2 className="size-3.5 animate-spin" aria-hidden />
@@ -398,7 +443,7 @@ export function HelpPage({ onNavigate }: HelpPageProps) {
           </div>
         </div>
         {notice && (
-          <p className="mt-3 rounded-lg border border-rose-400/20 bg-rose-500/10 px-3 py-2 text-[12px] text-rose-200">
+          <p className="brutal-panel mt-3 border-danger bg-danger-soft px-3 py-2 text-[12px] text-danger">
             {notice}
           </p>
         )}

@@ -113,6 +113,18 @@
     "rockstarnetwork.net",
     "whatsapp.com",
     "web.whatsapp.com",
+    "www.whatsapp.com",
+    "api.whatsapp.com",
+    "faq.whatsapp.com",
+    "chat.whatsapp.com",
+    "business.whatsapp.com",
+    "graph.whatsapp.com",
+    "static.whatsapp.net",
+    "mmg.whatsapp.net",
+    "scontent.whatsapp.net",
+    "pps.whatsapp.net",
+    "v.whatsapp.net",
+    "crashlogs.whatsapp.net",
     "signal.org",
     "signal.me",
     "signal.art",
@@ -152,7 +164,8 @@
     "www.canva.com",
     "static.canva.com",
     "snd.sc",
-    "soundcloud.app.goo.gl"
+    "soundcloud.app.goo.gl",
+    "wa.me"
   ],
   "overrides": {
     "web.telegram.org": [
@@ -178,6 +191,9 @@
     ],
     "td.telegram.org": [
       "149.154.167.220"
+    ],
+    "wa.me": [
+      "57.144.245.32"
     ]
   },
   "nrptServers": [

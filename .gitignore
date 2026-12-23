@@ -12,6 +12,7 @@ coverage/
 
 # Пользовательские данные и история запусков
 core/*.json
+core/remote/
 core/lists/*
 !core/lists/.gitkeep
 core/lua/*

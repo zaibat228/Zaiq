@@ -1,289 +1,292 @@
-import {
-  AtSign,
-  BookOpen,
-  Camera,
-  Cloud,
-  Crown,
-  Crosshair,
-  Feather,
-  Figma,
-  Gamepad,
-  Gamepad2,
-  Github,
-  Globe,
-  Hash,
-  Headphones,
-  Joystick,
-  MessageCircle,
-  MessageSquare,
-  MessagesSquare,
-  MonitorPlay,
-  Music2,
-  Network,
-  NotebookText,
-  Palette,
-  Pin,
-  Play,
-  Radio,
-  Search,
-  Send,
-  ShieldCheck,
-  Snowflake,
-  Star,
-  Store,
-  Swords,
-  Tv,
-  type LucideIcon,
-} from "lucide-react";
 import type { CheckTarget } from "../types/zaiq";
+import { BRAND_GLYPHS } from "./serviceBrands";
+
+/** Кастомные (не из simple-icons) глифы сервисов. */
+export type ServiceIconCustom = "canva" | "figma" | "dns" | "web";
+
+/** Визуал иконки категории: фирменная плитка + глиф. */
+export interface ServiceIconSpec {
+  /** Цвет плитки (hex). */
+  bg: string;
+  /** Градиент плитки — если задан, используется вместо bg. */
+  gradient?: string;
+  /** Цвет глифа. */
+  ink: string;
+  /** SVG path в viewBox 0 0 24 24 (для кастомных глифов может быть пустым). */
+  path: string;
+  custom?: ServiceIconCustom;
+}
 
 /** Описание категории сервисов для плиток, переключателей и модального окна. */
 export interface ServiceCategoryVisual {
   id: string;
   label: string;
   description: string;
-  icon: LucideIcon;
-  badge: string;
+  icon: ServiceIconSpec;
 }
+
+const FALLBACK_ICON: ServiceIconSpec = {
+  bg: "#64748b",
+  ink: "#ffffff",
+  path: "",
+  custom: "web",
+};
+
+/** Тёмные плитки для брендов с чёрным/почти чёрным логотипом. */
+const DARK_TILES: Readonly<Record<string, string>> = {
+  steam: "#1b2838",
+  tiktok: "#101014",
+  x: "#101014",
+  threads: "#101014",
+  matrix: "#1b1b21",
+  ea: "#1b1b21",
+  ubisoft: "#1b1b21",
+  notion: "#1b1b21",
+  github: "#181717",
+  epic: "#313131",
+};
+
+const DARK_INK: Readonly<Record<string, string>> = {
+  rockstar: "#1a1300",
+  leagueoflegends: "#140f02",
+};
+
+function brand(key: string): ServiceIconSpec {
+  const glyph = BRAND_GLYPHS[key];
+  if (glyph === undefined) return FALLBACK_ICON;
+  return {
+    bg: DARK_TILES[key] ?? `#${glyph.hex.toLowerCase()}`,
+    ink: DARK_INK[key] ?? "#ffffff",
+    path: glyph.path,
+  };
+}
+
+const FIGMA_ICON: ServiceIconSpec = {
+  bg: "#1e1e1e",
+  ink: "#ffffff",
+  path: "",
+  custom: "figma",
+};
+
+const CANVA_ICON: ServiceIconSpec = {
+  bg: "#00c4cc",
+  gradient: "linear-gradient(135deg, #00c4cc 0%, #7d2ae8 100%)",
+  ink: "#ffffff",
+  path: "",
+  custom: "canva",
+};
+
+const DNS_ICON: ServiceIconSpec = {
+  bg: "#0ea5e9",
+  ink: "#ffffff",
+  path: "",
+  custom: "dns",
+};
 
 export const SERVICE_CATEGORIES: readonly ServiceCategoryVisual[] = [
   {
     id: "discord",
     label: "Discord",
     description: "Чат, голос и медиа-серверы",
-    icon: Gamepad2,
-    badge: "border-[#5865F2]/25 bg-[#5865F2]/15 text-[#b7beff]",
+    icon: brand("discord"),
   },
   {
     id: "youtube",
     label: "YouTube",
     description: "Видео, Shorts и превью",
-    icon: Play,
-    badge: "border-rose-500/25 bg-rose-500/12 text-rose-300",
+    icon: brand("youtube"),
   },
   {
     id: "google",
     label: "Google",
     description: "Поиск и статика",
-    icon: Search,
-    badge: "border-sky-400/25 bg-sky-400/10 text-sky-300",
+    icon: brand("google"),
   },
   {
     id: "cloudflare",
     label: "Cloudflare",
     description: "Сайт и CDN",
-    icon: Cloud,
-    badge: "border-amber-400/25 bg-amber-400/10 text-amber-300",
+    icon: brand("cloudflare"),
   },
   {
     id: "public dns (ping-only)",
     label: "DNS",
     description: "Публичные DNS-серверы (ping)",
-    icon: Radio,
-    badge: "border-slate-400/20 bg-slate-400/10 text-slate-300",
+    icon: DNS_ICON,
   },
   {
     id: "instagram",
     label: "Instagram",
     description: "Лента, API, CDN и капча",
-    icon: Camera,
-    badge: "border-pink-400/25 bg-pink-500/12 text-pink-300",
+    icon: brand("instagram"),
   },
   {
     id: "telegram",
     label: "Telegram",
     description: "Веб-версия и статика",
-    icon: Send,
-    badge: "border-cyan-400/25 bg-cyan-400/10 text-cyan-300",
+    icon: brand("telegram"),
   },
   {
     id: "threads",
     label: "Threads",
     description: "Веб-версия и CDN",
-    icon: AtSign,
-    badge: "border-white/15 bg-white/[0.06] text-slate-100",
+    icon: brand("threads"),
   },
   {
     id: "x",
     label: "X",
     description: "Веб-версия, API и CDN",
-    icon: Hash,
-    badge: "border-white/15 bg-white/[0.06] text-slate-100",
+    icon: brand("x"),
   },
   {
     id: "tiktok",
     label: "TikTok",
     description: "Веб-версия, API и CDN",
-    icon: Music2,
-    badge: "border-white/15 bg-gradient-to-br from-cyan-400/20 via-slate-700/20 to-rose-400/20 text-slate-100",
+    icon: brand("tiktok"),
   },
   {
     id: "steam",
     label: "Steam",
     description: "Магазин, сообщество и CDN",
-    icon: Joystick,
-    badge: "border-sky-400/25 bg-gradient-to-br from-sky-500/20 to-blue-700/20 text-sky-200",
+    icon: brand("steam"),
   },
   {
     id: "twitch",
     label: "Twitch",
     description: "Стримы, плеер и CDN",
-    icon: Tv,
-    badge: "border-purple-400/25 bg-purple-500/15 text-purple-300",
+    icon: brand("twitch"),
   },
   {
     id: "epic",
     label: "Epic Games",
     description: "Магазин, Fortnite и Unreal Engine",
-    icon: Gamepad,
-    badge: "border-white/15 bg-white/[0.07] text-slate-100",
+    icon: brand("epic"),
   },
   {
     id: "riot",
     label: "Riot Games",
     description: "Сайт Riot и лаунчер",
-    icon: Swords,
-    badge: "border-red-400/25 bg-red-500/12 text-red-300",
+    icon: brand("riot"),
   },
   {
     id: "leagueoflegends",
     label: "League of Legends",
     description: "Сайт и CDN игры",
-    icon: Crown,
-    badge: "border-yellow-400/25 bg-yellow-400/10 text-yellow-200",
+    icon: brand("leagueoflegends"),
   },
   {
     id: "valorant",
     label: "Valorant",
     description: "Сайт и CDN игры",
-    icon: Crosshair,
-    badge: "border-rose-400/25 bg-rose-500/12 text-rose-200",
+    icon: brand("valorant"),
   },
   {
     id: "gog",
     label: "GOG",
     description: "Магазин игр GOG",
-    icon: Store,
-    badge: "border-violet-400/25 bg-violet-500/12 text-violet-200",
+    icon: brand("gog"),
   },
   {
     id: "blizzard",
     label: "Battle.net",
     description: "Battle.net и Blizzard",
-    icon: Snowflake,
-    badge: "border-sky-400/25 bg-sky-500/12 text-sky-200",
+    icon: brand("blizzard"),
   },
   {
     id: "ea",
     label: "EA App",
     description: "EA App / Origin",
-    icon: Gamepad2,
-    badge: "border-orange-400/25 bg-orange-500/12 text-orange-200",
+    icon: brand("ea"),
   },
   {
     id: "ubisoft",
     label: "Ubisoft Connect",
     description: "Ubisoft Connect и CDN",
-    icon: MonitorPlay,
-    badge: "border-indigo-400/25 bg-indigo-500/15 text-indigo-200",
+    icon: brand("ubisoft"),
   },
   {
     id: "rockstar",
     label: "Rockstar Games",
     description: "Rockstar Games и Social Club",
-    icon: Star,
-    badge: "border-amber-400/25 bg-amber-500/12 text-amber-200",
+    icon: brand("rockstar"),
   },
   {
     id: "whatsapp",
     label: "WhatsApp",
     description: "WhatsApp Web",
-    icon: MessageCircle,
-    badge: "border-emerald-400/25 bg-emerald-500/12 text-emerald-200",
+    icon: brand("whatsapp"),
   },
   {
     id: "signal",
     label: "Signal",
     description: "Signal Messenger",
-    icon: ShieldCheck,
-    badge: "border-blue-400/25 bg-blue-500/12 text-blue-200",
+    icon: brand("signal"),
   },
   {
     id: "element",
     label: "Element",
     description: "Element / Matrix-клиент",
-    icon: MessagesSquare,
-    badge: "border-teal-400/25 bg-teal-500/12 text-teal-200",
+    icon: brand("element"),
   },
   {
     id: "matrix",
     label: "Matrix",
     description: "Matrix.org и matrix.to",
-    icon: Network,
-    badge: "border-lime-400/25 bg-lime-500/10 text-lime-200",
+    icon: brand("matrix"),
   },
   {
     id: "reddit",
     label: "Reddit",
     description: "Reddit и media CDN",
-    icon: MessageSquare,
-    badge: "border-orange-400/25 bg-orange-500/12 text-orange-300",
+    icon: brand("reddit"),
   },
   {
     id: "bluesky",
     label: "Bluesky",
     description: "Bluesky и AT Protocol",
-    icon: Feather,
-    badge: "border-sky-400/25 bg-sky-500/12 text-sky-200",
+    icon: brand("bluesky"),
   },
   {
     id: "pinterest",
     label: "Pinterest",
     description: "Pinterest и Pinimg CDN",
-    icon: Pin,
-    badge: "border-red-400/25 bg-red-500/12 text-red-200",
+    icon: brand("pinterest"),
   },
   {
     id: "tumblr",
     label: "Tumblr",
     description: "Tumblr и CDN",
-    icon: BookOpen,
-    badge: "border-slate-400/25 bg-slate-400/10 text-slate-200",
+    icon: brand("tumblr"),
   },
   {
     id: "soundcloud",
     label: "SoundCloud",
     description: "SoundCloud и аудио-CDN",
-    icon: Headphones,
-    badge: "border-orange-400/25 bg-orange-500/12 text-orange-200",
+    icon: brand("soundcloud"),
   },
   {
     id: "github",
     label: "GitHub",
     description: "GitHub, API и CDN",
-    icon: Github,
-    badge: "border-white/15 bg-white/[0.08] text-slate-100",
+    icon: brand("github"),
   },
   {
     id: "notion",
     label: "Notion",
     description: "Notion, сайты и CDN",
-    icon: NotebookText,
-    badge: "border-white/15 bg-white/[0.07] text-slate-100",
+    icon: brand("notion"),
   },
   {
     id: "figma",
     label: "Figma",
     description: "Figma и CDN",
-    icon: Figma,
-    badge: "border-fuchsia-400/25 bg-fuchsia-500/12 text-fuchsia-200",
+    icon: FIGMA_ICON,
   },
   {
     id: "canva",
     label: "Canva",
     description: "Canva и статика",
-    icon: Palette,
-    badge: "border-cyan-400/25 bg-cyan-500/12 text-cyan-200",
+    icon: CANVA_ICON,
   },
 ];
 
@@ -308,8 +311,7 @@ export function serviceVisual(id: string): ServiceCategoryVisual {
       id,
       label: id,
       description: "",
-      icon: Globe,
-      badge: "border-emerald-400/20 bg-emerald-400/10 text-emerald-300",
+      icon: FALLBACK_ICON,
     }
   );
 }

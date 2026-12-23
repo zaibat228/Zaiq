@@ -4,6 +4,7 @@ import net from "node:net";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { promisify } from "node:util";
+import { resolveConfigFile } from "../config";
 import { resolveViaDoh } from "./dohResolver";
 import {
   collectDisabledRoots,
@@ -77,7 +78,7 @@ function stripManagedBlock(text: string): string {
 export class DnsBypass {
   private readonly projectRoot: string;
   private readonly hostsPath: string;
-  private readonly configPath: string;
+  private configPath: string;
   private readonly isEnabled: () => boolean;
   private readonly getDisabledCategories: () => readonly string[];
   private readonly onLog: DnsBypassOptions["onLog"];
@@ -101,6 +102,7 @@ export class DnsBypass {
   async load(): Promise<void> {
     this.serviceDomains = loadServiceDomainMap(this.projectRoot);
     try {
+      this.configPath = resolveConfigFile(this.projectRoot, "dns-bypass.json");
       const raw: unknown = JSON.parse(await readFile(this.configPath, "utf8"));
       const record = isRecord(raw) ? raw : null;
       if (record !== null && Array.isArray(record["domains"])) {

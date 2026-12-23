@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { CommandPalette } from "./components/CommandPalette";
+import { NetworkDoctorModal } from "./components/NetworkDoctorModal";
 import { Onboarding, ONBOARDING_KEY } from "./components/Onboarding";
 import { Sidebar } from "./components/Sidebar";
 import { TitleBar } from "./components/TitleBar";
@@ -37,6 +38,7 @@ function Shell() {
   const [page, setPage] = useState<PageId>("dashboard");
   const [systemTab, setSystemTab] = useState<SystemTab>("diagnostics");
   const [paletteOpen, setPaletteOpen] = useState(false);
+  const [doctorOpen, setDoctorOpen] = useState(false);
   const [onboardingOpen, setOnboardingOpen] = useState(
     () => window.localStorage.getItem(ONBOARDING_KEY) === null,
   );
@@ -76,6 +78,10 @@ function Shell() {
   // Команды из меню трея и сообщения авто-реакции.
   useEffect(() => {
     const offTray = api.app.onTrayCommand((command) => {
+      if (command === "open-doctor") {
+        setDoctorOpen(true);
+        return;
+      }
       const target = command.replace("open-page:", "");
       if (target === "dashboard" || target === "profiles" || target === "lists" || target === "system") {
         setPage(target);
@@ -112,16 +118,31 @@ function Shell() {
   const meta = PAGE_META[page];
 
   return (
-    <div className="app-bg flex h-full flex-col overflow-hidden text-slate-100">
+    <div className="app-bg flex h-full flex-col overflow-hidden text-ink">
       <TitleBar subtitle={meta.title} />
       <div className="relative z-10 flex min-h-0 flex-1">
-        <Sidebar page={page} onChange={setPage} onOpenPalette={() => setPaletteOpen(true)} />
+        <Sidebar
+          page={page}
+          onChange={setPage}
+          onOpenPalette={() => setPaletteOpen(true)}
+          onOpenDoctor={() => setDoctorOpen(true)}
+        />
         <main className="min-w-0 flex-1 overflow-x-hidden overflow-y-auto">
-          <div className="mx-auto flex w-full max-w-[1060px] flex-col gap-5 px-7 py-6">
+          <div className="mx-auto flex w-full max-w-[1060px] flex-col gap-5 px-7 pt-6 pb-28">
             {page !== "dashboard" && (
               <header key={`head-${page}`} className="page-enter-fast">
-                <h1 className="font-display text-[24px] font-semibold tracking-tight text-slate-50">{meta.title}</h1>
-                {meta.description && <p className="mt-1 text-[13px] text-slate-500">{meta.description}</p>}
+                <div className="flex items-center gap-2.5">
+                  <span className="h-2.5 w-7 border-[1.5px] border-strong bg-accent" aria-hidden />
+                  <span className="font-mono text-[10px] font-bold tracking-[0.16em] text-muted uppercase">
+                    Zaiq / {meta.title}
+                  </span>
+                </div>
+                <h1 className="mt-2 font-display text-[26px] leading-tight font-extrabold tracking-[-0.02em] text-ink">
+                  {meta.title}
+                </h1>
+                {meta.description && (
+                  <p className="mt-1.5 max-w-2xl text-[13px] leading-relaxed text-muted">{meta.description}</p>
+                )}
               </header>
             )}
             <div key={page} className="page-enter flex flex-col gap-4">
@@ -129,7 +150,12 @@ function Shell() {
               {page === "profiles" && <ProfilesPage />}
               {page === "lists" && <ListsPage />}
               {page === "system" && (
-                <SystemPage tab={systemTab} onTabChange={setSystemTab} onNavigate={navigate} />
+                <SystemPage
+                  tab={systemTab}
+                  onTabChange={setSystemTab}
+                  onNavigate={navigate}
+                  onOpenDoctor={() => setDoctorOpen(true)}
+                />
               )}
             </div>
           </div>
@@ -142,6 +168,7 @@ function Shell() {
         onOpenOnboarding={() => setOnboardingOpen(true)}
       />
       <Onboarding open={onboardingOpen} onClose={() => setOnboardingOpen(false)} />
+      <NetworkDoctorModal open={doctorOpen} onClose={() => setDoctorOpen(false)} />
     </div>
   );
 }

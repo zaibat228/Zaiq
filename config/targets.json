@@ -395,7 +395,7 @@
     },
     "exclude": {
       "path": "runtime/lists/list-exclude.txt",
-      "entries": 131,
+      "entries": 120,
       "description": "Домены, исключённые из обработки"
     },
     "ipsetAll": {

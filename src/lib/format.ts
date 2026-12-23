@@ -54,14 +54,14 @@ export function processStateLabel(state: ProcessState): string {
 export function processStateTone(state: ProcessState): string {
   switch (state) {
     case "running":
-      return "text-[#34d399] bg-[#34d399]/10 border-[#34d399]/30";
+      return "border-strong bg-accent text-accent-ink";
     case "starting":
     case "stopping":
-      return "text-amber-300 bg-amber-400/10 border-amber-400/30";
+      return "border-warn bg-warn-soft text-warn";
     case "error":
-      return "text-rose-300 bg-rose-400/10 border-rose-400/30";
+      return "border-danger bg-danger-soft text-danger";
     case "stopped":
     default:
-      return "text-slate-300 bg-white/5 border-white/10";
+      return "border-line bg-surface2 text-muted";
   }
 }

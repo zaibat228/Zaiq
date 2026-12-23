@@ -19,10 +19,25 @@ import {
   LICENSE_VERSION,
   TELEGRAM_URL,
 } from "../lib/license";
-import type { AppInfo } from "../types/zaiq";
+import type { AppInfo, RemoteConfigState } from "../types/zaiq";
 
 function errorMessage(error: unknown): string {
   return error instanceof Error ? error.message : String(error);
+}
+
+function remoteConfigLabel(state: RemoteConfigState | null): string {
+  if (state === null) return "—";
+  switch (state.status) {
+    case "updated":
+      return `Удалённая · обновлено файлов: ${state.applied.length}`;
+    case "up-to-date":
+      return "Удалённая · актуально";
+    case "error":
+      return "Локальные · удалённая не прошла проверку";
+    case "local":
+    default:
+      return "Локальные файлы config/";
+  }
 }
 
 const LICENSE_TEXT = [
@@ -47,9 +62,12 @@ interface InfoRowProps {
 
 function InfoRow({ label, value, title }: InfoRowProps) {
   return (
-    <div className="flex items-start justify-between gap-4 border-b border-white/[0.05] py-2.5 last:border-b-0">
-      <span className="shrink-0 text-[12px] text-slate-500">{label}</span>
-      <span className="min-w-0 truncate text-right text-[13px] text-slate-300" title={title ?? value}>
+    <div className="flex items-start justify-between gap-4 border-b border-line py-2.5 last:border-b-0">
+      <span className="shrink-0 text-[12px] text-muted">{label}</span>
+      <span
+        className="min-w-0 truncate text-right text-[13px] font-medium text-soft"
+        title={title ?? value}
+      >
         {value}
       </span>
     </div>
@@ -58,13 +76,18 @@ function InfoRow({ label, value, title }: InfoRowProps) {
 
 export function AboutPage() {
   const [info, setInfo] = useState<AppInfo | null>(null);
+  const [remote, setRemote] = useState<RemoteConfigState | null>(null);
   const [busy, setBusy] = useState<"telegram" | "folder" | "copy" | null>(null);
   const [copied, setCopied] = useState(false);
   const [notice, setNotice] = useState<string | null>(null);
 
   useEffect(() => {
     let active = true;
-    window.zaiqAPI.app
+    const api = window.zaiqAPI;
+    const unsubscribe = api.remoteConfig.onState((next) => {
+      if (active) setRemote(next);
+    });
+    api.app
       .info()
       .then((value) => {
         if (active) setInfo(value);
@@ -72,8 +95,15 @@ export function AboutPage() {
       .catch((error: unknown) => {
         if (active) setNotice(errorMessage(error));
       });
+    api.remoteConfig
+      .state()
+      .then((value) => {
+        if (active) setRemote(value);
+      })
+      .catch(() => undefined);
     return () => {
       active = false;
+      unsubscribe();
     };
   }, []);
 
@@ -117,46 +147,42 @@ export function AboutPage() {
 
   return (
     <div className="flex flex-col gap-5">
-      <section className="relative overflow-hidden rounded-xl border border-[#34d399]/15 bg-[#0B1017] p-6 shadow-[inset_0_1px_0_rgba(255,255,255,0.04),0_24px_60px_-40px_rgba(0,0,0,0.9)]">
+      <section className="brutal-card relative overflow-hidden rounded-[4px] p-6">
         <div
-          className="pointer-events-none absolute inset-0 bg-[linear-gradient(95deg,rgba(11,16,23,0.99)_0%,rgba(11,16,23,0.96)_55%,rgba(11,16,23,0.84)_100%)]"
+          className="pointer-events-none absolute inset-x-0 bottom-0 h-1.5 border-t-[1.5px] border-strong bg-[linear-gradient(90deg,var(--grad-from),var(--accent),var(--grad-to))]"
           aria-hidden
         />
-        <div className="relative flex flex-col gap-5 sm:flex-row sm:items-center">
-          <div className="flex size-[72px] shrink-0 items-center justify-center rounded-2xl border border-[#34d399]/25 bg-[#34d399]/[0.06]">
-            <img
-              src={logoMark}
-              alt="Логотип Zaiq"
-              className="size-12 object-contain"
-            />
+        <div
+          className="pointer-events-none absolute top-0 right-0 hidden h-full w-3 border-l-[1.5px] border-strong bg-accent sm:block"
+          aria-hidden
+        />
+        <div className="relative flex flex-col gap-5 pr-0 sm:flex-row sm:items-center sm:pr-5">
+          <div className="flex size-[72px] shrink-0 items-center justify-center rounded-[3px] border-[1.5px] border-strong bg-surface2 shadow-[4px_4px_0_0_var(--shadow)]">
+            <img src={logoMark} alt="Логотип Zaiq" className="size-12 object-contain" />
           </div>
           <div className="min-w-0 flex-1">
-            <p className="text-[11px] font-medium tracking-[0.18em] text-[#34d399]/75">
+            <p className="font-mono text-[11px] font-bold tracking-[0.18em] text-accent uppercase">
               by andmz
             </p>
-            <h2 className="mt-1 flex flex-wrap items-center gap-2 text-2xl font-semibold tracking-[-0.02em] text-slate-50">
+            <h2 className="mt-1 flex flex-wrap items-center gap-2 text-2xl font-extrabold tracking-[-0.02em] text-ink">
               Zaiq
-              {info && (
-                <span className="rounded-full border border-white/10 bg-white/[0.04] px-2 py-0.5 text-[11px] font-medium tracking-normal text-slate-400">
-                  v{info.version}
-                </span>
-              )}
+              {info && <span className="brutal-badge">v{info.version}</span>}
             </h2>
-            <p className="mt-1.5 max-w-xl text-[13px] leading-relaxed text-slate-400">
-              Сетевой менеджер профилей маршрутизации для Windows: быстрый запуск, гибкие
-              настройки и понятная диагностика.
+            <p className="mt-1.5 max-w-xl text-[13px] leading-relaxed text-soft">
+              Сетевой менеджер профилей маршрутизации для Windows: обход DPI, DNS-обход, встроенный
+              прокси TGzaiqfix, Auto-Heal, Network Doctor и автообновления.
             </p>
-            <p className="mt-2 text-[12px] text-slate-500">
-              Автор: <span className="text-slate-300">{AUTHOR_NAME}</span> ·{" "}
-              <span className="text-slate-400">@{AUTHOR_HANDLE}</span>
+            <p className="mt-2 text-[12px] text-muted">
+              Автор: <span className="font-semibold text-soft">{AUTHOR_NAME}</span> ·{" "}
+              <span className="text-soft">@{AUTHOR_HANDLE}</span>
             </p>
           </div>
-          <div className="flex flex-col gap-2 sm:min-w-[190px]">
+          <div className="flex shrink-0 flex-col gap-2 sm:min-w-[190px]">
             <button
               type="button"
               onClick={() => void openTelegram()}
               disabled={busy !== null}
-              className="inline-flex items-center justify-center gap-2 rounded-lg bg-[#34d399] px-3.5 py-2.5 text-[13px] font-semibold text-[#04120a] transition hover:bg-[#6ee7b7] disabled:opacity-50"
+              className="btn-brutal btn-accent h-10 px-3.5 text-[13px]"
             >
               {busy === "telegram" ? (
                 <Loader2 className="size-4 animate-spin" aria-hidden />
@@ -169,19 +195,19 @@ export function AboutPage() {
               type="button"
               onClick={() => void openFolder()}
               disabled={busy !== null}
-              className="inline-flex items-center justify-center gap-2 rounded-lg border border-white/10 bg-white/[0.04] px-3.5 py-2 text-[12px] font-medium text-slate-300 transition hover:border-[#34d399]/40 hover:text-[#34d399] disabled:opacity-50"
+              className="btn-brutal h-9 px-3.5 text-[12px]"
             >
               {busy === "folder" ? (
-                <Loader2 className="size-3.5 animate-spin" aria-hidden />
+                <Loader2 className="size-3.5 animate-spin text-accent" aria-hidden />
               ) : (
-                <FolderOpen className="size-3.5" aria-hidden />
+                <FolderOpen className="size-3.5 text-accent" aria-hidden />
               )}
               Папка приложения
             </button>
           </div>
         </div>
         {notice && (
-          <p className="relative mt-4 rounded-lg border border-rose-400/20 bg-rose-500/10 px-3 py-2 text-[12px] text-rose-200">
+          <p className="brutal-panel relative mt-4 border-danger bg-danger-soft px-3 py-2 text-[12px] text-danger">
             {notice}
           </p>
         )}
@@ -196,12 +222,12 @@ export function AboutPage() {
               type="button"
               onClick={() => void copyLicense()}
               disabled={busy !== null}
-              className="inline-flex shrink-0 items-center gap-1.5 rounded-lg border border-white/10 bg-white/[0.04] px-2.5 py-1.5 text-[11px] font-medium text-slate-300 transition hover:border-[#34d399]/40 hover:text-[#34d399] disabled:opacity-50"
+              className="btn-brutal h-8 px-2.5 text-[12px]"
             >
               {copied ? (
-                <Check className="size-3.5 text-[#34d399]" aria-hidden />
+                <Check className="size-3.5 text-accent" aria-hidden />
               ) : (
-                <ClipboardCopy className="size-3.5" aria-hidden />
+                <ClipboardCopy className="size-3.5 text-accent" aria-hidden />
               )}
               {copied ? "Скопировано" : "Копировать"}
             </button>
@@ -210,9 +236,9 @@ export function AboutPage() {
           <div className="space-y-5">
             {LICENSE_SECTIONS.map((section) => (
               <section key={section.title}>
-                <h3 className="text-[13px] font-semibold text-slate-200">{section.title}</h3>
+                <h3 className="text-[13px] font-bold text-ink">{section.title}</h3>
                 {section.paragraphs.map((paragraph) => (
-                  <p key={paragraph} className="mt-1.5 text-[13px] leading-relaxed text-slate-400">
+                  <p key={paragraph} className="mt-1.5 text-[13px] leading-relaxed text-soft">
                     {paragraph}
                   </p>
                 ))}
@@ -221,10 +247,10 @@ export function AboutPage() {
                     {section.bullets.map((bullet) => (
                       <li
                         key={bullet}
-                        className="flex gap-2 text-[13px] leading-relaxed text-slate-400"
+                        className="flex gap-2.5 text-[13px] leading-relaxed text-soft"
                       >
                         <span
-                          className="mt-[7px] size-1 shrink-0 rounded-full bg-[#34d399]/70"
+                          className="mt-[7px] size-1.5 shrink-0 border-[1.5px] border-strong bg-accent"
                           aria-hidden
                         />
                         <span>{bullet}</span>
@@ -234,7 +260,7 @@ export function AboutPage() {
                 )}
               </section>
             ))}
-            <p className="border-t border-white/[0.06] pt-4 text-[12px] text-slate-500">
+            <p className="border-t-[1.5px] border-line pt-4 font-mono text-[11.5px] text-muted">
               {COPYRIGHT}
             </p>
           </div>
@@ -273,26 +299,31 @@ export function AboutPage() {
                       : info.emergencyHotkey
                 }
               />
+              <InfoRow
+                label="Конфигурация"
+                value={remoteConfigLabel(remote)}
+                title={remote?.error ?? remote?.skipped.join("\n") ?? undefined}
+              />
             </div>
-            <div className="mt-4 flex items-start gap-2 rounded-lg border border-white/[0.05] bg-white/[0.015] p-3 text-[12px] leading-relaxed text-slate-500">
-              <Cpu className="mt-0.5 size-3.5 shrink-0 text-slate-500" aria-hidden />
-              <span className="min-w-0 break-all">
+            <div className="brutal-inset mt-4 flex items-start gap-2 p-3 text-[12px] leading-relaxed text-muted">
+              <Cpu className="mt-0.5 size-3.5 shrink-0 text-accent" aria-hidden />
+              <span className="min-w-0 font-mono text-[11.5px] break-all">
                 {info?.engineDir ?? "Папка движка определяется при запуске"}
               </span>
             </div>
           </Card>
 
           <Card title="Поддержка" subtitle="Связь с автором и полезные ссылки">
-            <div className="flex flex-col gap-3 text-[12px] leading-relaxed text-slate-400">
+            <div className="flex flex-col gap-3 text-[12px] leading-relaxed text-soft">
               <p className="flex items-start gap-2">
-                <ShieldCheck className="mt-0.5 size-3.5 shrink-0 text-[#34d399]/80" aria-hidden />
+                <ShieldCheck className="mt-0.5 size-3.5 shrink-0 text-accent" aria-hidden />
                 <span>
                   Лицензия распространяется вместе с приложением. При распространении сборки
-                  сохраняйте файл <span className="text-slate-300">LICENSE.md</span>.
+                  сохраняйте файл <span className="font-semibold text-ink">LICENSE.md</span>.
                 </span>
               </p>
               <p className="flex items-start gap-2">
-                <Info className="mt-0.5 size-3.5 shrink-0 text-slate-500" aria-hidden />
+                <Info className="mt-0.5 size-3.5 shrink-0 text-info" aria-hidden />
                 <span>
                   Сообщения об ошибках и предложения принимаются в Telegram. Приложите отчёт из
                   раздела «Диагностика» — так проблема решится быстрее.
@@ -302,12 +333,12 @@ export function AboutPage() {
                 type="button"
                 onClick={() => void openTelegram()}
                 disabled={busy !== null}
-                className="mt-1 inline-flex items-center justify-center gap-2 rounded-lg border border-[#34d399]/25 bg-[#34d399]/[0.07] px-3 py-2 text-[12px] font-medium text-[#34d399] transition hover:bg-[#34d399]/[0.12] disabled:opacity-50"
+                className="btn-brutal btn-accent mt-1 h-9 px-3 text-[12px]"
               >
                 <Send className="size-3.5" aria-hidden />
                 Telegram-канал Zaiq
               </button>
-              <p className="break-all text-[11px] text-slate-600">{TELEGRAM_URL}</p>
+              <p className="font-mono text-[11px] break-all text-faint">{TELEGRAM_URL}</p>
             </div>
           </Card>
         </div>

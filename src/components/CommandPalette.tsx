@@ -222,26 +222,33 @@ export function CommandPalette({ open, onClose, onNavigate, onOpenOnboarding }: 
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-start justify-center bg-black/70 pt-[14vh]"
+      role="dialog"
+      aria-modal="true"
+      aria-label="Палитра команд"
+      className="fixed inset-0 z-50 flex items-start justify-center bg-black/75 pt-[14vh]"
       onMouseDown={(event) => {
         if (event.target === event.currentTarget) onClose();
       }}
     >
-      <div className="palette-enter glass-card w-[560px] max-w-[92vw] overflow-hidden rounded-[22px] bg-[#101014]/95 shadow-[0_28px_80px_-20px_rgba(0,0,0,0.9)]">
-        <div className="flex items-center gap-3 border-b border-white/[0.06] px-4">
-          <Search className="size-4 text-slate-500" aria-hidden />
+      <div className="palette-enter w-[560px] max-w-[92vw] overflow-hidden rounded-[4px] border-[1.5px] border-strong bg-surface shadow-[8px_8px_0_0_var(--shadow)]">
+        <div className="flex items-center gap-3 border-b-[1.5px] border-line bg-surface2 px-4">
+          <Search className="size-4 text-accent" strokeWidth={2.2} aria-hidden />
           <input
             ref={inputRef}
             value={query}
             onChange={(event) => setQuery(event.target.value)}
             onKeyDown={onKeyDown}
             placeholder="Команда, профиль или раздел…"
-            className="h-12 flex-1 bg-transparent text-[14px] text-slate-100 outline-none placeholder:text-slate-600"
+            className="h-12 flex-1 bg-transparent text-[14px] font-medium text-ink outline-none placeholder:text-faint"
           />
-          <kbd className="rounded-md border border-white/[0.06] bg-white/[0.04] px-1.5 py-0.5 font-mono text-[10px] text-slate-500">Esc</kbd>
+          <kbd className="rounded-[2px] border-[1.5px] border-line bg-bg-deep px-1.5 py-0.5 font-mono text-[10px] font-bold text-muted">
+            Esc
+          </kbd>
         </div>
         <div ref={listRef} className="max-h-[360px] overflow-y-auto p-1.5">
-          {filtered.length === 0 && <p className="px-3 py-6 text-center text-[13px] text-slate-500">Ничего не найдено</p>}
+          {filtered.length === 0 && (
+            <p className="px-3 py-6 text-center text-[13px] text-muted">Ничего не найдено</p>
+          )}
           {filtered.map((command, index) => {
             const Icon = command.icon;
             const showGroup = command.group !== lastGroup;
@@ -250,23 +257,33 @@ export function CommandPalette({ open, onClose, onNavigate, onOpenOnboarding }: 
             return (
               <div key={command.id}>
                 {showGroup && (
-                  <p className="px-3 pt-2.5 pb-1 text-[11px] font-medium text-slate-600">{command.group}</p>
+                  <p className="px-3 pt-2.5 pb-1 font-mono text-[9.5px] font-bold tracking-[0.14em] text-faint uppercase">
+                    {command.group}
+                  </p>
                 )}
                 <button
                   type="button"
                   data-index={index}
                   onMouseMove={() => setCursor(index)}
                   onClick={() => void execute(command)}
-                  className={`flex w-full items-center gap-3 rounded-xl px-3 py-2 text-left text-[13px] transition-colors ${
+                  className={`flex w-full items-center gap-3 rounded-[3px] border-[1.5px] px-3 py-2 text-left text-[13px] transition-colors ${
                     selected
-                      ? "bg-gradient-to-r from-emerald-400/[0.10] to-white/[0.04] text-white"
-                      : "text-slate-300 hover:bg-white/[0.03]"
+                      ? "border-strong bg-accent font-bold text-accent-ink"
+                      : "border-transparent text-soft hover:border-line hover:bg-surface2"
                   }`}
                 >
-                  <Icon className={`size-4 ${selected ? "text-emerald-400" : "text-slate-500"}`} aria-hidden />
+                  <Icon
+                    className={`size-4 ${selected ? "text-accent-ink" : "text-faint"}`}
+                    strokeWidth={2.1}
+                    aria-hidden
+                  />
                   <span className="flex-1 truncate">{command.label}</span>
-                  {command.hint && <span className="text-[11px] text-slate-500">{command.hint}</span>}
-                  {selected && <CornerDownLeft className="size-3.5 text-slate-500" aria-hidden />}
+                  {command.hint && (
+                    <span className={`font-mono text-[10px] ${selected ? "text-accent-ink/70" : "text-faint"}`}>
+                      {command.hint}
+                    </span>
+                  )}
+                  {selected && <CornerDownLeft className="size-3.5 text-accent-ink" aria-hidden />}
                 </button>
               </div>
             );

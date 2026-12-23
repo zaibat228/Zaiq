@@ -1,6 +1,17 @@
-import { Command, LayoutDashboard, List, Settings2, SlidersHorizontal, type LucideIcon } from "lucide-react";
+import { useState } from "react";
+import {
+  Command,
+  LayoutDashboard,
+  List,
+  Settings2,
+  SlidersHorizontal,
+  Stethoscope,
+  type LucideIcon,
+} from "lucide-react";
 import { useEngine } from "../lib/engine";
 import type { PageId } from "../lib/navigation";
+import { THEMES, readStoredTheme, saveTheme, type ThemeId } from "../lib/theme";
+import { UpdatePanel } from "./UpdatePanel";
 
 export type { PageId, SystemTab } from "../lib/navigation";
 
@@ -22,45 +33,57 @@ interface SidebarProps {
   page: PageId;
   onChange: (page: PageId) => void;
   onOpenPalette: () => void;
+  onOpenDoctor: () => void;
 }
 
-export function Sidebar({ page, onChange, onOpenPalette }: SidebarProps) {
+export function Sidebar({ page, onChange, onOpenPalette, onOpenDoctor }: SidebarProps) {
   const { status, selectedProfile } = useEngine();
+  const [theme, setTheme] = useState<ThemeId>(() => readStoredTheme());
   const state = status?.state ?? "stopped";
   const dot =
     state === "running"
-      ? "bg-emerald-400"
+      ? "bg-accent"
       : state === "error"
-        ? "bg-rose-400"
+        ? "bg-danger"
         : state === "starting" || state === "stopping"
-          ? "bg-amber-300"
-          : "bg-slate-600";
-  const dotGlow =
-    state === "running"
-      ? "shadow-[0_0_10px_rgba(52,211,153,0.85)]"
-      : state === "error"
-        ? "shadow-[0_0_10px_rgba(251,113,133,0.75)]"
-        : state === "starting" || state === "stopping"
-          ? "shadow-[0_0_10px_rgba(252,211,77,0.7)]"
-          : "";
+          ? "bg-warn"
+          : "bg-surface3";
   const label =
     state === "running" ? "Включено" : state === "error" ? "Ошибка" : state === "stopped" ? "Выключено" : "…";
+  const activeIndex = Math.max(
+    0,
+    NAV_ITEMS.findIndex((item) => item.id === page),
+  );
+
+  function pickTheme(next: ThemeId): void {
+    saveTheme(next);
+    setTheme(next);
+  }
 
   return (
-    <aside className="relative z-10 flex w-[214px] shrink-0 flex-col border-r border-white/[0.06] bg-[#09090c]/75 px-3.5 py-4">
+    <aside className="relative z-10 flex w-[214px] shrink-0 flex-col overflow-y-auto border-r-[1.5px] border-strong bg-sidebar px-3.5 py-4">
       <button
         type="button"
         onClick={onOpenPalette}
-        className="glass-panel mb-4 flex h-9 items-center gap-2 rounded-xl px-3 text-[12px] font-medium text-slate-400 transition-all duration-200 hover:border-white/[0.12] hover:bg-white/[0.05] hover:text-slate-200"
+        className="brutal-panel mb-4 flex h-9 items-center gap-2 rounded-[3px] px-3 text-[12px] font-semibold text-soft transition-all duration-150 hover:border-accent hover:bg-surface2 hover:text-ink"
       >
-        <Command className="size-3.5 text-emerald-400/80" aria-hidden />
+        <Command className="size-3.5 text-accent" strokeWidth={2.1} aria-hidden />
         <span className="flex-1 text-left">Команды</span>
-        <kbd className="rounded-md border border-white/[0.07] bg-white/[0.045] px-1.5 py-0.5 font-mono text-[10px] tracking-tight text-slate-400">
+        <kbd className="rounded-[2px] border border-line bg-bg-deep px-1.5 py-0.5 font-mono text-[9.5px] font-bold tracking-tight text-muted">
           Ctrl K
         </kbd>
       </button>
 
-      <nav className="flex flex-col gap-1">
+      <p className="mb-1.5 px-1 font-mono text-[9px] font-bold tracking-[0.16em] text-faint uppercase">
+        Разделы
+      </p>
+      <nav className="relative flex flex-col gap-1" aria-label="Разделы">
+        <span
+          aria-hidden
+          data-testid="nav-indicator"
+          className="nav-indicator pointer-events-none absolute inset-x-0 top-0 h-10 rounded-[3px] border-[1.5px] border-strong bg-accent shadow-[3px_3px_0_0_var(--shadow)]"
+          style={{ transform: `translateY(${activeIndex * 44}px)` }}
+        />
         {NAV_ITEMS.map((item) => {
           const Icon = item.icon;
           const selected = item.id === page;
@@ -71,36 +94,81 @@ export function Sidebar({ page, onChange, onOpenPalette }: SidebarProps) {
               onClick={() => onChange(item.id)}
               aria-current={selected ? "page" : undefined}
               title={`${item.label} (Ctrl+${item.hotkey})`}
-              className={`group relative flex h-10 items-center gap-3 rounded-xl px-3 text-[13px] font-medium transition-all duration-200 ${
+              className={`group relative z-10 flex h-10 items-center gap-3 rounded-[3px] border-[1.5px] border-transparent px-3 text-[12.5px] font-semibold transition-colors duration-150 ${
                 selected
-                  ? "border border-emerald-300/[0.12] bg-gradient-to-r from-emerald-400/[0.13] via-white/[0.05] to-transparent text-white shadow-[inset_0_1px_0_rgba(255,255,255,0.06)]"
-                  : "border border-transparent text-slate-400 hover:bg-white/[0.035] hover:text-slate-100"
+                  ? "text-accent-ink"
+                  : "text-muted hover:border-line hover:bg-surface2 hover:text-ink"
               }`}
             >
-              {selected && (
-                <span className="absolute top-1/2 left-0 h-4 w-[2px] -translate-y-1/2 rounded-full bg-emerald-400 shadow-[0_0_10px_rgba(52,211,153,0.9)]" />
-              )}
               <Icon
-                className={`size-4 transition-colors ${selected ? "text-emerald-300" : "text-slate-500 group-hover:text-slate-300"}`}
-                strokeWidth={1.8}
+                className={`size-4 transition-colors ${
+                  selected ? "text-accent-ink" : "text-faint group-hover:text-accent"
+                }`}
+                strokeWidth={2.1}
                 aria-hidden
               />
-              <span>{item.label}</span>
+              <span className="flex-1 text-left">{item.label}</span>
+              <span
+                className={`font-mono text-[9px] font-bold ${
+                  selected ? "text-accent-ink/70" : "text-faint"
+                }`}
+              >
+                {item.hotkey}
+              </span>
             </button>
           );
         })}
       </nav>
 
-      <div className="glass-panel mt-auto flex items-center gap-3 rounded-xl px-3 py-2.5">
-        <span
-          className={`size-2 shrink-0 rounded-full ${dot} ${dotGlow} ${state === "running" ? "running-pulse" : ""}`}
-        />
-        <div className="min-w-0">
-          <p className="text-[12px] font-medium text-slate-200">{label}</p>
-          <p className="truncate font-mono text-[10.5px] text-slate-500">
-            {status?.profileName ?? selectedProfile?.name ?? "—"}
+      <button
+        type="button"
+        onClick={onOpenDoctor}
+        title="Network Doctor — чек-лист диагностики и автоисправление"
+        className="doctor-launch mt-2.5 flex h-9 items-center gap-2.5 rounded-[3px] border-[1.5px] border-line bg-surface2 px-3 text-[12px] font-semibold text-soft transition-colors duration-150 hover:border-accent hover:bg-accent-soft hover:text-ink"
+      >
+        <Stethoscope className="size-3.5 shrink-0 text-accent" strokeWidth={2.1} aria-hidden />
+        <span className="flex-1 text-left">Network Doctor</span>
+        <span className="size-1.5 shrink-0 bg-accent" aria-hidden />
+      </button>
+
+      <div className="mt-auto flex flex-col gap-3 pt-4">
+        <div>
+          <p className="mb-1.5 px-1 font-mono text-[9px] font-bold tracking-[0.16em] text-faint uppercase">
+            Тема
           </p>
+          <div className="flex gap-1.5">
+            {THEMES.map((item) => (
+              <button
+                key={item.id}
+                type="button"
+                title={`${item.label} — ${item.hint}`}
+                aria-label={`Тема: ${item.label}`}
+                aria-pressed={theme === item.id}
+                data-active={theme === item.id ? "true" : "false"}
+                className="theme-swatch"
+                onClick={() => pickTheme(item.id)}
+              >
+                <i style={{ background: item.swatch }} aria-hidden />
+                <span>{item.label}</span>
+              </button>
+            ))}
+          </div>
         </div>
+
+        <div className="brutal-panel flex items-center gap-3 rounded-[3px] px-3 py-2.5">
+          <span
+            className={`size-2.5 shrink-0 border-[1.5px] border-strong ${dot} ${state === "running" ? "running-pulse" : ""}`}
+            aria-hidden
+          />
+          <div className="min-w-0">
+            <p className="text-[12px] font-bold text-ink">{label}</p>
+            <p className="truncate font-mono text-[10px] text-muted">
+              {status?.profileName ?? selectedProfile?.name ?? "—"}
+            </p>
+          </div>
+        </div>
+
+        <UpdatePanel />
       </div>
     </aside>
   );

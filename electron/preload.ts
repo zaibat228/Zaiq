@@ -4,9 +4,12 @@ import type {
   AppFolder,
   AppInfo,
   AppShortcut,
+  AutoHealState,
   AutoReactionSettings,
   AutoReactionState,
   CleanupResult,
+  DoctorFixResult,
+  DoctorReport,
   HealthCheckOptions,
   HealthHistoryPoint,
   HealthReport,
@@ -21,6 +24,7 @@ import type {
   PresetsConfig,
   ProcessStatus,
   ProfilePatch,
+  RemoteConfigState,
   SettingsPatch,
   SnapshotApplyResult,
   SnapshotMeta,
@@ -33,6 +37,7 @@ import type {
   TikTokState,
   TrayCommand,
   Unsubscribe,
+  UpdateState,
   ZaiqApi,
   ZaiqProfile,
   ZaiqSettings,
@@ -169,6 +174,33 @@ const api: ZaiqApi = {
     checkNow: () => invoke<HealthReport>(IpcChannels.autoReactionCheckNow),
     onAction: (callback: (message: string) => void) =>
       subscribe<string>(IpcChannels.autoReactionEvent, callback),
+  },
+
+  autoHeal: {
+    state: () => invoke<AutoHealState>(IpcChannels.autoHealState),
+    onState: (callback: (state: AutoHealState) => void) =>
+      subscribe<AutoHealState>(IpcChannels.autoHealStateEvent, callback),
+  },
+
+  updates: {
+    state: () => invoke<UpdateState>(IpcChannels.updatesState),
+    check: () => invoke<UpdateState>(IpcChannels.updatesCheck),
+    download: () => invoke<UpdateState>(IpcChannels.updatesDownload),
+    install: () => invoke<void>(IpcChannels.updatesInstall),
+    onState: (callback: (state: UpdateState) => void) =>
+      subscribe<UpdateState>(IpcChannels.updatesStateEvent, callback),
+  },
+
+  doctor: {
+    run: () => invoke<DoctorReport>(IpcChannels.doctorRun),
+    fix: () => invoke<DoctorFixResult>(IpcChannels.doctorFix),
+  },
+
+  remoteConfig: {
+    state: () => invoke<RemoteConfigState>(IpcChannels.remoteConfigState),
+    refresh: () => invoke<RemoteConfigState>(IpcChannels.remoteConfigRefresh),
+    onState: (callback: (state: RemoteConfigState) => void) =>
+      subscribe<RemoteConfigState>(IpcChannels.remoteConfigEvent, callback),
   },
 };
 

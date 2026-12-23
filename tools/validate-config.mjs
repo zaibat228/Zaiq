@@ -1,10 +1,13 @@
-// Sanity checks for config/presets.json, config/targets.json and config/service-domains.json.
+// Sanity checks for config/presets.json, config/targets.json, config/service-domains.json,
+// config/dns-bypass.json, runtime/lists/* and remote/manifest.json.
 // Run: node tools/validate-config.mjs
-import { readFileSync } from "node:fs";
+import { createHash } from "node:crypto";
+import { existsSync, readFileSync } from "node:fs";
 
 const presets = JSON.parse(readFileSync("config/presets.json", "utf8"));
 const targets = JSON.parse(readFileSync("config/targets.json", "utf8"));
 const serviceDomains = JSON.parse(readFileSync("config/service-domains.json", "utf8"));
+const dnsBypass = JSON.parse(readFileSync("config/dns-bypass.json", "utf8"));
 
 const problems = [];
 const seen = new Set();
@@ -58,6 +61,64 @@ for (const [category, roots] of serviceCategories) {
       root.includes("..")
     ) {
       problems.push(`service-domains/${category}: bad domain ${String(root)}`);
+    }
+  }
+}
+
+// DNS-обход: WhatsApp должен иметь рабочие домены и override для wa.me.
+if (!Array.isArray(dnsBypass.domains) || dnsBypass.domains.length === 0) {
+  problems.push("dns-bypass: нет массива domains");
+}
+for (const required of ["whatsapp.com", "whatsapp.net", "web.whatsapp.com", "wa.me"]) {
+  if (!Array.isArray(dnsBypass.domains) || !dnsBypass.domains.includes(required)) {
+    problems.push(`dns-bypass: нет домена ${required}`);
+  }
+}
+if (
+  dnsBypass.overrides === null ||
+  typeof dnsBypass.overrides !== "object" ||
+  !Array.isArray(dnsBypass.overrides["wa.me"]) ||
+  dnsBypass.overrides["wa.me"].length === 0
+) {
+  problems.push("dns-bypass: нет override для wa.me");
+}
+
+// Списки: число записей в метаданных targets.json должно совпадать с файлом.
+for (const [key, meta] of Object.entries(targets.lists ?? {})) {
+  if (!existsSync(meta.path)) {
+    problems.push(`lists/${key}: файл ${meta.path} не найден`);
+    continue;
+  }
+  const actual = readFileSync(meta.path, "utf8")
+    .split(/\r?\n/)
+    .filter((line) => line.trim() !== "" && !line.trim().startsWith("#")).length;
+  if (actual !== meta.entries) {
+    problems.push(`lists/${key}: entries=${meta.entries}, фактически ${actual}`);
+  }
+}
+
+// Удалённая конфигурация: манифест должен ссылаться на config/ и совпадать по SHA-256.
+const manifestPath = "remote/manifest.json";
+if (!existsSync(manifestPath)) {
+  problems.push("remote/manifest.json не найден");
+} else {
+  const manifest = JSON.parse(readFileSync(manifestPath, "utf8"));
+  const files = manifest.files ?? {};
+  for (const name of ["presets.json", "targets.json", "service-domains.json", "dns-bypass.json"]) {
+    const entry = files[name];
+    if (entry === undefined) {
+      problems.push(`remote/manifest.json: нет ${name}`);
+      continue;
+    }
+    if (
+      typeof entry.url !== "string" ||
+      !entry.url.startsWith("https://raw.githubusercontent.com/zaibat228/Zaiq/main/config/")
+    ) {
+      problems.push(`remote/manifest.json: неверный URL для ${name}`);
+    }
+    const digest = createHash("sha256").update(readFileSync(`config/${name}`)).digest("hex");
+    if (entry.sha256 !== digest) {
+      problems.push(`remote/manifest.json: SHA-256 для ${name} устарел`);
     }
   }
 }

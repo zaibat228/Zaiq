@@ -1,5 +1,6 @@
 import { readFileSync, renameSync, writeFileSync } from "node:fs";
 import path from "node:path";
+import { resolveConfigFile } from "../config";
 
 /** Заглушка для пустого hostlist: движок не принимает пустые файлы списков. */
 const HOSTLIST_PLACEHOLDER = "domain.example.abc";
@@ -50,7 +51,7 @@ export function loadServiceDomainMap(projectRoot: string): ReadonlyMap<string, r
   const map = new Map<string, readonly string[]>();
   try {
     const raw: unknown = JSON.parse(
-      readFileSync(path.join(projectRoot, "config", "service-domains.json"), "utf8"),
+      readFileSync(resolveConfigFile(projectRoot, "service-domains.json"), "utf8"),
     );
     if (!isRecord(raw) || !isRecord(raw["categories"])) return map;
     for (const [category, value] of Object.entries(raw["categories"])) {

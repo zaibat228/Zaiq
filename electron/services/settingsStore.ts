@@ -21,6 +21,8 @@ export const DEFAULT_SETTINGS: ZaiqSettings = {
   healthTimeoutMs: 4000,
   dnsBypass: true,
   disabledCategories: [],
+  autoHeal: false,
+  reduceMotion: false,
   autoReaction: {
     enabled: false,
     intervalMs: 60 * 1000,
@@ -133,6 +135,8 @@ function mergePatch(base: ZaiqSettings, patch: SettingsPatch): ZaiqSettings {
       patch.disabledCategories !== undefined
         ? normalizeDisabledCategories(patch.disabledCategories)
         : [...base.disabledCategories],
+    autoHeal: patch.autoHeal ?? base.autoHeal,
+    reduceMotion: patch.reduceMotion ?? base.reduceMotion,
     autoReaction: mergeAutoReaction(base.autoReaction, patch.autoReaction ?? {}),
   };
 }
@@ -154,6 +158,8 @@ function normalizeSettings(value: unknown): ZaiqSettings {
     disabledCategories: Array.isArray(record["disabledCategories"])
       ? normalizeDisabledCategories(record["disabledCategories"])
       : undefined,
+    autoHeal: typeof record["autoHeal"] === "boolean" ? record["autoHeal"] : undefined,
+    reduceMotion: typeof record["reduceMotion"] === "boolean" ? record["reduceMotion"] : undefined,
     autoReaction: {
       enabled: typeof auto["enabled"] === "boolean" ? auto["enabled"] : undefined,
       intervalMs: typeof auto["intervalMs"] === "number" ? auto["intervalMs"] : undefined,

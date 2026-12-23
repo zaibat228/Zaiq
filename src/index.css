@@ -2,9 +2,45 @@
 
 /* --------------------------------------------------------------------------
    Шрифты (самохостинг, без внешних запросов)
-   Plus Jakarta Sans — заголовки и латиница; Manrope — кириллица в том же
-   геометрическом стиле; JetBrains Mono — цифры, таймеры и хоткеи.
+   Unbounded — широкие жирные заголовки (латиница + кириллица);
+   Manrope / Plus Jakarta Sans — основной текст; JetBrains Mono — цифры.
    -------------------------------------------------------------------------- */
+
+@font-face {
+  font-family: "Unbounded";
+  font-style: normal;
+  font-weight: 500 900;
+  font-display: swap;
+  src: url("./assets/fonts/unbounded-cyrillic-ext.woff2") format("woff2");
+  unicode-range: U+0460-052F, U+1C80-1C8A, U+20B4, U+2DE0-2DFF, U+A640-A69F, U+FE2E-FE2F;
+}
+
+@font-face {
+  font-family: "Unbounded";
+  font-style: normal;
+  font-weight: 500 900;
+  font-display: swap;
+  src: url("./assets/fonts/unbounded-cyrillic.woff2") format("woff2");
+  unicode-range: U+0301, U+0400-045F, U+0490-0491, U+04B0-04B1, U+2116;
+}
+
+@font-face {
+  font-family: "Unbounded";
+  font-style: normal;
+  font-weight: 500 900;
+  font-display: swap;
+  src: url("./assets/fonts/unbounded-latin-ext.woff2") format("woff2");
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+
+@font-face {
+  font-family: "Unbounded";
+  font-style: normal;
+  font-weight: 500 900;
+  font-display: swap;
+  src: url("./assets/fonts/unbounded-latin.woff2") format("woff2");
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
 
 @font-face {
   font-family: "Plus Jakarta Sans";
@@ -78,15 +114,209 @@
   unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
 }
 
-@theme {
-  --color-zaiq-bg: #070709;
-  --color-zaiq-surface: #121216;
-  --color-zaiq-elevated: #18181c;
-  --color-zaiq-card: #18181c;
-  --color-zaiq-accent: #10b981;
+@theme inline {
+  --color-bg: var(--bg);
+  --color-deep: var(--bg-deep);
+  --color-surface: var(--surface);
+  --color-surface2: var(--surface-2);
+  --color-surface3: var(--surface-3);
+  --color-sidebar: var(--sidebar);
+  --color-ink: var(--text);
+  --color-soft: var(--soft);
+  --color-muted: var(--muted);
+  --color-faint: var(--faint);
+  --color-line: var(--line);
+  --color-strong: var(--line-strong);
+  --color-titlebar: var(--titlebar);
+  --color-titlebar-ink: var(--titlebar-ink);
+  --color-accent: var(--accent);
+  --color-accent-hover: var(--accent-hover);
+  --color-accent-ink: var(--accent-ink);
+  --color-accent-soft: var(--accent-soft);
+  --color-grad-from: var(--grad-from);
+  --color-grad-to: var(--grad-to);
+  --color-ok: var(--ok);
+  --color-warn: var(--warn);
+  --color-warn-soft: var(--warn-soft);
+  --color-danger: var(--danger);
+  --color-danger-soft: var(--danger-soft);
+  --color-info: var(--info);
+  --color-info-soft: var(--info-soft);
   --font-sans: "Manrope", "Plus Jakarta Sans", ui-sans-serif, system-ui, -apple-system, sans-serif;
-  --font-display: "Plus Jakarta Sans", "Manrope", ui-sans-serif, system-ui, -apple-system, sans-serif;
+  --font-display: "Unbounded", "Plus Jakarta Sans", "Manrope", ui-sans-serif, system-ui, -apple-system, sans-serif;
   --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+}
+
+/* --------------------------------------------------------------------------
+   Цветовые токены регистрируются как <color>, чтобы при смене темы
+   значения плавно перетекали за 0.3s ease во всех элементах сразу —
+   без transition на каждом узле и без просадки FPS.
+   -------------------------------------------------------------------------- */
+
+@property --bg { syntax: "<color>"; inherits: true; initial-value: #0e0e10; }
+@property --bg-deep { syntax: "<color>"; inherits: true; initial-value: #08080a; }
+@property --surface { syntax: "<color>"; inherits: true; initial-value: #16161a; }
+@property --surface-2 { syntax: "<color>"; inherits: true; initial-value: #1d1d23; }
+@property --surface-3 { syntax: "<color>"; inherits: true; initial-value: #27272f; }
+@property --sidebar { syntax: "<color>"; inherits: true; initial-value: #111114; }
+@property --titlebar { syntax: "<color>"; inherits: true; initial-value: #9d6bff; }
+@property --titlebar-ink { syntax: "<color>"; inherits: true; initial-value: #0e0e10; }
+@property --text { syntax: "<color>"; inherits: true; initial-value: #ffffff; }
+@property --soft { syntax: "<color>"; inherits: true; initial-value: #d4d4d8; }
+@property --muted { syntax: "<color>"; inherits: true; initial-value: #9ca3af; }
+@property --faint { syntax: "<color>"; inherits: true; initial-value: #6b7280; }
+@property --line { syntax: "<color>"; inherits: true; initial-value: #27272a; }
+@property --accent { syntax: "<color>"; inherits: true; initial-value: #9d6bff; }
+@property --accent-hover { syntax: "<color>"; inherits: true; initial-value: #b48bff; }
+@property --accent-ink { syntax: "<color>"; inherits: true; initial-value: #0e0e10; }
+@property --accent-soft { syntax: "<color>"; inherits: true; initial-value: #241a3b; }
+@property --grad-from { syntax: "<color>"; inherits: true; initial-value: #7dd3fc; }
+@property --grad-to { syntax: "<color>"; inherits: true; initial-value: #c084fc; }
+@property --ok { syntax: "<color>"; inherits: true; initial-value: #9d6bff; }
+@property --warn { syntax: "<color>"; inherits: true; initial-value: #fbbf24; }
+@property --warn-soft { syntax: "<color>"; inherits: true; initial-value: #2b2312; }
+@property --danger { syntax: "<color>"; inherits: true; initial-value: #fb7185; }
+@property --danger-soft { syntax: "<color>"; inherits: true; initial-value: #33161d; }
+@property --info { syntax: "<color>"; inherits: true; initial-value: #7dd3fc; }
+@property --info-soft { syntax: "<color>"; inherits: true; initial-value: #12283a; }
+@property --chart-fill { syntax: "<color>"; inherits: true; initial-value: #1d1830; }
+@property --grid-line { syntax: "<color>"; inherits: true; initial-value: #17171c; }
+
+:root {
+  transition:
+    --bg 300ms ease,
+    --bg-deep 300ms ease,
+    --surface 300ms ease,
+    --surface-2 300ms ease,
+    --surface-3 300ms ease,
+    --sidebar 300ms ease,
+    --titlebar 300ms ease,
+    --titlebar-ink 300ms ease,
+    --text 300ms ease,
+    --soft 300ms ease,
+    --muted 300ms ease,
+    --faint 300ms ease,
+    --line 300ms ease,
+    --accent 300ms ease,
+    --accent-hover 300ms ease,
+    --accent-ink 300ms ease,
+    --accent-soft 300ms ease,
+    --grad-from 300ms ease,
+    --grad-to 300ms ease,
+    --ok 300ms ease,
+    --warn 300ms ease,
+    --warn-soft 300ms ease,
+    --danger 300ms ease,
+    --danger-soft 300ms ease,
+    --info 300ms ease,
+    --info-soft 300ms ease,
+    --chart-fill 300ms ease,
+    --grid-line 300ms ease;
+}
+
+/* --------------------------------------------------------------------------
+   Темы: тёмный нео-брутализм. 3 вайба с общими токенами.
+   -------------------------------------------------------------------------- */
+
+:root,
+:root[data-theme="violet"] {
+  color-scheme: dark;
+  --bg: #0e0e10;
+  --bg-deep: #08080a;
+  --surface: #16161a;
+  --surface-2: #1d1d23;
+  --surface-3: #27272f;
+  --sidebar: #111114;
+  --titlebar: #9d6bff;
+  --titlebar-ink: #0e0e10;
+  --text: #ffffff;
+  --soft: #d4d4d8;
+  --muted: #9ca3af;
+  --faint: #6b7280;
+  --line: #27272a;
+  --line-strong: #000000;
+  --accent: #9d6bff;
+  --accent-hover: #b48bff;
+  --accent-ink: #0e0e10;
+  --accent-soft: #241a3b;
+  --grad-from: #7dd3fc;
+  --grad-to: #c084fc;
+  --ok: #9d6bff;
+  --warn: #fbbf24;
+  --warn-soft: #2b2312;
+  --danger: #fb7185;
+  --danger-soft: #33161d;
+  --info: #7dd3fc;
+  --info-soft: #12283a;
+  --chart-fill: #1d1830;
+  --grid-line: #17171c;
+  --shadow: #000000;
+}
+
+:root[data-theme="cyber"] {
+  --bg: #071018;
+  --bg-deep: #04090f;
+  --surface: #0e1b26;
+  --surface-2: #142633;
+  --surface-3: #1d3647;
+  --sidebar: #09131b;
+  --titlebar: #3ee6e0;
+  --titlebar-ink: #041014;
+  --text: #ffffff;
+  --soft: #c7d6e0;
+  --muted: #94a9b8;
+  --faint: #5f7787;
+  --line: #22384a;
+  --line-strong: #000000;
+  --accent: #3ee6e0;
+  --accent-hover: #74f2ed;
+  --accent-ink: #041014;
+  --accent-soft: #0c2c33;
+  --grad-from: #60a5fa;
+  --grad-to: #e879f9;
+  --ok: #3ee6e0;
+  --warn: #facc15;
+  --warn-soft: #2a260c;
+  --danger: #ff5c8a;
+  --danger-soft: #351320;
+  --info: #60a5fa;
+  --info-soft: #10203a;
+  --chart-fill: #0d2532;
+  --grid-line: #0c1923;
+  --shadow: #000000;
+}
+
+:root[data-theme="sunset"] {
+  --bg: #120c0e;
+  --bg-deep: #0a0607;
+  --surface: #1c1417;
+  --surface-2: #261b1f;
+  --surface-3: #34242a;
+  --sidebar: #150f11;
+  --titlebar: #ff7a59;
+  --titlebar-ink: #1a0905;
+  --text: #ffffff;
+  --soft: #e2ccd0;
+  --muted: #b3a1a6;
+  --faint: #7c6a70;
+  --line: #3a2a2f;
+  --line-strong: #000000;
+  --accent: #ff7a59;
+  --accent-hover: #ff977d;
+  --accent-ink: #1a0905;
+  --accent-soft: #3a1d17;
+  --grad-from: #fbbf24;
+  --grad-to: #f472b6;
+  --ok: #ff7a59;
+  --warn: #facc15;
+  --warn-soft: #2d260c;
+  --danger: #ff4d6d;
+  --danger-soft: #3a131d;
+  --info: #fdba74;
+  --info-soft: #382414;
+  --chart-fill: #301a1d;
+  --grid-line: #1d1215;
+  --shadow: #000000;
 }
 
 html,
@@ -98,8 +328,8 @@ body,
 body {
   margin: 0;
   font-family: var(--font-sans);
-  background-color: #070709;
-  color: #e5e7ee;
+  background-color: var(--bg);
+  color: var(--text);
   -webkit-font-smoothing: antialiased;
   text-rendering: optimizeLegibility;
   font-feature-settings: "ss01" on, "cv11" on;
@@ -120,11 +350,10 @@ pre {
 }
 
 ::selection {
-  background-color: color-mix(in srgb, #10b981 38%, transparent);
-  color: #f0fff8;
+  background-color: var(--accent);
+  color: var(--accent-ink);
 }
 
-/* Сетки не должны расширяться из-за длинных путей и строк в карточках. */
 main .grid > * {
   min-width: 0;
 }
@@ -146,76 +375,427 @@ textarea {
 
 * {
   scrollbar-width: thin;
-  scrollbar-color: rgba(255, 255, 255, 0.13) transparent;
+  scrollbar-color: var(--surface-3) transparent;
 }
 
 ::-webkit-scrollbar {
-  width: 8px;
-  height: 8px;
+  width: 9px;
+  height: 9px;
 }
 
 ::-webkit-scrollbar-track {
-  background: transparent;
+  background: var(--bg-deep);
 }
 
 ::-webkit-scrollbar-thumb {
-  border-radius: 999px;
-  background-color: rgba(255, 255, 255, 0.11);
+  border: 2px solid var(--bg-deep);
+  border-radius: 2px;
+  background-color: var(--surface-3);
 }
 
 ::-webkit-scrollbar-thumb:hover {
-  background-color: rgba(16, 185, 129, 0.42);
+  background-color: var(--accent);
 }
 
 select option,
 select optgroup {
-  background-color: #141419;
-  color: #e5e7ee;
+  background-color: var(--surface);
+  color: var(--text);
 }
 
 :focus-visible {
-  outline: 1px solid rgba(16, 185, 129, 0.55);
+  outline: 2px solid var(--accent);
   outline-offset: 2px;
 }
 
+input[type="checkbox"] {
+  accent-color: var(--accent);
+}
+
 /* --------------------------------------------------------------------------
-   Фон приложения и стеклянные поверхности
+   Фон приложения: сплошной угольный холст с технической сеткой.
+   Без blur, glow и полупрозрачных поверхностей.
    -------------------------------------------------------------------------- */
 
 .app-bg {
   position: relative;
-  background-color: #070709;
+  background-color: var(--bg);
+  background-image:
+    linear-gradient(var(--grid-line) 1px, transparent 1px),
+    linear-gradient(90deg, var(--grid-line) 1px, transparent 1px);
+  background-size: 34px 34px;
+  background-position: -1px -1px;
   isolation: isolate;
 }
 
 .app-bg::before {
   content: "";
   position: absolute;
-  inset: 0;
-  z-index: 0;
+  top: 48px;
+  right: 0;
+  width: 280px;
+  height: 6px;
   pointer-events: none;
-  background:
-    radial-gradient(ellipse 52% 44% at 16% -4%, rgba(16, 185, 129, 0.11), transparent 64%),
-    radial-gradient(ellipse 42% 38% at 92% 8%, rgba(99, 102, 241, 0.085), transparent 64%),
-    radial-gradient(ellipse 55% 46% at 50% 108%, rgba(16, 185, 129, 0.055), transparent 68%);
+  background: linear-gradient(90deg, var(--grad-from), var(--accent), var(--grad-to));
+  border-bottom: 1.5px solid var(--line-strong);
+  border-left: 1.5px solid var(--line-strong);
+  z-index: 1;
 }
 
-/*
- * ВАЖНО: в main-процессе отключено аппаратное ускорение (меньше нагрузка на GPU),
- * поэтому backdrop-filter здесь не используется — в программном рендеринге он
- * роняет прокрутку до ~20 fps. Стеклянный вид дают полупрозрачный фон, тонкая
- * обводка и верхний блик.
- */
-.glass-card {
-  border: 1px solid rgba(255, 255, 255, 0.07);
-  background: rgba(24, 24, 28, 0.65);
-  box-shadow: inset 0 1px 0 0 rgba(255, 255, 255, 0.06);
-}
+/* --------------------------------------------------------------------------
+   Компоненты нео-брутализма
+   -------------------------------------------------------------------------- */
 
-.glass-panel {
-  border: 1px solid rgba(255, 255, 255, 0.065);
-  background: rgba(20, 20, 24, 0.56);
-  box-shadow: inset 0 1px 0 0 rgba(255, 255, 255, 0.05);
+@layer components {
+  .brutal-card {
+    border: 1.5px solid var(--line-strong);
+    border-radius: 4px;
+    background-color: var(--surface);
+    box-shadow: 5px 5px 0 0 var(--shadow);
+  }
+
+  .brutal-panel {
+    border: 1.5px solid var(--line);
+    border-radius: 4px;
+    background-color: var(--surface);
+  }
+
+  .brutal-panel-strong {
+    border: 1.5px solid var(--line-strong);
+    border-radius: 4px;
+    background-color: var(--surface);
+    box-shadow: 3px 3px 0 0 var(--shadow);
+  }
+
+  .brutal-inset {
+    border: 1.5px solid var(--line);
+    border-radius: 3px;
+    background-color: var(--bg-deep);
+  }
+
+  .brutal-hover {
+    transition:
+      transform 150ms cubic-bezier(0.22, 1, 0.36, 1),
+      box-shadow 150ms cubic-bezier(0.22, 1, 0.36, 1),
+      border-color 150ms ease,
+      background-color 150ms ease,
+      color 150ms ease;
+  }
+
+  .brutal-hover:hover {
+    transform: translate(-2px, -2px);
+    box-shadow: 5px 5px 0 0 var(--shadow);
+  }
+
+  .brutal-hover:active {
+    transform: translate(1px, 1px);
+    box-shadow: 2px 2px 0 0 var(--shadow);
+  }
+
+  .btn-brutal {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    border: 1.5px solid var(--line-strong);
+    border-radius: 3px;
+    background-color: var(--surface-2);
+    color: var(--text);
+    box-shadow: 3px 3px 0 0 var(--shadow);
+    font-weight: 700;
+    transition:
+      transform 140ms cubic-bezier(0.22, 1, 0.36, 1),
+      box-shadow 140ms cubic-bezier(0.22, 1, 0.36, 1),
+      background-color 140ms ease,
+      border-color 140ms ease,
+      color 140ms ease;
+  }
+
+  .btn-brutal:hover:not(:disabled) {
+    transform: translate(-1px, -1px);
+    box-shadow: 4px 4px 0 0 var(--shadow);
+    background-color: var(--surface-3);
+  }
+
+  .btn-brutal:active:not(:disabled) {
+    transform: translate(2px, 2px);
+    box-shadow: 1px 1px 0 0 var(--shadow);
+  }
+
+  .btn-brutal:disabled {
+    cursor: not-allowed;
+    opacity: 0.45;
+    box-shadow: none;
+  }
+
+  .btn-accent {
+    border-color: var(--line-strong);
+    background-color: var(--accent);
+    color: var(--accent-ink);
+    font-weight: 800;
+  }
+
+  .btn-accent:hover:not(:disabled) {
+    background-color: var(--accent-hover);
+    color: var(--accent-ink);
+  }
+
+  .btn-danger {
+    border-color: var(--danger);
+    background-color: var(--danger-soft);
+    color: var(--danger);
+  }
+
+  .btn-danger:hover:not(:disabled) {
+    border-color: var(--danger);
+    background-color: var(--danger);
+    color: var(--line-strong);
+  }
+
+  .btn-ghost {
+    border-color: transparent;
+    background-color: transparent;
+    color: var(--muted);
+    box-shadow: none;
+    font-weight: 600;
+  }
+
+  .btn-ghost:hover:not(:disabled) {
+    transform: none;
+    border-color: var(--line);
+    background-color: var(--surface-2);
+    color: var(--text);
+    box-shadow: none;
+  }
+
+  .brutal-input {
+    border: 1.5px solid var(--line);
+    border-radius: 3px;
+    background-color: var(--bg-deep);
+    color: var(--text);
+    transition:
+      border-color 140ms ease,
+      box-shadow 140ms ease;
+  }
+
+  .brutal-input::placeholder {
+    color: var(--faint);
+  }
+
+  .brutal-input:hover:not(:disabled) {
+    border-color: var(--faint);
+  }
+
+  .brutal-input:focus {
+    outline: none;
+    border-color: var(--accent);
+    box-shadow: 2px 2px 0 0 var(--accent);
+  }
+
+  .brutal-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    border: 1.5px solid var(--line);
+    border-radius: 3px;
+    background-color: var(--surface-2);
+    color: var(--muted);
+    padding: 2px 7px;
+    font-family: var(--font-mono);
+    font-size: 10px;
+    font-weight: 700;
+    line-height: 1.4;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    white-space: nowrap;
+  }
+
+  .brutal-badge-accent {
+    border-color: var(--line-strong);
+    background-color: var(--accent);
+    color: var(--accent-ink);
+  }
+
+  .brutal-badge-danger {
+    border-color: var(--danger);
+    background-color: var(--danger-soft);
+    color: var(--danger);
+  }
+
+  .brutal-badge-warn {
+    border-color: var(--warn);
+    background-color: var(--warn-soft);
+    color: var(--warn);
+  }
+
+  .brutal-badge-info {
+    border-color: var(--info);
+    background-color: var(--info-soft);
+    color: var(--info);
+  }
+
+  .brutal-table {
+    width: 100%;
+    text-align: left;
+    border-collapse: collapse;
+  }
+
+  .brutal-table thead {
+    background-color: var(--surface-2);
+    color: var(--muted);
+  }
+
+  .brutal-table th {
+    padding: 8px 12px;
+    font-family: var(--font-mono);
+    font-size: 10px;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+  }
+
+  .brutal-table tbody tr {
+    border-top: 1px solid var(--line);
+  }
+
+  .service-icon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    border: 1.5px solid var(--line-strong);
+    border-radius: 3px;
+    background-color: var(--surface-3);
+    color: #ffffff;
+  }
+
+  .brutal-switch {
+    position: relative;
+    height: 24px;
+    width: 44px;
+    flex-shrink: 0;
+    border: 1.5px solid var(--line-strong);
+    border-radius: 3px;
+    background-color: var(--surface-3);
+    transition: background-color 140ms ease, opacity 140ms ease;
+  }
+
+  .brutal-switch[data-on="true"] {
+    background-color: var(--accent);
+  }
+
+  .brutal-switch:disabled {
+    cursor: not-allowed;
+    opacity: 0.55;
+  }
+
+  .brutal-switch > span {
+    position: absolute;
+    top: 2px;
+    left: 2px;
+    width: 16px;
+    height: 16px;
+    border: 1.5px solid var(--line-strong);
+    border-radius: 2px;
+    background-color: var(--soft);
+    transition:
+      transform 160ms cubic-bezier(0.22, 1, 0.36, 1),
+      background-color 160ms ease;
+  }
+
+  .brutal-switch[data-on="true"] > span {
+    transform: translateX(20px);
+    background-color: var(--accent-ink);
+  }
+
+  .theme-swatch {
+    display: flex;
+    flex: 1;
+    min-width: 0;
+    flex-direction: column;
+    align-items: center;
+    gap: 4px;
+    border: 1.5px solid var(--line);
+    border-radius: 3px;
+    background-color: var(--surface-2);
+    padding: 5px 4px;
+    color: var(--muted);
+    font-family: var(--font-mono);
+    font-size: 9px;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    transition:
+      transform 140ms cubic-bezier(0.22, 1, 0.36, 1),
+      border-color 140ms ease,
+      background-color 140ms ease,
+      color 140ms ease;
+  }
+
+  .theme-swatch:hover {
+    border-color: var(--line-strong);
+    color: var(--text);
+  }
+
+  .theme-swatch[data-active="true"] {
+    border-color: var(--line-strong);
+    background-color: var(--accent);
+    color: var(--accent-ink);
+    box-shadow: 2px 2px 0 0 var(--shadow);
+  }
+
+  .theme-swatch > i {
+    display: block;
+    width: 100%;
+    height: 14px;
+    border: 1.5px solid var(--line-strong);
+    border-radius: 2px;
+  }
+
+  .titlebar-btn {
+    display: flex;
+    width: 44px;
+    align-items: center;
+    justify-content: center;
+    color: var(--titlebar-ink);
+    transition: background-color 140ms ease, color 140ms ease;
+  }
+
+  .titlebar-btn:hover {
+    background-color: var(--line-strong);
+    color: var(--titlebar);
+  }
+
+  .titlebar-btn[data-close="true"]:hover {
+    background-color: var(--danger);
+    color: var(--line-strong);
+  }
+
+  .brutal-tab {
+    border: 1.5px solid transparent;
+    border-radius: 3px;
+    color: var(--muted);
+    transition:
+      background-color 140ms ease,
+      color 140ms ease,
+      border-color 140ms ease,
+      box-shadow 140ms ease,
+      transform 140ms ease;
+  }
+
+  .brutal-tab:hover {
+    border-color: var(--line);
+    background-color: var(--surface-2);
+    color: var(--text);
+  }
+
+  .brutal-tab[data-active="true"] {
+    border-color: var(--line-strong);
+    background-color: var(--accent);
+    color: var(--accent-ink);
+    box-shadow: 2px 2px 0 0 var(--shadow);
+    font-weight: 800;
+  }
 }
 
 /* --------------------------------------------------------------------------
@@ -225,11 +805,22 @@ select optgroup {
 @keyframes zaiq-page-in {
   from {
     opacity: 0;
-    transform: translateY(8px);
+    transform: translateY(10px);
   }
   to {
     opacity: 1;
     transform: translateY(0);
+  }
+}
+
+@keyframes zaiq-stamp-in {
+  from {
+    opacity: 0;
+    transform: translate(7px, 7px);
+  }
+  to {
+    opacity: 1;
+    transform: translate(0, 0);
   }
 }
 
@@ -245,18 +836,18 @@ select optgroup {
 @keyframes zaiq-toast-in {
   from {
     opacity: 0;
-    transform: translateY(8px) scale(0.98);
+    transform: translateX(22px);
   }
   to {
     opacity: 1;
-    transform: none;
+    transform: translateX(0);
   }
 }
 
 @keyframes zaiq-palette-in {
   from {
     opacity: 0;
-    transform: translateY(-6px) scale(0.99);
+    transform: translateY(-12px) scale(0.985);
   }
   to {
     opacity: 1;
@@ -264,212 +855,788 @@ select optgroup {
   }
 }
 
-@keyframes zaiq-aura {
+@keyframes zaiq-square-pulse {
   0%,
   100% {
-    opacity: 0.7;
+    transform: scale(1);
   }
   50% {
-    opacity: 1;
+    transform: scale(0.72);
   }
 }
 
-@keyframes zaiq-orb-wave {
-  0% {
-    opacity: 0.65;
-    transform: scale(0.88);
-  }
-  70%,
+@keyframes zaiq-signal {
+  0%,
   100% {
-    opacity: 0;
-    transform: scale(1.28);
+    transform: scaleY(0.35);
+  }
+  50% {
+    transform: scaleY(1);
   }
 }
 
-@keyframes zaiq-dot-glow {
-  0%,
-  100% {
-    box-shadow: 0 0 0 0 rgba(52, 211, 153, 0.35), 0 0 8px rgba(52, 211, 153, 0.8);
+@keyframes zaiq-wave-draw {
+  from {
+    stroke-dashoffset: 1;
   }
-  50% {
-    box-shadow: 0 0 0 4px rgba(52, 211, 153, 0), 0 0 12px rgba(52, 211, 153, 0.95);
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+@keyframes zaiq-spin {
+  to {
+    transform: rotate(360deg);
   }
 }
 
 .page-enter {
-  animation: zaiq-page-in 280ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  animation: zaiq-page-in 300ms cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
 .page-enter-fast {
   animation: zaiq-fade 180ms ease-out both;
 }
 
+.stamp-in {
+  animation: zaiq-stamp-in 340ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
 .toast-enter {
-  animation: zaiq-toast-in 180ms ease-out both;
+  animation: zaiq-toast-in 220ms cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
 .palette-enter {
-  animation: zaiq-palette-in 140ms ease-out both;
+  animation: zaiq-palette-in 170ms cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
 .running-pulse {
-  animation: zaiq-dot-glow 2.6s ease-in-out infinite;
+  animation: zaiq-square-pulse 1.9s ease-in-out infinite;
+}
+
+.wave-draw {
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+  animation: zaiq-wave-draw 900ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
 }
 
 /* --------------------------------------------------------------------------
-   Кнопка питания и её свечение
+   Главная: геометрическая кнопка включения и её «штамп»
    -------------------------------------------------------------------------- */
 
-.power-orb-wrap {
+.power-frame {
   position: relative;
   display: grid;
   place-items: center;
-  isolation: isolate;
+  padding: 9px;
+  border: 1.5px dashed var(--line);
+  border-radius: 4px;
+  background-color: var(--bg-deep);
+  transition: border-color 200ms ease, background-color 200ms ease;
 }
 
-.power-aura {
+.power-frame[data-active="true"] {
+  border-color: var(--accent);
+  border-style: solid;
+}
+
+.power-frame::before,
+.power-frame::after {
+  content: "";
   position: absolute;
-  inset: -68px;
-  z-index: -1;
-  border-radius: 9999px;
+  width: 10px;
+  height: 10px;
+  background-color: var(--accent);
+  border: 1.5px solid var(--line-strong);
   pointer-events: none;
-  transition:
-    opacity 500ms ease,
-    background 500ms ease;
 }
 
-.power-aura[data-active="true"] {
-  opacity: 1;
-  background: radial-gradient(
-    circle,
-    rgba(16, 185, 129, 0.38) 0%,
-    rgba(16, 185, 129, 0.17) 28%,
-    rgba(16, 185, 129, 0.055) 48%,
-    rgba(16, 185, 129, 0.015) 62%,
-    transparent 74%
-  );
-  animation: zaiq-aura 3.8s ease-in-out infinite;
+.power-frame::before {
+  top: -6px;
+  left: -6px;
 }
 
-.power-aura[data-active="false"] {
-  opacity: 0.75;
-  background: radial-gradient(
-    circle,
-    rgba(244, 63, 94, 0.16) 0%,
-    rgba(148, 163, 184, 0.07) 34%,
-    rgba(148, 163, 184, 0.02) 52%,
-    transparent 72%
-  );
+.power-frame::after {
+  right: -6px;
+  bottom: -6px;
 }
 
 .power-button {
   position: relative;
   display: grid;
   place-items: center;
-  border-radius: 9999px;
+  border: 1.5px solid var(--line-strong);
+  border-radius: 4px;
+  box-shadow: 6px 6px 0 0 var(--shadow);
   transition:
-    transform 220ms cubic-bezier(0.22, 1, 0.36, 1),
-    box-shadow 320ms ease,
-    border-color 320ms ease,
-    background 320ms ease,
-    color 320ms ease;
+    transform 160ms cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 160ms cubic-bezier(0.22, 1, 0.36, 1),
+    background 240ms ease,
+    color 200ms ease;
 }
 
 .power-button[data-active="true"] {
-  border: 1px solid rgba(52, 211, 153, 0.46);
-  background:
-    radial-gradient(circle at 34% 28%, rgba(52, 211, 153, 0.28), rgba(16, 185, 129, 0.08) 52%, rgba(7, 7, 9, 0.88) 100%);
-  color: #6ee7b7;
-  box-shadow:
-    inset 0 1px 0 0 rgba(255, 255, 255, 0.14),
-    0 0 0 7px rgba(16, 185, 129, 0.06),
-    0 0 52px -8px rgba(16, 185, 129, 0.62);
+  background: linear-gradient(135deg, var(--grad-from) 0%, var(--accent) 52%, var(--grad-to) 100%);
+  color: var(--line-strong);
 }
 
 .power-button[data-active="false"] {
-  border: 1px solid rgba(255, 255, 255, 0.1);
-  background:
-    radial-gradient(circle at 34% 28%, rgba(255, 255, 255, 0.065), rgba(255, 255, 255, 0.015) 56%, rgba(7, 7, 9, 0.88) 100%);
-  color: #94a3b8;
-  box-shadow:
-    inset 0 1px 0 0 rgba(255, 255, 255, 0.07),
-    0 0 0 1px rgba(255, 255, 255, 0.02);
-}
-
-.power-button[data-active="false"]:not(:disabled):hover {
-  border-color: rgba(251, 113, 133, 0.38);
-  color: #fda4af;
-  box-shadow:
-    inset 0 1px 0 0 rgba(255, 255, 255, 0.08),
-    0 0 0 7px rgba(244, 63, 94, 0.05),
-    0 0 44px -10px rgba(244, 63, 94, 0.4);
+  background: var(--surface-2);
+  color: var(--text);
 }
 
 .power-button:not(:disabled):hover {
-  transform: scale(1.025);
+  transform: translate(-2px, -2px);
+  box-shadow: 8px 8px 0 0 var(--shadow);
 }
 
 .power-button:not(:disabled):active {
-  transform: scale(0.96);
+  transform: translate(3px, 3px);
+  box-shadow: 2px 2px 0 0 var(--shadow);
 }
 
-.power-ring {
-  position: absolute;
-  inset: -9px;
-  border-radius: 9999px;
-  border: 1px solid rgba(52, 211, 153, 0.24);
-  opacity: 0;
-  pointer-events: none;
+.power-button:disabled {
+  cursor: wait;
 }
 
-.power-ring[data-active="true"] {
-  opacity: 1;
-  animation: zaiq-orb-wave 2.8s ease-out infinite;
+.power-button[data-active="false"]:not(:disabled):hover {
+  background: var(--surface-3);
+}
+
+.signal-bars {
+  display: inline-flex;
+  align-items: flex-end;
+  gap: 2px;
+  height: 10px;
+}
+
+.signal-bars > span {
+  display: block;
+  width: 3px;
+  height: 10px;
+  background-color: currentColor;
+  transform-origin: bottom;
+  animation: zaiq-signal 900ms ease-in-out infinite;
+}
+
+.signal-bars > span:nth-child(2) {
+  animation-delay: 150ms;
+}
+
+.signal-bars > span:nth-child(3) {
+  animation-delay: 300ms;
+}
+
+.signal-bars[data-active="false"] > span {
+  animation: none;
+  transform: scaleY(0.45);
 }
 
 /* Сервисные плитки */
 .service-tile {
+  border: 1.5px solid var(--line);
+  border-radius: 4px;
+  background-color: var(--surface-2);
   transition:
-    transform 220ms cubic-bezier(0.22, 1, 0.36, 1),
-    border-color 220ms ease,
-    background-color 220ms ease,
-    box-shadow 220ms ease;
+    transform 150ms cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 150ms cubic-bezier(0.22, 1, 0.36, 1),
+    border-color 150ms ease,
+    background-color 150ms ease;
 }
 
 .service-tile:hover {
-  transform: translateY(-2px);
-  border-color: rgba(52, 211, 153, 0.22);
-  background-color: rgba(255, 255, 255, 0.045);
-  box-shadow:
-    inset 0 1px 0 0 rgba(255, 255, 255, 0.08),
-    0 10px 30px -18px rgba(16, 185, 129, 0.35);
+  transform: translate(-2px, -2px);
+  border-color: var(--line-strong);
+  background-color: var(--surface-3);
+  box-shadow: 4px 4px 0 0 var(--shadow);
 }
 
-/* Поля ввода и списки во всех вкладках — в едином стеклянном стиле. */
+/* Поля ввода и списки во всех вкладках — единый брутальный стиль. */
 main input[type="text"],
 main input[type="number"],
 main input:not([type]),
 main textarea,
 main select {
-  border-color: rgba(255, 255, 255, 0.08);
-  background-color: rgba(255, 255, 255, 0.03);
+  border-width: 1.5px;
+  border-color: var(--line);
+  border-radius: 3px;
+  background-color: var(--bg-deep);
+  color: var(--text);
+  transition: border-color 140ms ease, box-shadow 140ms ease;
 }
 
-main input:focus,
+main select {
+  border-color: var(--line-strong);
+  background-color: var(--surface-2);
+}
+
+main input[type="text"]::placeholder,
+main input[type="number"]::placeholder,
+main input:not([type])::placeholder,
+main textarea::placeholder {
+  color: var(--faint);
+}
+
+main input[type="text"]:focus,
+main input[type="number"]:focus,
+main input:not([type]):focus,
 main textarea:focus,
 main select:focus {
-  border-color: rgba(52, 211, 153, 0.42);
+  border-color: var(--accent);
   outline: none;
+  box-shadow: 2px 2px 0 0 var(--accent);
 }
 
-@media (prefers-reduced-motion: reduce) {
-  .page-enter,
-  .page-enter-fast,
-  .toast-enter,
-  .palette-enter,
-  .running-pulse,
-  .power-aura[data-active="true"],
-  .power-ring[data-active="true"] {
-    animation: none;
+/* Основные акцентные кнопки на всех вкладках получают жёсткую обводку и тень. */
+main button.bg-accent {
+  border: 1.5px solid var(--line-strong);
+  box-shadow: 3px 3px 0 0 var(--shadow);
+  font-weight: 800;
+  transition:
+    transform 140ms cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 140ms cubic-bezier(0.22, 1, 0.36, 1),
+    background-color 140ms ease;
+}
+
+main button.bg-accent:hover:not(:disabled) {
+  transform: translate(-1px, -1px);
+  box-shadow: 4px 4px 0 0 var(--shadow);
+}
+
+main button.bg-accent:active:not(:disabled) {
+  transform: translate(2px, 2px);
+  box-shadow: 1px 1px 0 0 var(--shadow);
+}
+
+main button.bg-accent:disabled {
+  box-shadow: none;
+}
+
+/* --------------------------------------------------------------------------
+   Брендовые иконки сервисов
+   -------------------------------------------------------------------------- */
+
+.service-brand {
+  line-height: 0;
+  overflow: hidden;
+}
+
+.brand-glyph {
+  display: block;
+  width: 58%;
+  height: 58%;
+  flex-shrink: 0;
+}
+
+.brand-glyph-wide {
+  width: 68%;
+  height: 68%;
+}
+
+/* --------------------------------------------------------------------------
+   Скользящая плашка активного пункта сайдбара
+   -------------------------------------------------------------------------- */
+
+.nav-indicator {
+  transition: transform 380ms cubic-bezier(0.34, 1.32, 0.64, 1);
+  will-change: transform;
+}
+
+/* --------------------------------------------------------------------------
+   Toast: пружинистое появление и полоска-таймер автозакрытия
+   -------------------------------------------------------------------------- */
+
+@keyframes zaiq-toast-spring {
+  0% {
+    opacity: 0;
+    transform: translate3d(30px, 12px, 0) scale(0.94);
   }
+  55% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes zaiq-toast-timer {
+  from {
+    transform: scaleX(1);
+  }
+  to {
+    transform: scaleX(0);
+  }
+}
+
+.toast-spring {
+  transform-origin: bottom right;
+  animation: zaiq-toast-spring 540ms
+    linear(
+      0,
+      0.22 12%,
+      0.55 26%,
+      0.84 40%,
+      1.04 54%,
+      1.03 64%,
+      0.99 76%,
+      1.01 88%,
+      1
+    )
+    both;
+}
+
+.toast-timer {
+  transform-origin: left center;
+  animation: zaiq-toast-timer linear both;
+}
+
+/* --------------------------------------------------------------------------
+   Кнопка питания: 3 состояния (ожидание / подключение / активно)
+   -------------------------------------------------------------------------- */
+
+@property --beam-angle {
+  syntax: "<angle>";
+  inherits: false;
+  initial-value: 0deg;
+}
+
+@keyframes zaiq-power-breathe {
+  0%,
+  100% {
+    border-color: var(--line);
+    box-shadow: 0 0 0 0 var(--accent-soft);
+  }
+  50% {
+    border-color: var(--accent);
+    box-shadow: 0 0 0 5px var(--accent-soft);
+  }
+}
+
+@keyframes zaiq-beam-spin {
+  to {
+    --beam-angle: 360deg;
+  }
+}
+
+@keyframes zaiq-power-radar {
+  0% {
+    transform: scale(1);
+    opacity: 0.65;
+  }
+  70% {
+    opacity: 0.14;
+  }
+  100% {
+    transform: scale(1.36);
+    opacity: 0;
+  }
+}
+
+.power-frame[data-state="idle"] {
+  animation: zaiq-power-breathe 2.8s ease-in-out infinite;
+}
+
+.power-frame[data-state="connecting"] {
+  border-color: var(--accent);
+}
+
+.power-button {
+  z-index: 1;
+  isolation: isolate;
+  scale: 1;
+  transition:
+    transform 160ms cubic-bezier(0.22, 1, 0.36, 1),
+    scale 420ms cubic-bezier(0.34, 1.56, 0.64, 1),
+    box-shadow 160ms cubic-bezier(0.22, 1, 0.36, 1),
+    background 240ms ease,
+    color 200ms ease;
+}
+
+.power-button:not(:disabled):active {
+  scale: 0.96;
+}
+
+.power-button[data-state="connecting"]::before {
+  content: "";
+  position: absolute;
+  inset: -9px;
+  padding: 2.5px;
+  border-radius: 5px;
+  background: conic-gradient(
+    from var(--beam-angle),
+    transparent 0deg,
+    transparent 235deg,
+    var(--accent) 285deg,
+    var(--grad-from) 322deg,
+    var(--grad-to) 360deg
+  );
+  -webkit-mask:
+    linear-gradient(#000 0 0) content-box,
+    linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask:
+    linear-gradient(#000 0 0) content-box,
+    linear-gradient(#000 0 0);
+  mask-composite: exclude;
+  animation: zaiq-beam-spin 1.15s linear infinite;
+  pointer-events: none;
+}
+
+.power-radar-layer {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+}
+
+.power-radar-layer > i {
+  position: absolute;
+  inset: 9px;
+  display: block;
+  border: 1.5px solid var(--accent);
+  border-radius: 4px;
+  opacity: 0;
+  transform-origin: center;
+  animation: zaiq-power-radar 2.7s cubic-bezier(0.2, 0.7, 0.3, 1) infinite;
+}
+
+.power-radar-layer > i:nth-child(2) {
+  animation-delay: 0.9s;
+}
+
+.power-radar-layer > i:nth-child(3) {
+  animation-delay: 1.8s;
+}
+
+/* --------------------------------------------------------------------------
+   Быстрый пинг: живой sparkline
+   -------------------------------------------------------------------------- */
+
+.ping-sparkline {
+  overflow: visible;
+}
+
+.ping-spark-path {
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+  animation: zaiq-wave-draw 520ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+/* --------------------------------------------------------------------------
+   Живая точка у бейджей «Доступно»
+   -------------------------------------------------------------------------- */
+
+@keyframes zaiq-live-dot {
+  0%,
+  100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+  50% {
+    opacity: 0.45;
+    transform: scale(0.68);
+  }
+}
+
+.live-dot {
+  display: inline-block;
+  width: 6px;
+  height: 6px;
+  flex-shrink: 0;
+  border-radius: 999px;
+  background-color: currentColor;
+  animation: zaiq-live-dot 1.6s ease-in-out infinite;
+}
+
+/* --------------------------------------------------------------------------
+   Компактный переключатель Auto-Heal на главной
+   -------------------------------------------------------------------------- */
+
+.autoheal-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  border: 1.5px solid var(--line-strong);
+  border-radius: 3px;
+  background-color: var(--surface-2);
+  color: var(--soft);
+  box-shadow: 3px 3px 0 0 var(--shadow);
+  font-weight: 700;
+  transition:
+    transform 140ms cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 140ms cubic-bezier(0.22, 1, 0.36, 1),
+    background-color 140ms ease,
+    border-color 140ms ease,
+    color 140ms ease;
+}
+
+.autoheal-toggle:hover:not(:disabled) {
+  transform: translate(-1px, -1px);
+  box-shadow: 4px 4px 0 0 var(--shadow);
+  background-color: var(--surface-3);
+  color: var(--text);
+}
+
+.autoheal-toggle:active:not(:disabled) {
+  transform: translate(1px, 1px);
+  box-shadow: 1px 1px 0 0 var(--shadow);
+}
+
+.autoheal-toggle:disabled {
+  cursor: not-allowed;
+  opacity: 0.45;
+  box-shadow: none;
+}
+
+.autoheal-toggle[data-on="true"] {
+  border-color: var(--accent);
+  background-color: var(--accent-soft);
+  color: var(--text);
+}
+
+.autoheal-toggle[data-on="true"] > svg {
+  color: var(--accent);
+}
+
+.autoheal-track {
+  position: relative;
+  display: inline-block;
+  width: 26px;
+  height: 14px;
+  flex-shrink: 0;
+  border: 1.5px solid var(--line-strong);
+  border-radius: 2px;
+  background-color: var(--bg-deep);
+  transition: background-color 160ms ease;
+}
+
+.autoheal-track > span {
+  position: absolute;
+  top: 1px;
+  left: 1px;
+  display: block;
+  width: 9px;
+  height: 9px;
+  border: 1.5px solid var(--line-strong);
+  border-radius: 1px;
+  background-color: var(--muted);
+  transition:
+    transform 200ms cubic-bezier(0.34, 1.56, 0.64, 1),
+    background-color 160ms ease;
+}
+
+.autoheal-toggle[data-on="true"] .autoheal-track {
+  background-color: var(--accent);
+}
+
+.autoheal-toggle[data-on="true"] .autoheal-track > span {
+  transform: translateX(12px);
+  background-color: var(--accent-ink);
+}
+
+/* --------------------------------------------------------------------------
+   Карточки сервисов: Spotlight Hover и каскадная волна сканирования
+   -------------------------------------------------------------------------- */
+
+.service-tile::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  opacity: 0;
+  background: radial-gradient(
+    150px circle at var(--spot-x, 50%) var(--spot-y, 50%),
+    color-mix(in srgb, var(--accent) 26%, transparent) 0%,
+    transparent 70%
+  );
+  transition: opacity 180ms ease;
+}
+
+.service-tile:hover::before {
+  opacity: 1;
+}
+
+.service-tile:hover {
+  border-color: var(--accent);
+}
+
+@keyframes zaiq-tile-scan {
+  0%,
+  100% {
+    border-color: var(--line);
+    background-color: var(--surface-2);
+  }
+  35% {
+    border-color: var(--accent);
+    background-color: var(--accent-soft);
+  }
+}
+
+.service-tile-scan {
+  animation: zaiq-tile-scan 640ms ease both;
+}
+
+/* --------------------------------------------------------------------------
+   TikTok-баннер: мягкий переливающийся shimmer и отклик иконки
+   -------------------------------------------------------------------------- */
+
+@keyframes zaiq-tiktok-shimmer {
+  0% {
+    transform: translateX(-160%) skewX(-16deg);
+  }
+  60%,
+  100% {
+    transform: translateX(340%) skewX(-16deg);
+  }
+}
+
+.tiktok-banner::before {
+  content: "";
+  position: absolute;
+  top: -45%;
+  bottom: -45%;
+  left: 0;
+  z-index: 0;
+  width: 46%;
+  pointer-events: none;
+  background: linear-gradient(
+    100deg,
+    transparent 0%,
+    color-mix(in srgb, var(--accent) 16%, transparent) 34%,
+    color-mix(in srgb, var(--grad-from) 24%, transparent) 50%,
+    color-mix(in srgb, var(--accent) 16%, transparent) 66%,
+    transparent 100%
+  );
+  transform: translateX(-160%) skewX(-16deg);
+  animation: zaiq-tiktok-shimmer 5.2s ease-in-out infinite;
+}
+
+.tiktok-icon {
+  transform-origin: center;
+  transition: transform 420ms cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+.tiktok-banner:has(.tiktok-enable:hover) .tiktok-icon {
+  transform: rotate(-10deg) scale(1.1);
+}
+
+/* --------------------------------------------------------------------------
+   Обновления: плашка, прогресс-бар
+   -------------------------------------------------------------------------- */
+
+@keyframes zaiq-plaque-in {
+  from {
+    opacity: 0;
+    transform: translateY(6px) scale(0.97);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes zaiq-progress-flow {
+  from {
+    background-position: 0% 50%;
+  }
+  to {
+    background-position: 200% 50%;
+  }
+}
+
+.update-plaque {
+  animation: zaiq-plaque-in 360ms cubic-bezier(0.34, 1.4, 0.64, 1) both;
+}
+
+.update-progress {
+  position: relative;
+  height: 8px;
+  overflow: hidden;
+  border: 1.5px solid var(--line-strong);
+  border-radius: 2px;
+  background-color: var(--bg-deep);
+}
+
+.update-progress > span {
+  display: block;
+  height: 100%;
+  background-image: linear-gradient(90deg, var(--grad-from), var(--accent), var(--grad-to), var(--accent));
+  background-size: 200% 100%;
+  transition: width 180ms linear;
+}
+
+.update-plaque[data-phase="downloading"] .update-progress > span {
+  animation: zaiq-progress-flow 1.4s linear infinite;
+}
+
+/* --------------------------------------------------------------------------
+   Network Doctor
+   -------------------------------------------------------------------------- */
+
+@keyframes zaiq-doctor-row-in {
+  from {
+    opacity: 0;
+    transform: translateY(5px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes zaiq-skeleton-pulse {
+  0%,
+  100% {
+    opacity: 0.5;
+  }
+  50% {
+    opacity: 1;
+  }
+}
+
+.doctor-row {
+  animation: zaiq-doctor-row-in 260ms ease both;
+}
+
+.doctor-skeleton {
+  animation: zaiq-skeleton-pulse 1.2s ease-in-out infinite;
+}
+
+/* --------------------------------------------------------------------------
+   Энергосбережение: тумблер «Упростить анимации» и prefers-reduced-motion.
+   Отключает фоновые пульсации, shimmer, волны и переходы одним правилом.
+   -------------------------------------------------------------------------- */
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.001ms !important;
+    animation-delay: 0ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+    transition-delay: 0ms !important;
+  }
+
+  .wave-draw,
+  .ping-spark-path {
+    stroke-dashoffset: 0;
+  }
+}
+
+html[data-reduce-motion="true"] *,
+html[data-reduce-motion="true"] *::before,
+html[data-reduce-motion="true"] *::after {
+  animation-duration: 0.001ms !important;
+  animation-delay: 0ms !important;
+  animation-iteration-count: 1 !important;
+  transition-duration: 0.001ms !important;
+  transition-delay: 0ms !important;
+}
+
+html[data-reduce-motion="true"] .wave-draw,
+html[data-reduce-motion="true"] .ping-spark-path {
+  stroke-dashoffset: 0;
 }

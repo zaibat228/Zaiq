@@ -1,13 +1,12 @@
-import { useEffect, useMemo, useState } from "react";
-import type { ReactNode } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
+import type { MouseEvent, ReactNode } from "react";
 import {
   Activity,
   AlertTriangle,
+  ArrowRight,
   ChevronDown,
   Loader2,
-  Music2,
   Network,
-  Play,
   Power,
   RefreshCw,
   RotateCw,
@@ -17,13 +16,21 @@ import {
 } from "lucide-react";
 import { AvailabilityHistory } from "../components/AvailabilityHistory";
 import { Card } from "../components/Card";
+import { BrandGlyph, ServiceIcon } from "../components/ServiceIcon";
 import { ServicesModal } from "../components/ServicesModal";
 import { useToast } from "../components/Toast";
 import { useEngine } from "../lib/engine";
 import { formatUptime } from "../lib/format";
 import { errorMessage, type NavTarget } from "../lib/navigation";
 import { categoriesFromTargets, serviceVisual } from "../lib/services";
-import type { AppInfo, HealthHistoryPoint, HealthReport, TargetsConfig, TikTokState } from "../types/zaiq";
+import type {
+  AppInfo,
+  AutoHealState,
+  HealthHistoryPoint,
+  HealthReport,
+  TargetsConfig,
+  TikTokState,
+} from "../types/zaiq";
 
 interface HomePageProps {
   onNavigate: (target: NavTarget) => void;
@@ -37,6 +44,10 @@ interface ServiceChip {
 }
 
 const EMPTY_DISABLED: readonly string[] = [];
+const TIKTOK_VISUAL = serviceVisual("tiktok");
+const MAX_PING_SAMPLES = 24;
+const PING_SPARK_W = 84;
+const PING_SPARK_H = 18;
 
 function chipsFromReport(report: HealthReport): ServiceChip[] {
   const map = new Map<string, ServiceChip & { latencySum: number; latencyCount: number }>();
@@ -80,7 +91,105 @@ function UptimeLabel({ startedAt }: { startedAt: string | null | undefined }) {
     return () => window.clearInterval(timer);
   }, [startedAt]);
   const uptime = startedAt ? Math.max(0, now - Date.parse(startedAt)) : 0;
-  return <span className="font-mono tracking-tight tabular-nums">{formatUptime(uptime)}</span>;
+  return <span className="font-mono font-bold tracking-tight text-ink tabular-nums">{formatUptime(uptime)}</span>;
+}
+
+function prefersReducedMotion(): boolean {
+  return (
+    document.documentElement.dataset.reduceMotion === "true" ||
+    window.matchMedia("(prefers-reduced-motion: reduce)").matches
+  );
+}
+
+/** Плавно «докручивает» число до нового значения; при экономии ресурсов — мгновенно. */
+function AnimatedNumber({ value, duration = 460 }: { value: number; duration?: number }) {
+  const [display, setDisplay] = useState(value);
+  const fromRef = useRef(value);
+
+  useEffect(() => {
+    const from = fromRef.current;
+    if (from === value || prefersReducedMotion()) {
+      fromRef.current = value;
+      setDisplay(value);
+      return;
+    }
+    let frame = 0;
+    const started = performance.now();
+    const tick = (now: number): void => {
+      const progress = Math.min(1, (now - started) / duration);
+      const eased = 1 - Math.pow(1 - progress, 3);
+      setDisplay(Math.round(from + (value - from) * eased));
+      if (progress < 1) {
+        frame = window.requestAnimationFrame(tick);
+      } else {
+        fromRef.current = value;
+        setDisplay(value);
+      }
+    };
+    frame = window.requestAnimationFrame(tick);
+    return () => {
+      window.cancelAnimationFrame(frame);
+      fromRef.current = value;
+    };
+  }, [value, duration]);
+
+  return <span className="tabular-nums">{display}</span>;
+}
+
+/** Живой SVG-sparkline последних замеров задержки. */
+function PingSparkline({ samples }: { samples: readonly (number | null)[] }) {
+  if (samples.length === 0) {
+    return (
+      <span className="inline-flex h-[18px] w-[84px] shrink-0 items-center justify-end font-mono text-[9px] text-faint">
+        ожидание…
+      </span>
+    );
+  }
+  const numeric = samples.filter((value): value is number => value !== null);
+  const min = numeric.length > 0 ? Math.min(...numeric) : 0;
+  const max = numeric.length > 0 ? Math.max(...numeric) : 1;
+  const span = Math.max(1, max - min);
+  const coords = samples.map((value, index) => {
+    const x = samples.length <= 1 ? PING_SPARK_W : (index / (samples.length - 1)) * PING_SPARK_W;
+    const y =
+      value === null
+        ? PING_SPARK_H - 1.5
+        : PING_SPARK_H - 3 - ((value - min) / span) * (PING_SPARK_H - 6);
+    return { x, y };
+  });
+  const line = coords
+    .map((point, index) => `${index === 0 ? "M" : "L"} ${point.x.toFixed(1)} ${point.y.toFixed(1)}`)
+    .join(" ");
+  const last = coords[coords.length - 1];
+  const lastValue = samples[samples.length - 1];
+  const tone = lastValue === null ? "text-warn" : "text-accent";
+  const summary = samples.map((value) => (value === null ? "сбой" : `${value} мс`)).join(", ");
+
+  return (
+    <svg
+      viewBox={`0 0 ${PING_SPARK_W} ${PING_SPARK_H}`}
+      preserveAspectRatio="none"
+      className={`ping-sparkline h-[18px] w-[84px] shrink-0 ${tone}`}
+      role="img"
+      aria-label={`Последние замеры задержки: ${summary}`}
+    >
+      <path
+        key={`${samples.length}-${samples.join("-")}`}
+        d={line}
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="1.7"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+        vectorEffect="non-scaling-stroke"
+        pathLength={1}
+        className="ping-spark-path"
+      />
+      {last !== undefined && lastValue !== null && (
+        <circle cx={last.x} cy={last.y} r="1.7" fill="currentColor" />
+      )}
+    </svg>
+  );
 }
 
 function MiniCard({
@@ -89,55 +198,62 @@ function MiniCard({
   value,
   sub,
   badge,
-  valueClass = "text-slate-100",
+  valueClass = "text-ink",
   mono = true,
+  extra,
 }: {
   icon: LucideIcon;
   label: string;
-  value: string;
+  value: ReactNode;
   sub: string;
   badge?: ReactNode;
   valueClass?: string;
   mono?: boolean;
+  extra?: ReactNode;
 }) {
   return (
-    <div className="glass-panel group relative overflow-hidden rounded-2xl p-3.5 transition-all duration-300 hover:border-white/[0.12] hover:bg-white/[0.04]">
+    <div className="brutal-panel-strong group relative overflow-hidden bg-surface p-3 transition-colors duration-150 hover:border-accent">
       <div className="flex items-start gap-3">
-        <span className="flex size-9 shrink-0 items-center justify-center rounded-xl border border-emerald-400/15 bg-emerald-400/[0.07] text-emerald-300 transition-colors duration-300 group-hover:border-emerald-400/25 group-hover:bg-emerald-400/[0.11]">
-          <Icon className="size-4" strokeWidth={1.8} aria-hidden />
+        <span className="service-icon size-9 transition-transform duration-150 group-hover:-translate-y-0.5">
+          <Icon className="size-4" strokeWidth={2.1} aria-hidden />
         </span>
         <div className="min-w-0 flex-1">
           <div className="flex items-center justify-between gap-2">
-            <p className="truncate text-[10px] font-semibold tracking-[0.16em] text-slate-500 uppercase">{label}</p>
+            <p className="truncate font-mono text-[9.5px] font-bold tracking-[0.14em] text-muted uppercase">{label}</p>
             {badge}
           </div>
           <p
-            className={`mt-0.5 truncate text-[15px] font-semibold tracking-tight ${mono ? "font-mono" : "font-display"} ${valueClass}`}
+            className={`mt-0.5 truncate text-[15px] font-bold tracking-tight ${
+              mono ? "font-mono" : "font-display text-[13px]"
+            } ${valueClass}`}
           >
             {value}
           </p>
-          <p className="mt-0.5 truncate text-[11px] text-slate-500">{sub}</p>
+          <div className="mt-0.5 flex items-end justify-between gap-2">
+            <p className="truncate text-[11px] text-muted">{sub}</p>
+            {extra}
+          </div>
         </div>
       </div>
     </div>
   );
 }
 
-function ServiceTile({ chip }: { chip: ServiceChip }) {
+function ServiceTile({
+  chip,
+  index,
+  scanWave,
+}: {
+  chip: ServiceChip;
+  index: number;
+  scanWave: boolean;
+}) {
   const visual = serviceVisual(chip.name);
-  const Icon = visual.icon;
   const tested = chip.total > 0;
   const full = tested && chip.passed === chip.total;
   const partial = tested && chip.passed > 0 && !full;
   const failed = tested && chip.passed === 0;
 
-  const dot = !tested
-    ? "bg-slate-600"
-    : full
-      ? "bg-emerald-400 shadow-[0_0_10px_rgba(52,211,153,0.85)]"
-      : partial
-        ? "bg-amber-400 shadow-[0_0_10px_rgba(251,191,36,0.8)]"
-        : "bg-rose-400 shadow-[0_0_10px_rgba(251,113,133,0.75)]";
   const ping = !tested
     ? "— ms"
     : chip.latencyMs !== null
@@ -146,40 +262,50 @@ function ServiceTile({ chip }: { chip: ServiceChip }) {
         ? "таймаут"
         : "— ms";
   const pingTone = !tested
-    ? "text-slate-600"
+    ? "text-faint"
     : full
-      ? "text-emerald-300/90"
+      ? "text-ink"
       : partial
-        ? "text-amber-300/90"
-        : "text-rose-300/90";
+        ? "text-warn"
+        : "text-danger";
   const label = !tested ? "нет данных" : full ? "доступно" : partial ? "частично" : "недоступно";
   const labelTone = !tested
-    ? "text-slate-600"
+    ? "brutal-badge border-line text-faint"
     : full
-      ? "text-emerald-300/70"
+      ? "brutal-badge-accent"
       : partial
-        ? "text-amber-300/75"
-        : "text-rose-300/75";
+        ? "brutal-badge"
+        : "brutal-badge-danger";
+
+  function handleSpot(event: MouseEvent<HTMLDivElement>): void {
+    const rect = event.currentTarget.getBoundingClientRect();
+    event.currentTarget.style.setProperty("--spot-x", `${event.clientX - rect.left}px`);
+    event.currentTarget.style.setProperty("--spot-y", `${event.clientY - rect.top}px`);
+  }
 
   return (
     <div
-      className="service-tile glass-panel group relative overflow-hidden rounded-2xl p-3.5"
+      className={`service-tile group relative overflow-hidden p-3 ${scanWave ? "service-tile-scan" : ""}`}
+      style={scanWave ? { animationDelay: `${index * 45}ms` } : undefined}
+      onMouseMove={handleSpot}
+      data-scan={scanWave ? "true" : "false"}
       title={`${chip.passed} из ${chip.total}${chip.latencyMs !== null ? ` · ${chip.latencyMs} ms` : ""}`}
     >
-      <div className="flex items-start justify-between gap-2">
+      <div className="relative z-10 flex items-start justify-between gap-2">
         <div className="flex min-w-0 items-center gap-2.5">
-          <span
-            className={`flex size-8 shrink-0 items-center justify-center rounded-xl border transition-transform duration-300 group-hover:scale-105 ${visual.badge}`}
-          >
-            <Icon className="size-[15px]" strokeWidth={1.9} aria-hidden />
-          </span>
-          <span className="truncate text-[12.5px] font-semibold text-slate-100">{visual.label}</span>
+          <ServiceIcon
+            icon={visual.icon}
+            className="size-8 transition-transform duration-150 group-hover:-translate-y-0.5"
+          />
+          <span className="truncate text-[12.5px] font-bold text-ink">{visual.label}</span>
         </div>
-        <span className={`mt-1 size-1.5 shrink-0 rounded-full ${dot}`} />
       </div>
-      <div className="mt-3 flex items-center justify-between gap-2">
-        <span className={`font-mono text-[11px] tabular-nums ${pingTone}`}>{ping}</span>
-        <span className={`text-[10.5px] font-medium ${labelTone}`}>{label}</span>
+      <div className="relative z-10 mt-3 flex items-center justify-between gap-2">
+        <span className={`font-mono text-[11px] font-semibold tabular-nums ${pingTone}`}>{ping}</span>
+        <span className={labelTone}>
+          {full && <span className="live-dot" aria-hidden />}
+          {label}
+        </span>
       </div>
     </div>
   );
@@ -200,10 +326,18 @@ export function HomePage({ onNavigate }: HomePageProps) {
   const [servicesOverride, setServicesOverride] = useState<string[] | null>(null);
   const [tiktok, setTiktok] = useState<TikTokState | null>(null);
   const [tiktokBusy, setTiktokBusy] = useState(false);
-  const [quickPing, setQuickPing] = useState<{ state: "idle" | "loading" | "ok" | "timeout" | "fail"; latencyMs: number | null }>({
+  const [autoHeal, setAutoHeal] = useState<AutoHealState | null>(null);
+  const [autoHealBusy, setAutoHealBusy] = useState(false);
+  const [scanWave, setScanWave] = useState(false);
+  const [pingSamples, setPingSamples] = useState<(number | null)[]>([]);
+  const [quickPing, setQuickPing] = useState<{
+    state: "idle" | "loading" | "ok" | "timeout" | "fail";
+    latencyMs: number | null;
+  }>({
     state: "idle",
     latencyMs: null,
   });
+  const scanTimer = useRef<number | null>(null);
 
   useEffect(() => {
     let mounted = true;
@@ -219,6 +353,23 @@ export function HomePage({ onNavigate }: HomePageProps) {
     return () => {
       mounted = false;
       offTiktok();
+    };
+  }, [api]);
+
+  useEffect(() => {
+    let mounted = true;
+    const offAutoHeal = api.autoHeal.onState((next) => {
+      if (mounted) setAutoHeal(next);
+    });
+    void api.autoHeal
+      .state()
+      .then((next) => {
+        if (mounted) setAutoHeal(next);
+      })
+      .catch(() => undefined);
+    return () => {
+      mounted = false;
+      offAutoHeal();
     };
   }, [api]);
 
@@ -242,6 +393,13 @@ export function HomePage({ onNavigate }: HomePageProps) {
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [api]);
+
+  useEffect(
+    () => () => {
+      if (scanTimer.current !== null) window.clearTimeout(scanTimer.current);
+    },
+    [],
+  );
 
   const { status, settings, profiles, busy, active, selectedProfile } = engine;
   const state = status?.state ?? "stopped";
@@ -273,8 +431,12 @@ export function HomePage({ onNavigate }: HomePageProps) {
           state: result.status === "ok" ? "ok" : result.status === "timeout" ? "timeout" : "fail",
           latencyMs: result.latencyMs,
         });
+        const sample = result.status === "ok" ? result.latencyMs : null;
+        setPingSamples((current) => [...current, sample].slice(-MAX_PING_SAMPLES));
       } catch {
-        if (alive) setQuickPing({ state: "fail", latencyMs: null });
+        if (!alive) return;
+        setQuickPing({ state: "fail", latencyMs: null });
+        setPingSamples((current) => [...current, null].slice(-MAX_PING_SAMPLES));
       }
     };
     void run();
@@ -313,6 +475,19 @@ export function HomePage({ onNavigate }: HomePageProps) {
     issues.push(`Запущены посторонние копии движка (PID ${status.duplicatePids.join(", ")}).`);
   }
 
+  const autoHealEnabled = settings?.autoHeal ?? autoHeal?.enabled ?? false;
+  const autoHealNext =
+    autoHeal?.nextCheckAt != null
+      ? new Date(autoHeal.nextCheckAt).toLocaleTimeString("ru-RU", { hour: "2-digit", minute: "2-digit" })
+      : null;
+  const powerState: "idle" | "connecting" | "active" =
+    busy || restarting || state === "starting" || state === "stopping"
+      ? "connecting"
+      : state === "running"
+        ? "active"
+        : "idle";
+  const powerBusy = powerState === "connecting";
+
   async function toggle(): Promise<void> {
     try {
       await engine.toggle();
@@ -330,6 +505,24 @@ export function HomePage({ onNavigate }: HomePageProps) {
       toast.push("error", "Не удалось перезапустить", errorMessage(error));
     } finally {
       setRestarting(false);
+    }
+  }
+
+  async function toggleAutoHeal(): Promise<void> {
+    if (autoHealBusy || settings === null) return;
+    const next = !autoHealEnabled;
+    setAutoHealBusy(true);
+    try {
+      await api.settings.save({ autoHeal: next });
+      toast.push(
+        next ? "success" : "info",
+        next ? "Auto-Heal включён" : "Auto-Heal выключен",
+        next ? "Zaiq сам восстановит обход при сбое контрольных URL" : undefined,
+      );
+    } catch (error) {
+      toast.push("error", "Не удалось переключить Auto-Heal", errorMessage(error));
+    } finally {
+      setAutoHealBusy(false);
     }
   }
 
@@ -394,6 +587,12 @@ export function HomePage({ onNavigate }: HomePageProps) {
       return;
     }
     setChecking(true);
+    if (scanTimer.current !== null) window.clearTimeout(scanTimer.current);
+    setScanWave(true);
+    scanTimer.current = window.setTimeout(() => {
+      setScanWave(false);
+      scanTimer.current = null;
+    }, enabledCategories.length * 45 + 700);
     try {
       const next = await api.health.check({ timeoutMs: settings?.healthTimeoutMs ?? 4000 });
       setReport(next);
@@ -421,78 +620,93 @@ export function HomePage({ onNavigate }: HomePageProps) {
   const profileName = status?.profileName ?? selectedProfile?.name ?? "—";
   const localIp = appInfo?.localIp ?? "—";
   const pingBusy = quickPing.state === "idle" || quickPing.state === "loading";
-  const pingValue =
-    quickPing.state === "ok" && quickPing.latencyMs !== null
-      ? `${quickPing.latencyMs} ms`
-      : quickPing.state === "timeout"
-        ? "таймаут"
-        : quickPing.state === "fail"
-          ? "ошибка"
-          : "…";
+  const pingValue: ReactNode =
+    quickPing.state === "ok" && quickPing.latencyMs !== null ? (
+      <>
+        <AnimatedNumber value={quickPing.latencyMs} /> ms
+      </>
+    ) : quickPing.state === "timeout" ? (
+      "таймаут"
+    ) : quickPing.state === "fail" ? (
+      "ошибка"
+    ) : (
+      "…"
+    );
   const pingTone =
     quickPing.state === "ok"
-      ? "text-emerald-300"
+      ? "text-ink"
       : quickPing.state === "timeout"
-        ? "text-amber-300"
+        ? "text-warn"
         : quickPing.state === "fail"
-          ? "text-rose-300"
-          : "text-slate-400";
-  const dotTone = active
-    ? "bg-emerald-400 shadow-[0_0_10px_rgba(52,211,153,0.85)]"
-    : state === "error"
-      ? "bg-rose-400 shadow-[0_0_10px_rgba(251,113,133,0.75)]"
-      : transitioning
-        ? "bg-amber-300 shadow-[0_0_10px_rgba(252,211,77,0.75)]"
-        : "bg-slate-600";
+          ? "text-danger"
+          : "text-muted";
 
   return (
     <div className="flex flex-col gap-4">
-      <section className="glass-card relative overflow-hidden rounded-[24px] p-5 sm:p-6">
-        <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_46%_90%_at_8%_50%,rgba(16,185,129,0.09),transparent_68%)]" />
-        <div className="relative grid gap-5 lg:grid-cols-[minmax(0,1.12fr)_minmax(300px,0.88fr)] lg:items-center">
+      <section className="brutal-card relative overflow-hidden p-5 sm:p-6">
+        <div className="relative grid gap-6 lg:grid-cols-[minmax(0,1.12fr)_minmax(300px,0.88fr)] lg:items-center">
           <div className="flex flex-col items-center gap-5 text-center sm:flex-row sm:items-center sm:text-left">
-            <div className="power-orb-wrap shrink-0">
-              <span className="power-aura" data-active={active ? "true" : "false"} aria-hidden />
-              <span className="power-ring" data-active={active ? "true" : "false"} aria-hidden />
+            <div className="power-frame shrink-0" data-state={powerState} data-active={active ? "true" : "false"}>
+              {powerState === "active" && (
+                <span className="power-radar-layer" aria-hidden>
+                  <i />
+                  <i />
+                  <i />
+                </span>
+              )}
               <button
                 type="button"
                 onClick={() => void toggle()}
                 disabled={busy || transitioning || settings === null}
                 aria-label={active ? "Выключить" : "Включить"}
-                className="power-button size-36 disabled:cursor-wait sm:size-40"
+                className="power-button size-32 disabled:cursor-wait sm:size-36"
+                data-state={powerState}
                 data-active={active ? "true" : "false"}
               >
-                {busy || transitioning ? (
-                  <Loader2 className="size-11 animate-spin" aria-hidden />
+                {powerBusy ? (
+                  <Loader2 className="size-10 animate-spin" strokeWidth={2} aria-hidden />
                 ) : (
-                  <Power className="size-11" strokeWidth={1.5} aria-hidden />
+                  <Power className="size-10" strokeWidth={2.2} aria-hidden />
                 )}
               </button>
             </div>
 
             <div className="flex min-w-0 flex-1 flex-col items-center gap-3 sm:items-start">
               <span
-                className={`inline-flex items-center gap-2 rounded-full border px-2.5 py-1 text-[10px] font-semibold tracking-[0.16em] uppercase ${
+                className={`brutal-badge ${
                   active
-                    ? "border-emerald-400/25 bg-emerald-400/[0.08] text-emerald-300"
+                    ? "brutal-badge-accent"
                     : state === "error"
-                      ? "border-rose-400/25 bg-rose-500/10 text-rose-300"
-                      : "border-white/10 bg-white/[0.03] text-slate-400"
+                      ? "brutal-badge-danger"
+                      : state === "starting" || state === "stopping"
+                        ? "brutal-badge-warn"
+                        : ""
                 }`}
               >
-                <span className={`size-1.5 rounded-full ${dotTone}`} />
+                <span
+                  className={`size-2 border-[1.5px] border-strong ${
+                    active
+                      ? "bg-accent-ink running-pulse"
+                      : state === "error"
+                        ? "bg-danger"
+                        : transitioning
+                          ? "bg-warn"
+                          : "bg-surface3"
+                  }`}
+                  aria-hidden
+                />
                 {active ? "DPI активен" : state === "error" ? "Ошибка движка" : transitioning ? "Переход…" : "Ожидание"}
               </span>
 
               <div>
-                <h1 className="font-display text-[29px] leading-[1.08] font-semibold tracking-tight text-white">
+                <h1 className="font-display text-[26px] leading-[1.06] font-extrabold tracking-[-0.03em] text-ink sm:text-[30px]">
                   {headline}
                 </h1>
-                <p className="mt-2 text-[13px] text-slate-400">
+                <p className="mt-2 text-[13px] text-muted">
                   {state === "running" ? (
                     <span className="inline-flex flex-wrap items-center justify-center gap-x-2 gap-y-1 sm:justify-start">
-                      <span className="font-medium text-slate-200">{profileName}</span>
-                      <span className="text-slate-600">·</span>
+                      <span className="font-semibold text-soft">{profileName}</span>
+                      <span className="text-faint">·</span>
                       <span>
                         работает <UptimeLabel startedAt={status?.startedAt} />
                       </span>
@@ -510,7 +724,7 @@ export function HomePage({ onNavigate }: HomePageProps) {
                     value={settings?.presetId ?? ""}
                     disabled={busy || settings === null}
                     onChange={(event) => void changeProfile(event.target.value)}
-                    className="h-9 min-w-[146px] appearance-none rounded-xl border border-white/[0.08] bg-white/[0.035] pr-8 pl-3 text-[13px] font-medium text-slate-100 outline-none transition-colors hover:border-white/[0.16] focus:border-emerald-400/40"
+                    className="brutal-input h-9 min-w-[160px] appearance-none pr-8 pl-3 text-[13px] font-semibold"
                   >
                     {own.length > 0 && (
                       <optgroup label="Мои профили">
@@ -530,7 +744,7 @@ export function HomePage({ onNavigate }: HomePageProps) {
                     </optgroup>
                   </select>
                   <ChevronDown
-                    className="pointer-events-none absolute top-1/2 right-2.5 size-3.5 -translate-y-1/2 text-slate-500"
+                    className="pointer-events-none absolute top-1/2 right-2.5 size-3.5 -translate-y-1/2 text-muted"
                     aria-hidden
                   />
                 </label>
@@ -539,22 +753,43 @@ export function HomePage({ onNavigate }: HomePageProps) {
                     type="button"
                     onClick={() => void restart()}
                     disabled={busy || restarting}
-                    className="inline-flex h-9 items-center gap-1.5 rounded-xl border border-transparent px-3 text-[12.5px] font-medium text-slate-400 transition-all duration-200 hover:border-white/[0.08] hover:bg-white/[0.045] hover:text-slate-100 disabled:opacity-60"
+                    className="btn-brutal h-9 px-3 text-[12.5px]"
                   >
-                    <RotateCw className={`size-3.5 ${restarting ? "animate-spin text-emerald-300" : ""}`} aria-hidden />
+                    <RotateCw className={`size-3.5 ${restarting ? "animate-spin text-accent" : ""}`} aria-hidden />
                     {restarting ? "Перезапуск…" : "Перезапустить"}
                   </button>
                 )}
+                <button
+                  type="button"
+                  role="switch"
+                  aria-checked={autoHealEnabled}
+                  disabled={settings === null || autoHealBusy}
+                  onClick={() => void toggleAutoHeal()}
+                  data-on={autoHealEnabled ? "true" : "false"}
+                  data-testid="autoheal-toggle"
+                  className="autoheal-toggle h-9 px-3 text-[12px]"
+                  title={
+                    autoHealEnabled
+                      ? `Auto-Heal следит за обходом${autoHealNext !== null ? ` · следующая проверка в ${autoHealNext}` : ""}`
+                      : "Включить Auto-Heal: самовосстановление обхода при сбое"
+                  }
+                >
+                  <ShieldCheck className="size-3.5" aria-hidden />
+                  <span>Auto-Heal</span>
+                  <span className="autoheal-track" aria-hidden>
+                    <span />
+                  </span>
+                </button>
               </div>
 
               {state === "error" && status?.error && (
-                <p className="flex max-w-xl items-start gap-2 text-left text-[12px] text-rose-300/90">
+                <p className="flex max-w-xl items-start gap-2 text-left text-[12px] text-danger">
                   <AlertTriangle className="mt-0.5 size-3.5 shrink-0" aria-hidden />
                   <span>
                     {status.error}{" "}
                     <button
                       type="button"
-                      className="underline underline-offset-2 hover:text-rose-200"
+                      className="font-semibold underline underline-offset-2 hover:text-ink"
                       onClick={() => onNavigate("diagnostics")}
                     >
                       Открыть журнал
@@ -571,15 +806,8 @@ export function HomePage({ onNavigate }: HomePageProps) {
               label="Текущий IP"
               value={localIp}
               sub={active ? "Маршрут: через движок Zaiq" : "Маршрут: напрямую"}
-              valueClass="text-slate-50"
               badge={
-                <span
-                  className={`rounded-md border px-1.5 py-0.5 font-mono text-[9px] font-semibold tracking-wide ${
-                    active
-                      ? "border-emerald-400/20 bg-emerald-400/[0.08] text-emerald-300"
-                      : "border-white/10 bg-white/[0.03] text-slate-500"
-                  }`}
-                >
+                <span className={`brutal-badge ${active ? "brutal-badge-accent" : ""}`}>
                   {active ? "DPI" : "DIRECT"}
                 </span>
               }
@@ -598,9 +826,10 @@ export function HomePage({ onNavigate }: HomePageProps) {
               mono={false}
               badge={
                 <span
-                  className={`size-1.5 rounded-full ${
-                    active ? "bg-emerald-400 shadow-[0_0_8px_rgba(52,211,153,0.9)]" : "bg-slate-600"
+                  className={`size-2.5 border-[1.5px] border-strong ${
+                    active ? "bg-accent running-pulse" : state === "error" ? "bg-danger" : "bg-surface3"
                   }`}
+                  aria-hidden
                 />
               }
             />
@@ -608,23 +837,25 @@ export function HomePage({ onNavigate }: HomePageProps) {
               icon={Activity}
               label="Быстрый пинг"
               value={pingValue}
-              sub="Google · обновление каждые 15 с"
+              sub="Google · 15 с"
               valueClass={pingTone}
               badge={
                 pingBusy ? (
-                  <Loader2 className="size-3 animate-spin text-emerald-300/80" aria-hidden />
+                  <Loader2 className="size-3 animate-spin text-accent" aria-hidden />
                 ) : (
                   <span
-                    className={`size-1.5 rounded-full ${
+                    className={`size-2.5 border-[1.5px] border-strong ${
                       quickPing.state === "ok"
-                        ? "bg-emerald-400 shadow-[0_0_8px_rgba(52,211,153,0.9)]"
+                        ? "bg-accent"
                         : quickPing.state === "timeout"
-                          ? "bg-amber-300"
-                          : "bg-rose-400"
+                          ? "bg-warn"
+                          : "bg-danger"
                     }`}
+                    aria-hidden
                   />
                 )
               }
+              extra={<PingSparkline samples={pingSamples} />}
             />
           </div>
         </div>
@@ -636,19 +867,12 @@ export function HomePage({ onNavigate }: HomePageProps) {
         const connected = phase === "connected";
         const failed = phase === "error";
         const badgeTone = connected
-          ? "border-emerald-400/25 bg-emerald-400/[0.08] text-emerald-300"
+          ? "brutal-badge-accent"
           : starting
-            ? "border-amber-300/25 bg-amber-300/[0.08] text-amber-200"
+            ? "brutal-badge-warn"
             : failed
-              ? "border-rose-400/25 bg-rose-500/10 text-rose-300"
-              : "border-white/10 bg-white/[0.03] text-slate-400";
-        const dotTone = connected
-          ? "bg-emerald-400 shadow-[0_0_8px_rgba(52,211,153,0.9)]"
-          : starting
-            ? "bg-amber-300"
-            : failed
-              ? "bg-rose-400"
-              : "bg-slate-600";
+              ? "brutal-badge-danger"
+              : "";
         const badgeLabel = connected
           ? "Активно"
           : starting
@@ -668,27 +892,36 @@ export function HomePage({ onNavigate }: HomePageProps) {
               ? tiktok?.error ?? "Не удалось подключиться. Нажмите «Повторить»."
               : "Новые видео без VPN и ручной настройки — Zaiq сам подберёт зарубежный сервер и откроет TikTok в браузере.";
         return (
-          <section className="glass-card relative overflow-hidden rounded-[22px] p-4 sm:px-5">
-            <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_36%_140%_at_8%_50%,rgba(236,72,153,0.11),transparent_65%),radial-gradient(ellipse_36%_140%_at_92%_50%,rgba(34,211,238,0.09),transparent_62%)]" />
-            <div className="relative flex flex-wrap items-center gap-x-4 gap-y-3">
-              <span className="flex size-11 shrink-0 items-center justify-center rounded-2xl border border-white/10 bg-gradient-to-br from-cyan-400/20 via-slate-800/60 to-rose-400/20 text-white shadow-[inset_0_1px_0_rgba(255,255,255,0.14),0_0_28px_-10px_rgba(34,211,238,0.5)]">
-                <Music2 className="size-5" strokeWidth={1.9} aria-hidden />
-              </span>
+          <section className="tiktok-banner brutal-card relative overflow-hidden border-l-[6px] border-l-accent p-4 sm:px-5">
+            <div className="relative z-10 flex flex-wrap items-center gap-x-4 gap-y-3">
+              <ServiceIcon
+                icon={TIKTOK_VISUAL.icon}
+                className="tiktok-icon size-11 shadow-[3px_3px_0_0_var(--shadow)]"
+              />
               <div className="min-w-[220px] flex-1">
                 <div className="flex flex-wrap items-center gap-2">
-                  <h2 className="font-display text-[15px] font-semibold tracking-tight text-white">TikTok</h2>
-                  <span
-                    className={`inline-flex items-center gap-1.5 rounded-full border px-2 py-0.5 text-[10px] font-semibold tracking-[0.12em] uppercase ${badgeTone}`}
-                  >
+                  <h2 className="font-display text-[15px] font-extrabold tracking-[-0.01em] text-ink">TikTok</h2>
+                  <span className={`brutal-badge ${badgeTone}`}>
                     {starting ? (
                       <Loader2 className="size-3 animate-spin" aria-hidden />
                     ) : (
-                      <span className={`size-1.5 rounded-full ${dotTone}`} />
+                      <span
+                        className={`size-2 border-[1.5px] border-strong ${
+                          connected
+                            ? "bg-accent-ink"
+                            : starting
+                              ? "bg-warn"
+                              : failed
+                                ? "bg-danger"
+                                : "bg-surface3"
+                        }`}
+                        aria-hidden
+                      />
                     )}
                     {badgeLabel}
                   </span>
                 </div>
-                <p className={`mt-1 text-[12.5px] leading-relaxed ${failed ? "text-rose-300/90" : "text-slate-400"}`}>
+                <p className={`mt-1 text-[12.5px] leading-relaxed ${failed ? "text-danger" : "text-muted"}`}>
                   {statusText}
                 </p>
               </div>
@@ -698,7 +931,7 @@ export function HomePage({ onNavigate }: HomePageProps) {
                     type="button"
                     onClick={() => void disableTikTok()}
                     disabled={tiktokBusy}
-                    className="h-9 rounded-xl border border-white/[0.08] bg-white/[0.03] px-3 text-[12.5px] font-medium text-slate-300 transition-all duration-200 hover:border-white/[0.16] hover:bg-white/[0.06] hover:text-white disabled:opacity-50"
+                    className="btn-brutal h-9 px-3 text-[12.5px]"
                   >
                     Выключить
                   </button>
@@ -707,12 +940,12 @@ export function HomePage({ onNavigate }: HomePageProps) {
                   type="button"
                   onClick={() => void openTikTok()}
                   disabled={tiktokBusy || starting}
-                  className="inline-flex h-9 items-center gap-2 rounded-xl border border-emerald-300/25 bg-gradient-to-r from-emerald-400 to-teal-300 px-4 text-[12.5px] font-semibold text-emerald-950 shadow-[0_8px_28px_-12px_rgba(16,185,129,0.9),inset_0_1px_0_rgba(255,255,255,0.35)] transition-all duration-200 hover:brightness-110 disabled:cursor-wait disabled:opacity-70"
+                  className="btn-brutal btn-accent tiktok-enable h-9 px-4 text-[12.5px]"
                 >
                   {starting || (tiktokBusy && !connected) ? (
                     <Loader2 className="size-3.5 animate-spin" aria-hidden />
                   ) : (
-                    <Play className="size-3.5" fill="currentColor" aria-hidden />
+                    <BrandGlyph icon={TIKTOK_VISUAL.icon} className="size-3.5" />
                   )}
                   {starting
                     ? "Подключение…"
@@ -723,6 +956,7 @@ export function HomePage({ onNavigate }: HomePageProps) {
                         : failed
                           ? "Повторить"
                           : "Включить TikTok"}
+                  <ArrowRight className="size-3.5" strokeWidth={2.6} aria-hidden />
                 </button>
               </div>
             </div>
@@ -731,9 +965,9 @@ export function HomePage({ onNavigate }: HomePageProps) {
       })()}
 
       {issues.length > 0 && (
-        <div className="glass-panel flex flex-col gap-1 rounded-2xl border-amber-400/15 bg-amber-400/[0.04] px-4 py-3">
+        <div className="brutal-panel flex flex-col gap-1 border-warn bg-warn-soft px-4 py-3">
           {issues.map((issue) => (
-            <p key={issue} className="flex items-start gap-2 text-[12px] text-amber-200/90">
+            <p key={issue} className="flex items-start gap-2 text-[12px] text-warn">
               <AlertTriangle className="mt-0.5 size-3.5 shrink-0" aria-hidden />
               {issue}
             </p>
@@ -753,9 +987,9 @@ export function HomePage({ onNavigate }: HomePageProps) {
             <button
               type="button"
               onClick={() => setServicesOpen(true)}
-              className="inline-flex h-8 items-center gap-1.5 rounded-lg border border-white/[0.08] bg-white/[0.025] px-3 text-[12px] font-medium text-slate-300 transition-all duration-200 hover:border-emerald-400/25 hover:bg-emerald-400/[0.06] hover:text-emerald-200"
+              className="btn-brutal h-8 px-3 text-[12px]"
             >
-              <SlidersHorizontal className="size-3.5" aria-hidden />
+              <SlidersHorizontal className="size-3.5 text-accent" aria-hidden />
               Настроить
             </button>
             <button
@@ -763,12 +997,12 @@ export function HomePage({ onNavigate }: HomePageProps) {
               onClick={() => void check()}
               disabled={checking || enabledCategories.length === 0}
               title={enabledCategories.length === 0 ? "Все сервисы выключены" : undefined}
-              className="inline-flex h-8 items-center gap-1.5 rounded-lg border border-white/[0.08] bg-white/[0.025] px-3 text-[12px] font-medium text-slate-300 transition-all duration-200 hover:border-emerald-400/25 hover:bg-emerald-400/[0.06] hover:text-emerald-200 disabled:cursor-not-allowed disabled:opacity-50"
+              className="btn-brutal h-8 px-3 text-[12px]"
             >
               {checking ? (
-                <Loader2 className="size-3.5 animate-spin text-emerald-300" aria-hidden />
+                <Loader2 className="size-3.5 animate-spin text-accent" aria-hidden />
               ) : (
-                <RefreshCw className="size-3.5" aria-hidden />
+                <RefreshCw className="size-3.5 text-accent" aria-hidden />
               )}
               {checking ? "Проверка…" : "Проверить"}
             </button>
@@ -776,18 +1010,20 @@ export function HomePage({ onNavigate }: HomePageProps) {
         }
       >
         {enabledCategories.length === 0 ? (
-          <p className="rounded-xl border border-dashed border-white/[0.08] px-4 py-6 text-center text-[13px] text-slate-500">
+          <p className="brutal-inset px-4 py-6 text-center text-[13px] text-muted">
             Все сервисы выключены. Нажмите «Настроить», чтобы включить нужные.
           </p>
         ) : chips.length === 0 ? (
-          <p className="rounded-xl border border-dashed border-white/[0.08] px-4 py-6 text-center text-[13px] text-slate-500">
+          <p className="brutal-inset px-4 py-6 text-center text-[13px] text-muted">
             Нажмите «Проверить», чтобы узнать, какие сервисы доступны.
           </p>
         ) : (
           <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-3 lg:grid-cols-4">
-            {enabledCategories.map((category) => (
+            {enabledCategories.map((category, index) => (
               <ServiceTile
                 key={category.id}
+                index={index}
+                scanWave={scanWave}
                 chip={
                   chipByName.get(category.id) ?? {
                     name: category.id,
@@ -801,7 +1037,7 @@ export function HomePage({ onNavigate }: HomePageProps) {
           </div>
         )}
         {report === null && lastPoint !== undefined && (
-          <p className="mt-3 font-mono text-[10.5px] text-slate-600">
+          <p className="mt-3 font-mono text-[10.5px] text-faint">
             Последний замер: {new Date(lastPoint.at).toLocaleString("ru-RU")}
           </p>
         )}

@@ -287,7 +287,12 @@ export interface HealthHistoryPoint {
 }
 
 /** Команда, пришедшая из меню трея в окно. */
-export type TrayCommand = "open-page:dashboard" | "open-page:profiles" | "open-page:lists" | "open-page:system";
+export type TrayCommand =
+  | "open-page:dashboard"
+  | "open-page:profiles"
+  | "open-page:lists"
+  | "open-page:system"
+  | "open-doctor";
 
 // ---------------------------------------------------------------------------
 // Профили Zaiq (шаблоны маршрутизации + пользовательские настройки)
@@ -406,6 +411,10 @@ export interface ZaiqSettings {
   dnsBypass: boolean;
   /** Категории сервисов, выключенные пользователем: скрыты на главной и не проверяются. */
   disabledCategories: string[];
+  /** Auto-Heal: самовосстановление обхода при падении контрольных URL. */
+  autoHeal: boolean;
+  /** Упростить анимации и снизить нагрузку на отрисовку. */
+  reduceMotion: boolean;
   autoReaction: AutoReactionSettings;
 }
 
@@ -418,7 +427,103 @@ export interface SettingsPatch {
   healthTimeoutMs?: number;
   dnsBypass?: boolean;
   disabledCategories?: string[];
+  autoHeal?: boolean;
+  reduceMotion?: boolean;
   autoReaction?: Partial<AutoReactionSettings>;
+}
+
+// ---------------------------------------------------------------------------
+// Auto-Heal
+// ---------------------------------------------------------------------------
+
+export interface AutoHealState {
+  enabled: boolean;
+  running: boolean;
+  checking: boolean;
+  lastCheckAt: string | null;
+  nextCheckAt: string | null;
+  lastActionAt: string | null;
+  lastAction: string | null;
+  lastError: string | null;
+}
+
+// ---------------------------------------------------------------------------
+// Remote Config (удалённые списки доменов и пресеты стратегий)
+// ---------------------------------------------------------------------------
+
+export type RemoteConfigStatus = "local" | "updated" | "up-to-date" | "error";
+
+export interface RemoteConfigState {
+  status: RemoteConfigStatus;
+  checkedAt: string | null;
+  applied: string[];
+  skipped: string[];
+  error: string | null;
+}
+
+// ---------------------------------------------------------------------------
+// Обновления приложения (GitHub Releases)
+// ---------------------------------------------------------------------------
+
+export type UpdatePhase =
+  | "idle"
+  | "checking"
+  | "up-to-date"
+  | "available"
+  | "downloading"
+  | "ready"
+  | "installing"
+  | "error";
+
+export interface UpdateInfo {
+  currentVersion: string;
+  latestVersion: string;
+  tagName: string;
+  releaseName: string;
+  body: string;
+  releaseUrl: string;
+  publishedAt: string | null;
+  assetName: string | null;
+  assetUrl: string | null;
+  assetSize: number | null;
+}
+
+export interface UpdateState {
+  phase: UpdatePhase;
+  info: UpdateInfo | null;
+  percent: number;
+  transferredBytes: number;
+  totalBytes: number;
+  filePath: string | null;
+  error: string | null;
+  checkedAt: string | null;
+}
+
+// ---------------------------------------------------------------------------
+// Network Doctor (чек-лист диагностики и автоисправление)
+// ---------------------------------------------------------------------------
+
+export type DoctorStatus = "ok" | "warn" | "fail" | "pending" | "running";
+
+export interface DoctorCheck {
+  id: string;
+  title: string;
+  status: DoctorStatus;
+  detail: string;
+  fixable: boolean;
+}
+
+export interface DoctorReport {
+  startedAt: string;
+  finishedAt: string;
+  ok: boolean;
+  checks: DoctorCheck[];
+  summary: string;
+}
+
+export interface DoctorFixResult {
+  actions: string[];
+  report: DoctorReport;
 }
 
 export interface TGzaiqfixStats {
@@ -594,5 +699,29 @@ export interface ZaiqApi {
     configure(patch: Partial<AutoReactionSettings>): Promise<AutoReactionState>;
     checkNow(): Promise<HealthReport>;
     onAction(callback: (message: string) => void): Unsubscribe;
+  };
+
+  autoHeal: {
+    state(): Promise<AutoHealState>;
+    onState(callback: (state: AutoHealState) => void): Unsubscribe;
+  };
+
+  updates: {
+    state(): Promise<UpdateState>;
+    check(): Promise<UpdateState>;
+    download(): Promise<UpdateState>;
+    install(): Promise<void>;
+    onState(callback: (state: UpdateState) => void): Unsubscribe;
+  };
+
+  doctor: {
+    run(): Promise<DoctorReport>;
+    fix(): Promise<DoctorFixResult>;
+  };
+
+  remoteConfig: {
+    state(): Promise<RemoteConfigState>;
+    refresh(): Promise<RemoteConfigState>;
+    onState(callback: (state: RemoteConfigState) => void): Unsubscribe;
   };
 }

@@ -1,0 +1,152 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="400" viewBox="0 0 1280 400" role="img" aria-label="Zaiq 1.0.0 — обход DPI для Windows">
+  <defs>
+    <linearGradient id="accent" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#7DD3FC"/>
+      <stop offset="0.5" stop-color="#9D6BFF"/>
+      <stop offset="1" stop-color="#C084FC"/>
+    </linearGradient>
+    <linearGradient id="accentSoft" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#7DD3FC" stop-opacity="0.2"/>
+      <stop offset="1" stop-color="#C084FC" stop-opacity="0.2"/>
+    </linearGradient>
+    <linearGradient id="fade" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#9D6BFF" stop-opacity="0"/>
+      <stop offset="0.5" stop-color="#9D6BFF" stop-opacity="0.45"/>
+      <stop offset="1" stop-color="#7DD3FC" stop-opacity="0"/>
+    </linearGradient>
+    <pattern id="grid" width="40" height="40" patternUnits="userSpaceOnUse">
+      <path d="M 40 0 L 0 0 0 40" fill="none" stroke="#FFFFFF" stroke-opacity="0.045" stroke-width="1"/>
+    </pattern>
+    <pattern id="dots" width="14" height="14" patternUnits="userSpaceOnUse">
+      <circle cx="2" cy="2" r="1.4" fill="#9D6BFF" fill-opacity="0.55"/>
+    </pattern>
+  </defs>
+
+  <!-- Фон -->
+  <rect width="1280" height="400" fill="#0E0E10"/>
+  <rect width="1280" height="400" fill="url(#grid)"/>
+  <rect x="-90" y="-140" width="460" height="460" fill="#9D6BFF" fill-opacity="0.1" transform="rotate(18 140 90)"/>
+  <rect x="1040" y="290" width="180" height="180" fill="url(#dots)"/>
+  <rect x="0" y="0" width="1280" height="6" fill="url(#accent)"/>
+  <rect x="0" y="394" width="1280" height="6" fill="#000000"/>
+
+  <!-- Декоративные крестики -->
+  <g stroke="#7DD3FC" stroke-width="2.5" stroke-linecap="square" opacity="0.8">
+    <path d="M 760 46 h 18 M 769 37 v 18"/>
+    <path d="M 1204 44 h 14 M 1211 37 v 14"/>
+  </g>
+  <rect x="54" y="44" width="18" height="18" fill="#9D6BFF" stroke="#000000" stroke-width="2"/>
+
+  <!-- Бейдж версии -->
+  <g transform="translate(86 36)">
+    <rect width="338" height="34" rx="3" fill="url(#accentSoft)" stroke="#9D6BFF" stroke-width="1.5"/>
+    <rect x="10" y="11" width="12" height="12" fill="#9D6BFF" stroke="#000000" stroke-width="1.5"/>
+    <text x="32" y="22.5" font-family="Consolas, 'Cascadia Mono', 'Courier New', monospace" font-size="13" font-weight="700" letter-spacing="1.6" fill="#E9DDFF">ZAIQ 1.0.0 · ГЛОБАЛЬНОЕ ОБНОВЛЕНИЕ</text>
+  </g>
+
+  <!-- Заголовок -->
+  <g font-family="'Segoe UI', 'Arial Black', Arial, sans-serif" font-weight="900">
+    <text x="60" y="208" font-size="148" letter-spacing="2" fill="#000000">ZAIQ</text>
+    <text x="54" y="202" font-size="148" letter-spacing="2" fill="#F4F4F6">ZAIQ</text>
+    <rect x="56" y="222" width="330" height="8" fill="url(#accent)" stroke="#000000" stroke-width="2"/>
+  </g>
+
+  <!-- Подзаголовок -->
+  <text x="56" y="278" font-family="'Segoe UI', Arial, sans-serif" font-size="30" font-weight="700" fill="#F4F4F6">Обход DPI для Windows</text>
+  <text x="56" y="308" font-family="'Segoe UI', Arial, sans-serif" font-size="16.5" fill="#A1A1AA">Профили стратегий · Автоподбор · DNS-обход DoH/NRPT · Telegram-прокси · TikTok в один клик</text>
+
+  <!-- Чипы возможностей -->
+  <g font-family="Consolas, 'Cascadia Mono', 'Courier New', monospace" font-size="12" font-weight="700" letter-spacing="0.6">
+    <g transform="translate(56 332)">
+      <rect width="112" height="32" rx="3" fill="#16161A" stroke="#27272A" stroke-width="1.5"/>
+      <rect x="10" y="12" width="8" height="8" fill="#9D6BFF"/>
+      <text x="26" y="21" fill="#E4E4E7">AUTO-HEAL</text>
+    </g>
+    <g transform="translate(178 332)">
+      <rect width="164" height="32" rx="3" fill="#16161A" stroke="#27272A" stroke-width="1.5"/>
+      <rect x="10" y="12" width="8" height="8" fill="#7DD3FC"/>
+      <text x="26" y="21" fill="#E4E4E7">NETWORK DOCTOR</text>
+    </g>
+    <g transform="translate(352 332)">
+      <rect width="122" height="32" rx="3" fill="#16161A" stroke="#27272A" stroke-width="1.5"/>
+      <rect x="10" y="12" width="8" height="8" fill="#C084FC"/>
+      <text x="26" y="21" fill="#E4E4E7">TRAY-ONLY</text>
+    </g>
+    <g transform="translate(484 332)">
+      <rect width="124" height="32" rx="3" fill="#16161A" stroke="#27272A" stroke-width="1.5"/>
+      <rect x="10" y="12" width="8" height="8" fill="#22C55E"/>
+      <text x="26" y="21" fill="#E4E4E7">34 СЕРВИСА</text>
+    </g>
+    <g transform="translate(618 332)">
+      <rect width="104" height="32" rx="3" fill="#16161A" stroke="#27272A" stroke-width="1.5"/>
+      <rect x="10" y="12" width="8" height="8" fill="#F59E0B"/>
+      <text x="26" y="21" fill="#E4E4E7">3 ТЕМЫ</text>
+    </g>
+  </g>
+
+  <!-- Мокап окна приложения -->
+  <g transform="translate(826 54)">
+    <!-- тень -->
+    <rect x="10" y="10" width="398" height="292" rx="6" fill="#000000"/>
+    <!-- корпус -->
+    <rect width="398" height="292" rx="6" fill="#16161A" stroke="#27272A" stroke-width="2"/>
+
+    <!-- шапка -->
+    <path d="M 6 1 H 392 Q 397 1 397 6 V 40 H 1 V 6 Q 1 1 6 1 Z" fill="#9D6BFF" stroke="#27272A" stroke-width="2"/>
+    <rect x="16" y="14" width="14" height="14" rx="2" fill="#0E0E10" stroke="#000000" stroke-width="1.5"/>
+    <text x="40" y="26" font-family="'Segoe UI', Arial, sans-serif" font-size="13" font-weight="800" fill="#0E0E10" letter-spacing="1">ZAIQ</text>
+    <rect x="338" y="14" width="44" height="14" rx="2" fill="#0E0E10"/>
+    <circle cx="318" cy="21" r="3.5" fill="#0E0E10"/>
+
+    <!-- радар и кнопка питания -->
+    <g transform="translate(58 112)">
+      <circle r="58" fill="none" stroke="#9D6BFF" stroke-opacity="0.22" stroke-width="2"/>
+      <circle r="44" fill="none" stroke="#9D6BFF" stroke-opacity="0.45" stroke-width="2"/>
+      <rect x="-10" y="-10" width="96" height="96" rx="5" fill="#000000" transform="translate(4 4)"/>
+      <rect x="-10" y="-10" width="96" height="96" rx="5" fill="#9D6BFF" stroke="#000000" stroke-width="2.5"/>
+      <g transform="translate(38 38)" fill="none" stroke="#0E0E10" stroke-width="6" stroke-linecap="round">
+        <path d="M -8 -16 A 20 20 0 1 0 8 -16"/>
+        <path d="M 0 -8 V 4"/>
+      </g>
+    </g>
+
+    <!-- статус -->
+    <rect x="146" y="70" width="116" height="24" rx="3" fill="#9D6BFF" fill-opacity="0.16" stroke="#9D6BFF" stroke-width="1.5"/>
+    <circle cx="160" cy="82" r="4" fill="#9D6BFF"/>
+    <text x="170" y="86.5" font-family="Consolas, 'Courier New', monospace" font-size="10.5" font-weight="700" fill="#E9DDFF" letter-spacing="1">DPI АКТИВЕН</text>
+
+    <text x="146" y="124" font-family="'Segoe UI', Arial, sans-serif" font-size="23" font-weight="800" fill="#F4F4F6">Защита включена</text>
+    <text x="146" y="146" font-family="Consolas, 'Courier New', monospace" font-size="11.5" fill="#A1A1AA">Aurora · 00:47:12</text>
+
+    <!-- пинг и спарклайн -->
+    <rect x="146" y="162" width="232" height="42" rx="3" fill="#0E0E10" stroke="#27272A" stroke-width="1.5"/>
+    <text x="158" y="181" font-family="Consolas, 'Courier New', monospace" font-size="9" font-weight="700" fill="#71717A" letter-spacing="1.2">БЫСТРЫЙ ПИНГ</text>
+    <text x="158" y="196" font-family="Consolas, 'Courier New', monospace" font-size="13" font-weight="700" fill="#F4F4F6">282 ms</text>
+    <path d="M 290 187 L 303 179 L 316 182 L 329 174 L 342 184 L 355 177 L 366 180" fill="none" stroke="url(#accent)" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+    <circle cx="366" cy="180" r="2.8" fill="#7DD3FC"/>
+
+    <!-- плитки сервисов -->
+    <g transform="translate(146 216)">
+      <rect width="36" height="36" rx="3" fill="#181717" stroke="#27272A" stroke-width="1.5"/>
+      <rect x="42" y="0" width="36" height="36" rx="3" fill="#5865F2" stroke="#27272A" stroke-width="1.5"/>
+      <rect x="84" y="0" width="36" height="36" rx="3" fill="#00C4CC" stroke="#27272A" stroke-width="1.5"/>
+      <rect x="126" y="0" width="36" height="36" rx="3" fill="#FF0000" stroke="#27272A" stroke-width="1.5"/>
+      <rect x="168" y="0" width="36" height="36" rx="3" fill="#25D366" stroke="#27272A" stroke-width="1.5"/>
+      <rect x="210" y="0" width="36" height="36" rx="3" fill="#FF4500" stroke="#27272A" stroke-width="1.5"/>
+      <g fill="#F4F4F6" font-family="'Segoe UI', Arial, sans-serif" font-size="15" font-weight="900" text-anchor="middle">
+        <text x="18" y="24">G</text>
+        <text x="60" y="24">D</text>
+        <text x="102" y="24">C</text>
+        <text x="144" y="24">Y</text>
+        <text x="186" y="24">W</text>
+        <text x="228" y="24">R</text>
+      </g>
+    </g>
+
+    <!-- нижняя полоса -->
+    <rect x="16" y="264" width="366" height="1.5" fill="#27272A"/>
+    <text x="16" y="282" font-family="Consolas, 'Courier New', monospace" font-size="9.5" fill="#71717A" letter-spacing="0.8">34 СЕРВИСА · 63 ЦЕЛИ · 24 ПРОФИЛЯ</text>
+    <rect x="316" y="271" width="66" height="14" rx="2" fill="#9D6BFF" fill-opacity="0.2" stroke="#9D6BFF" stroke-width="1"/>
+    <text x="349" y="281" font-family="Consolas, 'Courier New', monospace" font-size="8.5" font-weight="700" fill="#E9DDFF" text-anchor="middle">AUTO-HEAL</text>
+  </g>
+</svg>

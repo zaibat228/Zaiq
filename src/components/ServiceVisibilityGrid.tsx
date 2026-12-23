@@ -1,4 +1,5 @@
 import type { ServiceCategoryVisual } from "../lib/services";
+import { ServiceIcon } from "./ServiceIcon";
 
 interface ServiceVisibilityGridProps {
   categories: readonly ServiceCategoryVisual[];
@@ -40,33 +41,29 @@ export function ServiceVisibilityGrid({
       {categories.map((service) => {
         const enabled = !disabledSet.has(service.id);
         const lastEnabled = enabled && enabledCount <= 1;
-        const Icon = service.icon;
         return (
           <div
             key={service.id}
-            className={`flex items-center justify-between gap-3 rounded-xl border px-3 py-2 transition-colors duration-200 ${
+            className={`flex items-center justify-between gap-3 rounded-[3px] border-[1.5px] px-3 py-2 transition-colors duration-150 ${
               enabled
-                ? "border-white/[0.07] bg-white/[0.025] hover:border-white/[0.12]"
-                : "border-white/[0.04] bg-transparent"
+                ? "border-line bg-surface2 hover:border-accent"
+                : "border-line bg-bg-deep"
             }`}
           >
             <div className="flex min-w-0 items-center gap-2.5">
-              <span
-                className={`flex size-8 shrink-0 items-center justify-center rounded-lg border transition-opacity duration-200 ${service.badge} ${
-                  enabled ? "" : "opacity-35"
-                }`}
-              >
-                <Icon className="size-[15px]" strokeWidth={1.9} aria-hidden />
-              </span>
+              <ServiceIcon
+                icon={service.icon}
+                className={`size-8 transition-opacity duration-150 ${enabled ? "" : "opacity-35"}`}
+              />
               <div className="min-w-0">
                 <p
-                  className={`truncate text-[13px] font-medium transition-colors ${
-                    enabled ? "text-slate-100" : "text-slate-500"
+                  className={`truncate text-[13px] font-semibold transition-colors ${
+                    enabled ? "text-ink" : "text-faint"
                   }`}
                 >
                   {service.label}
                 </p>
-                <p className="truncate text-[11px] text-slate-500" title={service.description}>
+                <p className="truncate text-[11px] text-muted" title={service.description}>
                   {service.description}
                 </p>
               </div>
@@ -83,19 +80,12 @@ export function ServiceVisibilityGrid({
                     ? "Выключить сервис"
                     : "Включить сервис"
               }
+              data-on={enabled ? "true" : "false"}
               disabled={busy || lastEnabled}
               onClick={() => toggle(service.id)}
-              className={`relative h-6 w-11 shrink-0 rounded-full border transition duration-200 disabled:cursor-not-allowed disabled:opacity-60 ${
-                enabled
-                  ? "border-[#34d399]/50 bg-[#34d399]/25"
-                  : "border-white/15 bg-white/[0.04]"
-              }`}
+              className="brutal-switch"
             >
-              <span
-                className={`absolute top-0.5 size-4 rounded-full transition-all duration-200 ${
-                  enabled ? "left-[22px] bg-[#34d399]" : "left-0.5 bg-slate-400"
-                }`}
-              />
+              <span aria-hidden />
             </button>
           </div>
         );

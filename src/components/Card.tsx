@@ -8,19 +8,22 @@ interface CardProps {
   className?: string;
 }
 
-/** Стеклянная Bento-карточка с тонкой обводкой и верхним бликом. */
+/** Нео-брутальная карточка: чёрная обводка, жёсткая тень и фиолетовый маркер заголовка. */
 export function Card({ title, subtitle, actions, children, className = "" }: CardProps) {
   return (
-    <section className={`glass-card relative rounded-[22px] p-5 ${className}`}>
+    <section className={`brutal-card relative rounded-[4px] p-5 ${className}`}>
       {(title || actions) && (
-        <header className="relative mb-4 flex items-start justify-between gap-3">
-          <div className="min-w-0">
+        <header className="mb-4 flex flex-wrap items-start justify-between gap-x-3 gap-y-2.5 border-b-[1.5px] border-line pb-3">
+          <div className="min-w-0 flex-1 basis-[180px]">
             {title && (
-              <h2 className="font-display text-[15px] font-semibold tracking-tight text-slate-50">{title}</h2>
+              <h2 className="flex items-center gap-2 font-display text-[14px] leading-tight font-bold tracking-[-0.01em] text-ink">
+                <span className="size-2.5 shrink-0 border-[1.5px] border-strong bg-accent" aria-hidden />
+                <span>{title}</span>
+              </h2>
             )}
-            {subtitle && <p className="mt-1 text-[12px] leading-relaxed text-slate-500">{subtitle}</p>}
+            {subtitle && <p className="mt-1.5 text-[12px] leading-relaxed text-muted">{subtitle}</p>}
           </div>
-          {actions && <div className="shrink-0">{actions}</div>}
+          {actions && <div className="ml-auto shrink-0">{actions}</div>}
         </header>
       )}
       {children}

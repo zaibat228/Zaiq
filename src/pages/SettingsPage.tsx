@@ -35,6 +35,8 @@ interface BaseDraft {
   autoStartEngine: boolean;
   healthTimeoutSec: number;
   dnsBypass: boolean;
+  autoHeal: boolean;
+  reduceMotion: boolean;
   disabledCategories: string[];
 }
 
@@ -46,8 +48,9 @@ interface AutoDraft {
   cooldownMin: number;
 }
 
-const inputClass =
-  "w-full rounded-lg border border-white/10 bg-[#0b0f15] px-3 py-2 text-[15px] text-slate-200 outline-none transition focus:border-[#34d399]/40";
+const inputClass = "w-full px-3 py-2 text-[14px]";
+const FIELD_LABEL =
+  "mb-1.5 flex items-center gap-1.5 font-mono text-[10px] font-bold tracking-[0.12em] text-muted uppercase";
 
 function errorMessage(error: unknown): string {
   return error instanceof Error ? error.message : String(error);
@@ -62,6 +65,8 @@ function toBaseDraft(settings: ZaiqSettings): BaseDraft {
     autoStartEngine: settings.autoStartEngine,
     healthTimeoutSec: Math.round(settings.healthTimeoutMs / 1000),
     dnsBypass: settings.dnsBypass,
+    autoHeal: settings.autoHeal,
+    reduceMotion: settings.reduceMotion,
     disabledCategories: [...settings.disabledCategories],
   };
 }
@@ -97,20 +102,11 @@ function Toggle({
       role="switch"
       aria-checked={checked}
       disabled={disabled}
+      data-on={checked ? "true" : "false"}
       onClick={() => onChange(!checked)}
-      className={`relative h-6 w-11 shrink-0 rounded-full border transition disabled:opacity-50 ${
-        checked
-          ? "border-[#34d399]/50 bg-[#34d399]/25"
-          : "border-white/15 bg-white/[0.04]"
-      }`}
+      className="brutal-switch"
     >
-      <span
-        className={`absolute top-0.5 size-4 rounded-full transition-all ${
-          checked
-            ? "left-[22px] bg-[#34d399]"
-            : "left-0.5 bg-slate-400"
-        }`}
-      />
+      <span aria-hidden />
     </button>
   );
 }
@@ -127,10 +123,10 @@ function ToggleRow({
   onChange: (value: boolean) => void;
 }) {
   return (
-    <div className="flex items-start justify-between gap-4 border-b border-white/5 py-3 last:border-0 last:pb-0">
+    <div className="flex items-start justify-between gap-4 border-b-[1.5px] border-line py-3 last:border-0 last:pb-0">
       <div>
-        <p className="text-[15px] text-slate-200">{label}</p>
-        <p className="mt-0.5 text-[12px] leading-relaxed text-slate-500">{description}</p>
+        <p className="text-[13.5px] font-semibold text-ink">{label}</p>
+        <p className="mt-0.5 text-[12px] leading-relaxed text-muted">{description}</p>
       </div>
       <Toggle checked={checked} onChange={onChange} />
     </div>
@@ -208,6 +204,8 @@ export function SettingsPage() {
         autoStartEngine: draft.autoStartEngine,
         healthTimeoutMs: Math.min(30000, Math.max(1000, Math.round(draft.healthTimeoutSec * 1000))),
         dnsBypass: draft.dnsBypass,
+        autoHeal: draft.autoHeal,
+        reduceMotion: draft.reduceMotion,
         disabledCategories: draft.disabledCategories,
       });
       setSettings(saved);
@@ -300,6 +298,8 @@ export function SettingsPage() {
       draft.autoStartEngine !== settings.autoStartEngine ||
       draft.healthTimeoutSec !== Math.round(settings.healthTimeoutMs / 1000) ||
       draft.dnsBypass !== settings.dnsBypass ||
+      draft.autoHeal !== settings.autoHeal ||
+      draft.reduceMotion !== settings.reduceMotion ||
       !sameStringSet(draft.disabledCategories, settings.disabledCategories));
 
   const autoDirty =
@@ -323,24 +323,26 @@ export function SettingsPage() {
   return (
     <div className="flex flex-col gap-5">
       {error && (
-        <div className="flex items-start gap-3 rounded-xl border border-rose-400/30 bg-rose-500/10 px-4 py-3 text-[15px] text-rose-200">
+        <div className="brutal-panel flex items-start gap-3 border-danger bg-danger-soft px-4 py-3 text-[13.5px] text-danger">
           <XCircle className="mt-0.5 size-4 shrink-0" aria-hidden />
           <span>{error}</span>
         </div>
       )}
       {notice && (
-        <div className="flex items-start gap-3 rounded-xl border border-[#34d399]/30 bg-[#34d399]/10 px-4 py-3 text-[15px] text-[#b5ffd4]">
-          <CheckCircle2 className="mt-0.5 size-4 shrink-0 text-[#34d399]" aria-hidden />
+        <div className="brutal-panel flex items-start gap-3 border-accent bg-accent-soft px-4 py-3 text-[13.5px] text-soft">
+          <CheckCircle2 className="mt-0.5 size-4 shrink-0 text-accent" aria-hidden />
           <span>{notice}</span>
         </div>
       )}
 
-      <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-white/10 bg-[#11161F] px-4 py-3">
+      <div className="brutal-panel-strong flex flex-wrap items-center justify-between gap-3 bg-surface px-4 py-3">
         <div className="flex items-center gap-2.5">
-          <Settings2 className="size-4 text-[#34d399]" aria-hidden />
+          <span className="service-icon size-9">
+            <Settings2 className="size-4" aria-hidden />
+          </span>
           <div>
-            <p className="text-[15px] font-medium text-slate-100">Настройки приложения</p>
-            <p className="text-[12px] text-slate-500">
+            <p className="text-[14px] font-bold text-ink">Настройки приложения</p>
+            <p className="text-[12px] text-muted">
               {dirty ? "Есть несохранённые изменения" : "Все изменения сохранены"}
             </p>
           </div>
@@ -349,7 +351,7 @@ export function SettingsPage() {
           type="button"
           onClick={() => void saveBase()}
           disabled={busy !== null || !dirty}
-          className="inline-flex items-center gap-2 rounded-lg bg-[#34d399] px-4 py-2 text-[13px] font-semibold text-[#04120a] transition hover:bg-[#6ee7b7] disabled:opacity-40"
+          className="btn-brutal btn-accent h-9 px-4 text-[13px]"
         >
           {busy === "save" ? (
             <Loader2 className="size-3.5 animate-spin" aria-hidden />
@@ -363,12 +365,12 @@ export function SettingsPage() {
       <div className="grid gap-5 lg:grid-cols-2">
         <Card title="Поведение окна" subtitle="Трей, закрытие и автозапуск">
           {draft === null ? (
-            <p className="text-[15px] text-slate-500">Загрузка…</p>
+            <p className="text-[14px] text-muted">Загрузка…</p>
           ) : (
             <div>
               <ToggleRow
                 label="Сворачивать в трей"
-                description="Кнопка сворачивания прячет окно в системный трей."
+                description="Кнопка сворачивания закрывает окно и освобождает память — Zaiq остаётся лёгким процессом в трее."
                 checked={draft.minimizeToTray}
                 onChange={(value) =>
                   setDraft((current) => (current ? { ...current, minimizeToTray: value } : current))
@@ -376,7 +378,7 @@ export function SettingsPage() {
               />
               <ToggleRow
                 label="Закрывать в трей"
-                description="Крестик в заголовке скрывает окно, не завершая работу Zaiq."
+                description="Крестик в заголовке закрывает окно, не завершая работу Zaiq; обход DPI продолжает работать."
                 checked={draft.closeToTray}
                 onChange={(value) =>
                   setDraft((current) => (current ? { ...current, closeToTray: value } : current))
@@ -398,8 +400,8 @@ export function SettingsPage() {
                   setDraft((current) => (current ? { ...current, autoStartEngine: value } : current))
                 }
               />
-              <p className="mt-3 flex items-start gap-1.5 text-[12px] leading-relaxed text-slate-500">
-                <Power className="mt-0.5 size-3.5 shrink-0" aria-hidden />
+              <p className="mt-3 flex items-start gap-1.5 text-[12px] leading-relaxed text-muted">
+                <Power className="mt-0.5 size-3.5 shrink-0 text-accent" aria-hidden />
                 Если окно скрыто, приложение остаётся в трее и продолжает управлять профилем.
               </p>
             </div>
@@ -408,12 +410,12 @@ export function SettingsPage() {
 
         <Card title="Движок и таймауты" subtitle="Профиль по умолчанию и проверка сети">
           {draft === null ? (
-            <p className="text-[15px] text-slate-500">Загрузка…</p>
+            <p className="text-[14px] text-muted">Загрузка…</p>
           ) : (
             <div className="space-y-4">
               <label className="block">
-                <span className="mb-1.5 flex items-center gap-1.5 text-[12px] uppercase tracking-wide text-slate-500">
-                  <Cpu className="size-3.5" aria-hidden />
+                <span className={FIELD_LABEL}>
+                  <Cpu className="size-3.5 text-accent" aria-hidden />
                   Движок по умолчанию
                 </span>
                 <select
@@ -447,8 +449,8 @@ export function SettingsPage() {
               </label>
 
               <label className="block">
-                <span className="mb-1.5 flex items-center gap-1.5 text-[12px] uppercase tracking-wide text-slate-500">
-                  <Timer className="size-3.5" aria-hidden />
+                <span className={FIELD_LABEL}>
+                  <Timer className="size-3.5 text-accent" aria-hidden />
                   Таймаут проверки целей, сек
                 </span>
                 <input
@@ -465,7 +467,7 @@ export function SettingsPage() {
                   }
                   className={inputClass}
                 />
-                <span className="mt-1 block text-[12px] text-slate-500">
+                <span className="mt-1 block text-[12px] text-muted">
                   Применяется к проверке целей и тесту «что отвалилось».
                 </span>
               </label>
@@ -479,7 +481,7 @@ export function SettingsPage() {
                 }
               />
 
-              <div className="rounded-xl border border-white/5 bg-white/[0.02] p-3 text-[12px] leading-relaxed text-slate-500">
+              <div className="brutal-inset p-3 text-[12px] leading-relaxed text-muted">
                 Выбранный профиль запускается с Главной и из трея. Смена профиля не перезапускает
                 текущий процесс до следующего включения.
               </div>
@@ -489,18 +491,46 @@ export function SettingsPage() {
       </div>
 
       <Card
+        title="Самовосстановление и анимации"
+        subtitle="Auto-Heal, фоновые эффекты и экономия ресурсов"
+      >
+        {draft === null ? (
+          <p className="text-[14px] text-muted">Загрузка…</p>
+        ) : (
+          <div>
+            <ToggleRow
+              label="Auto-Heal (самовосстановление обхода)"
+              description="Каждые 6 минут проверяет контрольные URL. Если текущий профиль перестал работать, Zaiq сам перезапускает обход или переключается на следующую рабочую стратегию из кэша автоподбора и присылает тихое уведомление в трей."
+              checked={draft.autoHeal}
+              onChange={(value) =>
+                setDraft((current) => (current ? { ...current, autoHeal: value } : current))
+              }
+            />
+            <ToggleRow
+              label="Упростить анимации / Экономия ресурсов"
+              description="Отключает фоновые пульсации, shimmer, радарные волны и плавные переходы. Учитывается также системная настройка Windows «Уменьшение движения»."
+              checked={draft.reduceMotion}
+              onChange={(value) =>
+                setDraft((current) => (current ? { ...current, reduceMotion: value } : current))
+              }
+            />
+          </div>
+        )}
+      </Card>
+
+      <Card
         title="Сервисы на главной"
         subtitle="Какие плитки показывать и проверять"
         actions={
           draft === null ? undefined : (
-            <span className="rounded-full border border-white/10 bg-white/[0.03] px-2.5 py-1 text-[12px] text-slate-300">
+            <span className="brutal-badge">
               Включено {enabledServicesCount} из {categories.length}
             </span>
           )
         }
       >
         {draft === null ? (
-          <p className="text-[15px] text-slate-500">Загрузка…</p>
+          <p className="text-[14px] text-muted">Загрузка…</p>
         ) : (
           <div className="space-y-3">
             <ServiceVisibilityGrid
@@ -512,7 +542,7 @@ export function SettingsPage() {
               busy={busy !== null}
               columns="three"
             />
-            <p className="text-[12px] leading-relaxed text-slate-500">
+            <p className="text-[12px] leading-relaxed text-muted">
               Выключенные сервисы не показываются на главной и не проверяются в диагностике, истории и
               авто-реакции. Их домены исключаются из активных списков движка и DNS-обхода — трафик
               идёт напрямую, мимо Zaiq; при запущенном движке он перезапустится. Нажмите «Сохранить»
@@ -526,19 +556,13 @@ export function SettingsPage() {
         title="Авто-реакция"
         subtitle="Опционально: следить за сетью и реагировать на падения"
         actions={
-          <span
-            className={`rounded-full border px-2.5 py-1 text-[12px] ${
-              autoState?.running
-                ? "border-[#34d399]/30 bg-[#34d399]/10 text-[#34d399]"
-                : "border-white/10 bg-white/[0.03] text-slate-400"
-            }`}
-          >
+          <span className={`brutal-badge ${autoState?.running ? "brutal-badge-accent" : ""}`}>
             {autoState?.running ? "активна" : "выключена"}
           </span>
         }
       >
         {autoDraft === null || autoState === null ? (
-          <p className="text-[15px] text-slate-500">Загрузка…</p>
+          <p className="text-[14px] text-muted">Загрузка…</p>
         ) : (
           <div className="space-y-4">
             <ToggleRow
@@ -552,9 +576,7 @@ export function SettingsPage() {
 
             <div className="grid gap-3 sm:grid-cols-2">
               <label className="block">
-                <span className="mb-1.5 block text-[12px] uppercase tracking-wide text-slate-500">
-                  Интервал проверки, сек
-                </span>
+                <span className={FIELD_LABEL}>Интервал проверки, сек</span>
                 <input
                   type="number"
                   min={5}
@@ -570,9 +592,7 @@ export function SettingsPage() {
               </label>
 
               <label className="block">
-                <span className="mb-1.5 block text-[12px] uppercase tracking-wide text-slate-500">
-                  Порог неудач подряд
-                </span>
+                <span className={FIELD_LABEL}>Порог неудач подряд</span>
                 <input
                   type="number"
                   min={1}
@@ -590,9 +610,7 @@ export function SettingsPage() {
               </label>
 
               <label className="block">
-                <span className="mb-1.5 block text-[12px] uppercase tracking-wide text-slate-500">
-                  Действие
-                </span>
+                <span className={FIELD_LABEL}>Действие</span>
                 <select
                   value={autoDraft.action}
                   onChange={(event) =>
@@ -611,9 +629,7 @@ export function SettingsPage() {
               </label>
 
               <label className="block">
-                <span className="mb-1.5 block text-[12px] uppercase tracking-wide text-slate-500">
-                  Пауза между реакциями, мин
-                </span>
+                <span className={FIELD_LABEL}>Пауза между реакциями, мин</span>
                 <input
                   type="number"
                   min={1}
@@ -629,18 +645,18 @@ export function SettingsPage() {
               </label>
             </div>
 
-            <div className="grid gap-2 rounded-xl border border-white/5 bg-white/[0.02] p-3 text-[12px] text-slate-400 sm:grid-cols-2">
+            <div className="brutal-inset grid gap-2 p-3 text-[12px] text-muted sm:grid-cols-2">
               <p>
                 Последняя проверка:{" "}
-                <span className="text-slate-300">{formatDate(autoState.lastCheckAt ?? "")}</span>
+                <span className="font-semibold text-soft">{formatDate(autoState.lastCheckAt ?? "")}</span>
               </p>
               <p>
                 Неудач подряд:{" "}
-                <span className="text-slate-300">{autoState.consecutiveFailures}</span>
+                <span className="font-mono font-semibold text-soft">{autoState.consecutiveFailures}</span>
               </p>
               <p className="sm:col-span-2">
                 Последнее действие:{" "}
-                <span className="text-slate-300">
+                <span className="font-semibold text-soft">
                   {autoState.lastActionAt === null
                     ? "не выполнялось"
                     : `${formatDate(autoState.lastActionAt)}${autoState.lastAction ? ` — ${autoState.lastAction}` : ""}`}
@@ -650,25 +666,21 @@ export function SettingsPage() {
 
             {autoReport && (
               <div className="flex flex-wrap items-center gap-2 text-[12px]">
-                <span className="inline-flex items-center gap-1.5 rounded-full border border-white/10 bg-white/[0.03] px-2.5 py-1 text-slate-300">
+                <span className="brutal-badge">
                   <Activity className="size-3.5" aria-hidden />
                   Проверено: {autoReport.total}
                 </span>
-                <span className="rounded-full border border-[#34d399]/30 bg-[#34d399]/10 px-2.5 py-1 text-[#34d399]">
-                  Доступно: {autoReport.passed}
-                </span>
-                <span className="rounded-full border border-rose-400/30 bg-rose-500/10 px-2.5 py-1 text-rose-200">
-                  Проблем: {autoReport.failed}
-                </span>
+                <span className="brutal-badge brutal-badge-accent">Доступно: {autoReport.passed}</span>
+                <span className="brutal-badge brutal-badge-danger">Проблем: {autoReport.failed}</span>
               </div>
             )}
 
-            <div className="flex flex-wrap items-center gap-2 border-t border-white/5 pt-3">
+            <div className="flex flex-wrap items-center gap-2 border-t-[1.5px] border-line pt-3">
               <button
                 type="button"
                 onClick={() => void applyAuto()}
                 disabled={busy !== null || !autoDirty}
-                className="inline-flex items-center gap-1.5 rounded-lg bg-[#34d399] px-3 py-2 text-[13px] font-semibold text-[#04120a] transition hover:bg-[#6ee7b7] disabled:opacity-40"
+                className="btn-brutal btn-accent h-9 px-3 text-[13px]"
               >
                 {busy === "auto" ? (
                   <Loader2 className="size-3.5 animate-spin" aria-hidden />
@@ -681,12 +693,12 @@ export function SettingsPage() {
                 type="button"
                 onClick={() => void checkAutoNow()}
                 disabled={busy !== null}
-                className="inline-flex items-center gap-1.5 rounded-lg border border-white/10 bg-white/[0.04] px-3 py-2 text-[13px] font-medium text-slate-200 transition hover:border-[#34d399]/40 hover:text-[#34d399] disabled:opacity-60"
+                className="btn-brutal h-9 px-3 text-[13px]"
               >
                 {busy === "check" ? (
-                  <Loader2 className="size-3.5 animate-spin" aria-hidden />
+                  <Loader2 className="size-3.5 animate-spin text-accent" aria-hidden />
                 ) : (
-                  <Play className="size-3.5" aria-hidden />
+                  <Play className="size-3.5 text-accent" aria-hidden />
                 )}
                 Проверить сейчас
               </button>
@@ -697,15 +709,15 @@ export function SettingsPage() {
 
       <Card title="Быстрый доступ" subtitle="Ярлык на рабочем столе и аварийная горячая клавиша">
         <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-          <div className="space-y-1.5 text-[12px] leading-relaxed text-slate-500">
+          <div className="space-y-1.5 text-[12px] leading-relaxed text-muted">
             <p>
-              Ярлык <span className="text-slate-300">Zaiq</span> создаётся на рабочем столе с
+              Ярлык <span className="font-semibold text-soft">Zaiq</span> создаётся на рабочем столе с
               фирменной иконкой. Если ярлык уже существует, он будет обновлён.
             </p>
             <p>
               {appInfo?.emergencyHotkey && appInfo.emergencyHotkey !== "не зарегистрирована" ? (
                 <>
-                  <span className="rounded border border-white/10 bg-white/[0.04] px-1.5 py-0.5 font-mono text-[11px] text-slate-300">
+                  <span className="rounded-[2px] border-[1.5px] border-line bg-surface2 px-1.5 py-0.5 font-mono text-[11px] font-bold text-soft">
                     {appInfo.emergencyHotkey}
                   </span>{" "}
                   — мгновенная остановка сетевого движка из любого приложения.
@@ -719,12 +731,12 @@ export function SettingsPage() {
             type="button"
             onClick={() => void createShortcut()}
             disabled={busy !== null}
-            className="inline-flex shrink-0 items-center justify-center gap-2 rounded-lg border border-white/10 bg-white/[0.04] px-3.5 py-2 text-[13px] font-medium text-slate-200 transition hover:border-[#34d399]/40 hover:text-[#34d399] disabled:opacity-50"
+            className="btn-brutal h-9 shrink-0 px-3.5 text-[13px]"
           >
             {busy === "shortcut" ? (
-              <Loader2 className="size-3.5 animate-spin" aria-hidden />
+              <Loader2 className="size-3.5 animate-spin text-accent" aria-hidden />
             ) : (
-              <Link2 className="size-3.5" aria-hidden />
+              <Link2 className="size-3.5 text-accent" aria-hidden />
             )}
             Создать ярлык
           </button>

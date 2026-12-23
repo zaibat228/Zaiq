@@ -1,9 +1,9 @@
 {
   "name": "zaiq",
-  "version": "0.7.1",
+  "version": "1.0.0",
   "private": true,
   "author": "Andrey Morozov (andmz)",
-  "description": "Zaiq — графический менеджер сетевых профилей и обхода DPI для Windows: автоподбор стратегий, DNS-обход через DoH/NRPT и встроенный прокси TGzaiqfix для Telegram.",
+  "description": "Zaiq — обход DPI для Windows: 24 профиля стратегий, автоподбор, DNS-обход DoH/NRPT, Auto-Heal, Network Doctor, автообновления, 3 темы и встроенный прокси TGzaiqfix для Telegram.",
   "main": "dist/electron/electron/main.js",
   "scripts": {
     "dev": "vite",
@@ -16,12 +16,14 @@
     "dist": "npm run build && electron-builder --win",
     "shortcut": "powershell -ExecutionPolicy Bypass -File tools/create-shortcut.ps1",
     "config:validate": "node tools/validate-config.mjs",
+    "config:manifest": "node tools/update-remote-manifest.mjs",
     "dist:ci": "npm run build && electron-builder --win --publish never"
   },
   "dependencies": {
     "lucide-react": "^0.468.0",
     "react": "^18.3.1",
-    "react-dom": "^18.3.1"
+    "react-dom": "^18.3.1",
+    "simple-icons": "^16.41.0"
   },
   "devDependencies": {
     "@tailwindcss/vite": "^4.0.0",
@@ -131,6 +133,9 @@
     "telegram",
     "instagram",
     "threads",
-    "x"
+    "x",
+    "auto-heal",
+    "network-doctor",
+    "dns-over-https"
   ]
 }
