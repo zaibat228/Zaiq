@@ -41,6 +41,15 @@ function sha256Hex(buffer: Buffer): string {
   return createHash("sha256").update(buffer).digest("hex");
 }
 
+/**
+ * Хеш текста с нормализованными переводами строк: локальные файлы на Windows
+ * могут быть с CRLF, а raw-файлы GitHub — с LF; содержимое при этом одинаковое.
+ */
+function sha256TextNormalized(buffer: Buffer): string {
+  const normalized = buffer.toString("utf8").replace(/\r\n/g, "\n");
+  return sha256Hex(Buffer.from(normalized, "utf8"));
+}
+
 function isAllowedFile(name: string): name is RemoteFileName {
   return (ALLOWED_FILES as readonly string[]).includes(name);
 }
@@ -202,8 +211,9 @@ export class RemoteConfigService {
           const targetPath = path.join(this.cacheDir, name);
           const localPath = path.join(this.projectRoot, "config", name);
           if (existsSync(localPath)) {
-            const localDigest = sha256Hex(await readFile(localPath));
-            if (localDigest === digest) {
+            const localDigest = sha256TextNormalized(await readFile(localPath));
+            const remoteDigest = sha256TextNormalized(buffer);
+            if (localDigest === remoteDigest) {
               // Удалённая версия совпадает с локальной: кэш не нужен,
               // устаревшую удалённую копию убираем, чтобы не перекрывать config/.
               if (existsSync(targetPath)) await rm(targetPath, { force: true });

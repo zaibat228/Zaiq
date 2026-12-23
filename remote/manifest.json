@@ -1,11 +1,11 @@
 {
   "version": 1,
-  "generatedAt": "2026-12-23T00:00:00.000Z",
+  "generatedAt": "2026-12-23T11:44:38.274Z",
   "files": {
     "presets.json": {
       "url": "https://raw.githubusercontent.com/zaibat228/Zaiq/main/config/presets.json",
-      "sha256": "3f713b14a71566a18aea45002eec0de5503b166a8d975b5541e4631c620f1609",
-      "size": 246012
+      "sha256": "6583fe7a853277b1e37a84d9b9802fb68c191db9360859e4268042eb8a1559b6",
+      "size": 239883
     },
     "targets.json": {
       "url": "https://raw.githubusercontent.com/zaibat228/Zaiq/main/config/targets.json",
