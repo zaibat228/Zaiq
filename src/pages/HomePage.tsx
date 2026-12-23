@@ -17,7 +17,6 @@ import {
 import { AvailabilityHistory } from "../components/AvailabilityHistory";
 import { Card } from "../components/Card";
 import { BrandGlyph, ServiceIcon } from "../components/ServiceIcon";
-import { ServicesModal } from "../components/ServicesModal";
 import { useToast } from "../components/Toast";
 import { useEngine } from "../lib/engine";
 import { formatUptime } from "../lib/format";
@@ -34,6 +33,7 @@ import type {
 
 interface HomePageProps {
   onNavigate: (target: NavTarget) => void;
+  onOpenServices: () => void;
 }
 
 interface ServiceChip {
@@ -311,7 +311,7 @@ function ServiceTile({
   );
 }
 
-export function HomePage({ onNavigate }: HomePageProps) {
+export function HomePage({ onNavigate, onOpenServices }: HomePageProps) {
   const api = window.zaiqAPI;
   const engine = useEngine();
   const toast = useToast();
@@ -321,9 +321,6 @@ export function HomePage({ onNavigate }: HomePageProps) {
   const [targets, setTargets] = useState<TargetsConfig | null>(null);
   const [checking, setChecking] = useState(false);
   const [restarting, setRestarting] = useState(false);
-  const [servicesOpen, setServicesOpen] = useState(false);
-  const [servicesBusy, setServicesBusy] = useState(false);
-  const [servicesOverride, setServicesOverride] = useState<string[] | null>(null);
   const [tiktok, setTiktok] = useState<TikTokState | null>(null);
   const [tiktokBusy, setTiktokBusy] = useState(false);
   const [autoHeal, setAutoHeal] = useState<AutoHealState | null>(null);
@@ -404,13 +401,7 @@ export function HomePage({ onNavigate }: HomePageProps) {
   const { status, settings, profiles, busy, active, selectedProfile } = engine;
   const state = status?.state ?? "stopped";
   const transitioning = state === "starting" || state === "stopping";
-  const serverDisabled = settings?.disabledCategories;
-  const disabledCategories = servicesOverride ?? serverDisabled ?? EMPTY_DISABLED;
-
-  // Когда настройки приходят из main-процесса, локальная optimistic-копия больше не нужна.
-  useEffect(() => {
-    setServicesOverride(null);
-  }, [serverDisabled]);
+  const disabledCategories = settings?.disabledCategories ?? EMPTY_DISABLED;
 
   const disabledSet = useMemo(() => new Set(disabledCategories), [disabledCategories]);
   const categories = useMemo(() => categoriesFromTargets(targets?.targets), [targets]);
@@ -563,20 +554,6 @@ export function HomePage({ onNavigate }: HomePageProps) {
       toast.push("info", `Профиль: ${name}`, state === "running" ? "Движок перезапущен с новым профилем" : undefined);
     } catch (error) {
       toast.push("error", "Не удалось сменить профиль", errorMessage(error));
-    }
-  }
-
-  async function updateDisabledCategories(next: string[]): Promise<void> {
-    if (servicesBusy) return;
-    setServicesOverride(next);
-    setServicesBusy(true);
-    try {
-      await api.settings.save({ disabledCategories: next });
-    } catch (error) {
-      setServicesOverride(null);
-      toast.push("error", "Не удалось сохранить сервисы", errorMessage(error));
-    } finally {
-      setServicesBusy(false);
     }
   }
 
@@ -986,7 +963,7 @@ export function HomePage({ onNavigate }: HomePageProps) {
           <div className="flex items-center gap-2">
             <button
               type="button"
-              onClick={() => setServicesOpen(true)}
+              onClick={onOpenServices}
               className="btn-brutal h-8 px-3 text-[12px]"
             >
               <SlidersHorizontal className="size-3.5 text-accent" aria-hidden />
@@ -1050,15 +1027,6 @@ export function HomePage({ onNavigate }: HomePageProps) {
           onClear={() => void clearHistory()}
         />
       </Card>
-
-      <ServicesModal
-        open={servicesOpen}
-        categories={categories}
-        disabled={disabledCategories}
-        busy={servicesBusy}
-        onChange={(next) => void updateDisabledCategories(next)}
-        onClose={() => setServicesOpen(false)}
-      />
     </div>
   );
 }

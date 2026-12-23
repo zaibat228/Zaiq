@@ -9,11 +9,11 @@ import {
   Power,
   Save,
   Settings2,
+  SlidersHorizontal,
   Timer,
   XCircle,
 } from "lucide-react";
 import { Card } from "../components/Card";
-import { ServiceVisibilityGrid } from "../components/ServiceVisibilityGrid";
 import { formatDate } from "../lib/format";
 import { categoriesFromTargets } from "../lib/services";
 import type {
@@ -133,7 +133,11 @@ function ToggleRow({
   );
 }
 
-export function SettingsPage() {
+interface SettingsPageProps {
+  onOpenServices?: () => void;
+}
+
+export function SettingsPage({ onOpenServices }: SettingsPageProps) {
   const api = window.zaiqAPI;
   const [settings, setSettings] = useState<ZaiqSettings | null>(null);
   const [draft, setDraft] = useState<BaseDraft | null>(null);
@@ -159,7 +163,11 @@ export function SettingsPage() {
     const unsubscribeSettings = api.settings.onChange((next) => {
       if (!mounted) return;
       setSettings(next);
-      setDraft((current) => (current === null ? toBaseDraft(next) : current));
+      setDraft((current) =>
+        current === null
+          ? toBaseDraft(next)
+          : { ...current, disabledCategories: [...next.disabledCategories] },
+      );
     });
 
     void Promise.all([
@@ -532,22 +540,21 @@ export function SettingsPage() {
         {draft === null ? (
           <p className="text-[14px] text-muted">Загрузка…</p>
         ) : (
-          <div className="space-y-3">
-            <ServiceVisibilityGrid
-              categories={categories}
-              disabled={draft.disabledCategories}
-              onChange={(next) =>
-                setDraft((current) => (current ? { ...current, disabledCategories: next } : current))
-              }
-              busy={busy !== null}
-              columns="three"
-            />
-            <p className="text-[12px] leading-relaxed text-muted">
-              Выключенные сервисы не показываются на главной и не проверяются в диагностике, истории и
+          <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+            <p className="max-w-2xl text-[12px] leading-relaxed text-muted">
+              Выключенные сервисы скрываются с Главной и не проверяются в диагностике, истории и
               авто-реакции. Их домены исключаются из активных списков движка и DNS-обхода — трафик
-              идёт напрямую, мимо Zaiq; при запущенном движке он перезапустится. Нажмите «Сохранить»
-              вверху, чтобы применить изменения.
+              идёт напрямую, мимо Zaiq. Изменения в окне настройки применяются сразу.
             </p>
+            <button
+              type="button"
+              onClick={onOpenServices}
+              disabled={onOpenServices === undefined}
+              className="btn-brutal h-9 shrink-0 px-3.5 text-[12.5px]"
+            >
+              <SlidersHorizontal className="size-3.5 text-accent" aria-hidden />
+              Настроить сервисы
+            </button>
           </div>
         )}
       </Card>

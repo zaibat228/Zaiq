@@ -526,10 +526,10 @@ function buildTrayMenu(services: Services, status: ProcessStatus): MenuItemConst
     },
     { type: "separator" },
     {
-      label: "Диагностика доступности",
+      label: "Диагностика (Network Doctor)",
       enabled: !trayBusy,
       click: () => {
-        sendTrayCommand(services, "open-doctor");
+        sendTrayCommand(services, "open-page:diagnostics");
       },
     },
     {
@@ -561,7 +561,10 @@ function buildTrayMenu(services: Services, status: ProcessStatus): MenuItemConst
         { label: "Главная", click: () => sendTrayCommand(services, "open-page:dashboard") },
         { label: "Профили", click: () => sendTrayCommand(services, "open-page:profiles") },
         { label: "Списки", click: () => sendTrayCommand(services, "open-page:lists") },
-        { label: "Система", click: () => sendTrayCommand(services, "open-page:system") },
+        { label: "Диагностика", click: () => sendTrayCommand(services, "open-page:diagnostics") },
+        { label: "Настройки", click: () => sendTrayCommand(services, "open-page:settings") },
+        { label: "Помощь", click: () => sendTrayCommand(services, "open-page:help") },
+        { label: "О приложении", click: () => sendTrayCommand(services, "open-page:about") },
       ],
     },
     { type: "separator" },

@@ -1,16 +1,19 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { CommandPalette } from "./components/CommandPalette";
-import { NetworkDoctorModal } from "./components/NetworkDoctorModal";
 import { Onboarding, ONBOARDING_KEY } from "./components/Onboarding";
+import { ServicesModalHost } from "./components/ServicesModalHost";
 import { Sidebar } from "./components/Sidebar";
 import { TitleBar } from "./components/TitleBar";
 import { ToastProvider, useToast } from "./components/Toast";
 import { EngineProvider, useEngine } from "./lib/engine";
-import { isSystemTab, type NavTarget, type PageId, type SystemTab } from "./lib/navigation";
+import { isPageId, type NavTarget, type PageId } from "./lib/navigation";
+import { AboutPage } from "./pages/AboutPage";
+import { DiagnosticsPage } from "./pages/DiagnosticsPage";
+import { HelpPage } from "./pages/HelpPage";
 import { HomePage } from "./pages/HomePage";
 import { ListsPage } from "./pages/ListsPage";
 import { ProfilesPage } from "./pages/ProfilesPage";
-import { SystemPage } from "./pages/SystemPage";
+import { SettingsPage } from "./pages/SettingsPage";
 import type { ProcessState } from "./types/zaiq";
 
 const PAGE_META: Record<PageId, { title: string; description?: string }> = {
@@ -23,22 +26,39 @@ const PAGE_META: Record<PageId, { title: string; description?: string }> = {
     title: "Списки",
     description: "Домены и IP-адреса, которые обрабатывает движок.",
   },
-  system: {
-    title: "Система",
-    description: "Диагностика, настройки, ответы на вопросы и сведения о приложении.",
+  diagnostics: {
+    title: "Диагностика",
+    description: "Network Doctor, доступность сервисов, проверка адреса, Telegram-прокси и журнал движка.",
+  },
+  settings: {
+    title: "Настройки",
+    description: "Поведение окна, движок, самовосстановление, сервисы и авто-реакция.",
+  },
+  help: {
+    title: "Помощь",
+    description: "Частые вопросы, решения проблем и связь с автором.",
+  },
+  about: {
+    title: "О приложении",
+    description: "Версия, лицензия, сведения о сборке и поддержка.",
   },
 };
 
-const HOTKEY_PAGES: Record<string, PageId> = { "1": "dashboard", "2": "profiles", "3": "lists", "4": "system" };
+const HOTKEY_PAGES: Record<string, PageId> = {
+  "1": "dashboard",
+  "2": "profiles",
+  "3": "lists",
+  "4": "diagnostics",
+  "5": "settings",
+};
 
 function Shell() {
   const api = window.zaiqAPI;
   const engine = useEngine();
   const toast = useToast();
   const [page, setPage] = useState<PageId>("dashboard");
-  const [systemTab, setSystemTab] = useState<SystemTab>("diagnostics");
   const [paletteOpen, setPaletteOpen] = useState(false);
-  const [doctorOpen, setDoctorOpen] = useState(false);
+  const [servicesOpen, setServicesOpen] = useState(false);
   const [onboardingOpen, setOnboardingOpen] = useState(
     () => window.localStorage.getItem(ONBOARDING_KEY) === null,
   );
@@ -47,15 +67,12 @@ function Shell() {
   const lastTestAt = useRef(0);
 
   const navigate = useCallback((target: NavTarget) => {
-    if (isSystemTab(target)) {
-      setSystemTab(target);
-      setPage("system");
-    } else {
-      setPage(target);
-    }
+    setPage(target);
   }, []);
 
-  // Горячие клавиши: Ctrl+K — палитра, Ctrl+1…4 — вкладки.
+  const openServices = useCallback(() => setServicesOpen(true), []);
+
+  // Горячие клавиши: Ctrl+K — палитра, Ctrl+1…5 — основные разделы.
   useEffect(() => {
     const onKey = (event: KeyboardEvent): void => {
       if (!event.ctrlKey || event.altKey) return;
@@ -78,14 +95,8 @@ function Shell() {
   // Команды из меню трея и сообщения авто-реакции.
   useEffect(() => {
     const offTray = api.app.onTrayCommand((command) => {
-      if (command === "open-doctor") {
-        setDoctorOpen(true);
-        return;
-      }
       const target = command.replace("open-page:", "");
-      if (target === "dashboard" || target === "profiles" || target === "lists" || target === "system") {
-        setPage(target);
-      }
+      if (isPageId(target)) setPage(target);
     });
     const offReaction = api.autoReaction.onAction((message) => toast.push("warning", "Авто-реакция", message));
     const offTest = api.profiles.onTestProgress(() => {
@@ -125,7 +136,6 @@ function Shell() {
           page={page}
           onChange={setPage}
           onOpenPalette={() => setPaletteOpen(true)}
-          onOpenDoctor={() => setDoctorOpen(true)}
         />
         <main className="min-w-0 flex-1 overflow-x-hidden overflow-y-auto">
           <div className="mx-auto flex w-full max-w-[1060px] flex-col gap-5 px-7 pt-6 pb-28">
@@ -146,17 +156,13 @@ function Shell() {
               </header>
             )}
             <div key={page} className="page-enter flex flex-col gap-4">
-              {page === "dashboard" && <HomePage onNavigate={navigate} />}
+              {page === "dashboard" && <HomePage onNavigate={navigate} onOpenServices={openServices} />}
               {page === "profiles" && <ProfilesPage />}
               {page === "lists" && <ListsPage />}
-              {page === "system" && (
-                <SystemPage
-                  tab={systemTab}
-                  onTabChange={setSystemTab}
-                  onNavigate={navigate}
-                  onOpenDoctor={() => setDoctorOpen(true)}
-                />
-              )}
+              {page === "diagnostics" && <DiagnosticsPage />}
+              {page === "settings" && <SettingsPage onOpenServices={openServices} />}
+              {page === "help" && <HelpPage onNavigate={navigate} />}
+              {page === "about" && <AboutPage />}
             </div>
           </div>
         </main>
@@ -166,9 +172,10 @@ function Shell() {
         onClose={() => setPaletteOpen(false)}
         onNavigate={navigate}
         onOpenOnboarding={() => setOnboardingOpen(true)}
+        onOpenServices={openServices}
       />
       <Onboarding open={onboardingOpen} onClose={() => setOnboardingOpen(false)} />
-      <NetworkDoctorModal open={doctorOpen} onClose={() => setDoctorOpen(false)} />
+      <ServicesModalHost open={servicesOpen} onClose={() => setServicesOpen(false)} />
     </div>
   );
 }

@@ -37,13 +37,20 @@ interface CommandPaletteProps {
   onClose: () => void;
   onNavigate: (target: NavTarget) => void;
   onOpenOnboarding: () => void;
+  onOpenServices: () => void;
 }
 
 function normalize(value: string): string {
   return value.toLowerCase().replace(/ё/g, "е").trim();
 }
 
-export function CommandPalette({ open, onClose, onNavigate, onOpenOnboarding }: CommandPaletteProps) {
+export function CommandPalette({
+  open,
+  onClose,
+  onNavigate,
+  onOpenOnboarding,
+  onOpenServices,
+}: CommandPaletteProps) {
   const api = window.zaiqAPI;
   const engine = useEngine();
   const toast = useToast();
@@ -133,9 +140,14 @@ export function CommandPalette({ open, onClose, onNavigate, onOpenOnboarding }: 
       { target: "dashboard", label: "Главная", icon: LayoutDashboard, keywords: "главная дом статус" },
       { target: "profiles", label: "Профили и автоподбор", icon: SlidersHorizontal, keywords: "профили снапшоты автоподбор" },
       { target: "lists", label: "Списки доменов и IP", icon: List, keywords: "списки домены ip hostlist" },
-      { target: "diagnostics", label: "Диагностика и журнал", icon: Stethoscope, keywords: "диагностика логи журнал" },
-      { target: "settings", label: "Настройки", icon: Settings, keywords: "настройки трей автозапуск" },
-      { target: "help", label: "Вопросы и решения", icon: HelpCircle, keywords: "помощь вопросы faq" },
+      {
+        target: "diagnostics",
+        label: "Диагностика — Network Doctor",
+        icon: Stethoscope,
+        keywords: "диагностика network doctor логи журнал доступность проверка",
+      },
+      { target: "settings", label: "Настройки", icon: Settings, keywords: "настройки трей автозапуск анимации" },
+      { target: "help", label: "Помощь и решения", icon: HelpCircle, keywords: "помощь вопросы faq" },
       { target: "about", label: "О приложении", icon: Info, keywords: "о программе версия лицензия" },
     ];
     for (const page of pages) {
@@ -150,6 +162,14 @@ export function CommandPalette({ open, onClose, onNavigate, onOpenOnboarding }: 
     }
 
     list.push(
+      {
+        id: "services",
+        group: "Сервисы",
+        label: "Настроить сервисы на главной",
+        keywords: "сервисы плитки включить выключить настроить скрыть",
+        icon: SlidersHorizontal,
+        run: () => onOpenServices(),
+      },
       {
         id: "folder:lists",
         group: "Прочее",
@@ -170,7 +190,7 @@ export function CommandPalette({ open, onClose, onNavigate, onOpenOnboarding }: 
       },
     );
     return list;
-  }, [api, engine, toast, onNavigate, onOpenOnboarding]);
+  }, [api, engine, toast, onNavigate, onOpenOnboarding, onOpenServices]);
 
   const filtered = useMemo(() => {
     const words = normalize(query).split(/\s+/).filter((word) => word.length > 0);

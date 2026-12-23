@@ -1,16 +1,28 @@
-/** Основные вкладки приложения. */
-export type PageId = "dashboard" | "profiles" | "lists" | "system";
+/** Разделы приложения. */
+export type PageId =
+  | "dashboard"
+  | "profiles"
+  | "lists"
+  | "diagnostics"
+  | "settings"
+  | "help"
+  | "about";
 
-/** Разделы внутри вкладки «Система». */
-export type SystemTab = "diagnostics" | "settings" | "help" | "about";
+/** Любая точка навигации. */
+export type NavTarget = PageId;
 
-/** Любая точка навигации: вкладка или раздел «Системы». */
-export type NavTarget = PageId | SystemTab;
+export const PAGE_IDS: readonly PageId[] = [
+  "dashboard",
+  "profiles",
+  "lists",
+  "diagnostics",
+  "settings",
+  "help",
+  "about",
+];
 
-export const SYSTEM_TABS: readonly SystemTab[] = ["diagnostics", "settings", "help", "about"];
-
-export function isSystemTab(target: NavTarget): target is SystemTab {
-  return (SYSTEM_TABS as readonly string[]).includes(target);
+export function isPageId(value: string): value is PageId {
+  return (PAGE_IDS as readonly string[]).includes(value);
 }
 
 export function errorMessage(error: unknown): string {

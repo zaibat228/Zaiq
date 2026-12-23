@@ -291,8 +291,10 @@ export type TrayCommand =
   | "open-page:dashboard"
   | "open-page:profiles"
   | "open-page:lists"
-  | "open-page:system"
-  | "open-doctor";
+  | "open-page:diagnostics"
+  | "open-page:settings"
+  | "open-page:help"
+  | "open-page:about";
 
 // ---------------------------------------------------------------------------
 // Профили Zaiq (шаблоны маршрутизации + пользовательские настройки)
